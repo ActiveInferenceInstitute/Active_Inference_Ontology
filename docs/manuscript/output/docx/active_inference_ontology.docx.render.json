@@ -26,7 +26,7 @@
     "inputs": [
       {
         "path": ".github/gnn-pin.json",
-        "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+        "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
       },
       {
         "path": "GNN/act_inf_ontology_terms.json",
@@ -34,7 +34,7 @@
       },
       {
         "path": "GNN/declared-labels.json",
-        "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+        "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
       },
       {
         "path": "docs/manuscript/00_abstract.md",
@@ -231,5 +231,5 @@
     "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "d466c0a33e6b106358b072daaf89f1661f8d00b3c189ff2e8ae1572cd03ebbb0"
+  "sha256": "06bc916c36f53661e64eb1f680ffdcae0b7d3f293efe4636db678266c8c66d5b"
 }
