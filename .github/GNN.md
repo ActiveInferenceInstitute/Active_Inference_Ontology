@@ -13,8 +13,8 @@ The canonical pin is [`.github/gnn-pin.json`](gnn-pin.json) with schema
 | Field | Value |
 | --- | --- |
 | `repository` | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| `revision` | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
-| `tag` | `v5.2.1` |
+| `revision` | `8db7dab691a9707854f7aa9622b3e2c269383332` |
+| `tag` | `v5.3.0` |
 | `recorded` | `2026-11-29` |
 
 The arm installs the parser-side dependency file (`requirements-gnn.txt`).
@@ -36,7 +36,7 @@ module, not a local copy. This follows the
 
 The shared-reader cutover began with `v5.1.0` after the previous `v5.0.3`
 pin at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`. The current
-`v5.2.1` pin retains the same shared-reader contract.
+`v5.3.0` pin retains the same shared-reader contract.
 The local pin normalization and validation are removed. The minimal bootstrap
 read is deliberately retained because an empty environment has no reader yet;
 it performs no normalization or validation and carries no second revision.

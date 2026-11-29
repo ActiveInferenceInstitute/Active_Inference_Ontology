@@ -3,8 +3,8 @@
   "description": "Reviewed input for `python3 scripts/ontology.py gnn-terms`: the vocabulary labels declared by the GNN pipeline's bundled ontology file, with the provenance of the audited revision. Update only to follow a new GNN revision.",
   "source": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-    "release": "v5.2.1",
-    "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+    "release": "v5.3.0",
+    "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
     "path": "src/gnn/ontology/act_inf_ontology_terms.json",
     "sha256": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
     "auditedOn": "2026-11-29",
