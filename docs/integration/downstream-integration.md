@@ -83,7 +83,7 @@ companion-pin freshness pattern.
 
 This repository's conformance gate is the `gnn-conformance` job (display name
 `gnn conformance (pinned)`), which runs `./run.sh gnn`. It installs the GNN revision
-`4a7cccce6d4d7cb483f00323ec5cdd79300f3464` (`v5.2.0`) recorded in
+`c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` (`v5.2.1`) recorded in
 [`.github/gnn-pin.json`](../../.github/gnn-pin.json) under schema `gnn-importer-pin/v1`,
 then verifies the pinned parser's bundled vocabulary bytes and term set against
 `GNN/declared-labels.json` and the generated bridge; [`../.github/GNN.md`](../../.github/GNN.md)
