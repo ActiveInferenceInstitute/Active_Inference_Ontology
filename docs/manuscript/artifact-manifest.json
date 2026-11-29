@@ -98,7 +98,7 @@
     {
       "bytes": 9205,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf.render.json",
-      "sha256": "68968276a30f9ad7f1623ade1c7b521a90974e64988d1ae3e62d9d7c45545e27"
+      "sha256": "636b0502237203026a2599ee523bc31dc93e1b12ebe267cd4ba24c0c9333f445"
     },
     {
       "bytes": 311922,
@@ -108,7 +108,7 @@
     {
       "bytes": 8808,
       "path": "docs/manuscript/output/html/active_inference_ontology.html.render.json",
-      "sha256": "324e26f97d6e280d48ac032557dd322669e687dff81e3bd0690b50c1ad8cf318"
+      "sha256": "8ab11021227d35e87b723dc272ab6d4e51d74b041351c773f941a4489360e1b5"
     },
     {
       "bytes": 186368,
@@ -118,7 +118,7 @@
     {
       "bytes": 8780,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx.render.json",
-      "sha256": "ce1ecf8464fe7dd17857f6a403d2ab1e63bb5f96e4126bdd701054aa14bfb17e"
+      "sha256": "73bea4b57b38c75f9470909c96551398411d6c010096b845fb94e70b31c704ce"
     },
     {
       "bytes": 182964,
@@ -128,7 +128,7 @@
     {
       "bytes": 8780,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub.render.json",
-      "sha256": "7069df09bcbc8d2533931ed8105d14de44f0b989d68a21c72d2e9642203aaf2b"
+      "sha256": "3620bec755f49b3c0a9b827a2565031bb7b91ad6137ed88c39a79b1a1667becb"
     }
   ],
   "counts": {
@@ -147,7 +147,7 @@
   "inputs": [
     {
       "path": ".github/gnn-pin.json",
-      "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+      "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
     },
     {
       "path": "GNN/act_inf_ontology_terms.json",
@@ -155,7 +155,7 @@
     },
     {
       "path": "GNN/declared-labels.json",
-      "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+      "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
     },
     {
       "path": "docs/manuscript/00_abstract.md",
@@ -360,7 +360,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+            "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -368,7 +368,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+            "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -565,7 +565,7 @@
         "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "d466c0a33e6b106358b072daaf89f1661f8d00b3c189ff2e8ae1572cd03ebbb0"
+      "sha256": "06bc916c36f53661e64eb1f680ffdcae0b7d3f293efe4636db678266c8c66d5b"
     },
     "epub": {
       "context": {
@@ -595,7 +595,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+            "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -603,7 +603,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+            "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -800,7 +800,7 @@
         "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "d1ab088cbeac97b61fa6d3d896504685e8d7d95cd6fe67e7a0bbebfec1fe15b7"
+      "sha256": "d19b79f704d01a998641aca5da98b095baff6c3565e32dbd3581822d3a9f4a96"
     },
     "html": {
       "context": {
@@ -831,7 +831,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+            "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -839,7 +839,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+            "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -1036,7 +1036,7 @@
         "sha256": "77e6921a733773c125fa19c6bf61f279a876f89d33c5b93739b48188793b2a2c"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "253a9193dfc451bf88adc3177c949f8174934158ed4c77ca3bd572a453f150d2"
+      "sha256": "dd91fa91ad2e7a13ae7b38ca0bdf74c0392d9444d79aa72ad84fb19232323513"
     },
     "pdf": {
       "context": {
@@ -1067,7 +1067,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "73dd93fe4b70570c647b0e8e789e1c5a6d213b56bc3eecf2f949fba623acfa0c"
+            "sha256": "4fcabb862da849a137fccad44203d9fe04d202225f39906f2a6bf0fd3bdb4052"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -1075,7 +1075,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "8872b232f8a5cf4f5b962790bdc9ce2dcf173f902035cc4419b45b064b5a3998"
+            "sha256": "1ef5db8abdcfe20fc7f41c4a2bc175792e4935249d0c2b4d7d99424759811132"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -1280,7 +1280,7 @@
         "sha256": "02c816e71a1f20ca758379172646665f0c40f7bb79019f39fdb16508becb27c7"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "52df5e0b13f9626066dd05f81d5b5828071e03eb8c597c3c2ce7b5779b5b8f06"
+      "sha256": "f3e82403be24fd26bf43989902f7ff4cc9846edf2fb6d1eda113766dcfb2875f"
     }
   },
   "schema": "active-inference-ontology/manuscript/v2",
