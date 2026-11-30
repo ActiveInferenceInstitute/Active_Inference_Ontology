@@ -1,11 +1,44 @@
 # Active Inference Ontology Manuscript
 
-This directory contains the template-compatible source and generated publication artifacts for the ontology data descriptor. It follows the template project conventions for ordered Markdown sections, labeled equations, cross-referenced figures and tables, `config.yaml`, `preamble`, a bibliography, a claim ledger, and generated manuscript variables. It is part of the [repository documentation index](../README.md); see [`docs/development/build-and-validation.md`](../development/build-and-validation.md) for the full validation gate.
+This directory contains the template-compatible source for the ontology data
+descriptor. Edit the ordered Markdown sections, the bibliography, the preamble,
+or the claim ledger as appropriate. The renderer resolves variables and
+cross-references from the ontology release data. See the [documentation index](../documentation-index.md)
+and the [build and validation guide](../development/build-and-validation.md).
+
+## Read the stored manuscript
+
+| Format | Manuscript | Render receipt |
+| --- | --- | --- |
+| PDF | [Read the PDF](output/pdf/active_inference_ontology.pdf) | [PDF receipt](output/pdf/active_inference_ontology.pdf.render.json) |
+| HTML | [Open the HTML](output/html/active_inference_ontology.html) | [HTML receipt](output/html/active_inference_ontology.html.render.json) |
+| DOCX | [Download the DOCX](output/docx/active_inference_ontology.docx) | [DOCX receipt](output/docx/active_inference_ontology.docx.render.json) |
+| EPUB | [Download the EPUB](output/epub/active_inference_ontology.epub) | [EPUB receipt](output/epub/active_inference_ontology.epub.render.json) |
+
+The [artifact manifest](artifact-manifest.json) records the input and output
+hashes for these files. Use the read-only manuscript gate below to verify
+whether those inputs match your checkout. [Resolved Markdown](output/manuscript/combined.md)
+is the generated input handed to the renderer.
+
+## Editable source
+
+1. [Abstract](00_abstract.md)
+2. [Introduction](01_introduction.md)
+3. [Related work](02_related_work.md)
+4. [Methods](03_methods.md)
+5. [Results](04_results.md)
+6. [Discussion](05_discussion.md)
+7. [Conclusion](06_conclusion.md)
+8. [Reproducibility](07_reproducibility.md)
+9. [References](99_references.md) and [bibliography](references.bib)
+
+The [syntax guide](SYNTAX.md) describes section, equation, figure, table, and
+citation conventions. The [preamble guide](preamble.md) describes the LaTeX packages.
 
 ## Commands
 
-Run the `manuscript` gate arm, which is the same command set the public workflow runs
-(see [`../build-and-validation.md`](../development/build-and-validation.md)):
+Run the manuscript checks from the repository root. The public workflow selects
+the same read-only gate.
 
 ```text
 ./run.sh manuscript        # read-only freshness, render provenance, validate --strict, check
