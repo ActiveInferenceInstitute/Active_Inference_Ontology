@@ -41,8 +41,9 @@ Use `terms[].id` for joins, `terms[].term` for display, `aliases` for lookup, an
 The `mentions` relation type records an exact textual reference and must not be
 treated as a stronger semantic assertion.
 
-The CSV is a generated spreadsheet export. Consumers needing stable machine imports
-should use the JSON export and the schemas under `../schemas/`.
+The CSV is a generated spreadsheet export. Use the [v2 JSON export schema](../../schemas/export-v2.json)
+to validate the JSON before processing it. For the meaning of the individual
+fields, see the [export contract](../reference/json-export-contract.md).
 
 ## GNN vocabulary bridge
 
@@ -81,13 +82,10 @@ GNN should pin both its copy of the bridge and the ontology revision and fail it
 freshness check when the ontology side has moved, mirroring the repository's
 companion-pin freshness pattern.
 
-This repository's conformance gate is the `gnn-conformance` job (display name
-`gnn conformance (pinned)`), which runs `./run.sh gnn`. It installs the GNN revision
-`8db7dab691a9707854f7aa9622b3e2c269383332` (`v5.3.0`) recorded in
-[`.github/gnn-pin.json`](../../.github/gnn-pin.json) under schema `gnn-importer-pin/v1`,
-then verifies the pinned parser's bundled vocabulary bytes and term set against
-`GNN/declared-labels.json` and the generated bridge; [`../.github/GNN.md`](../../.github/GNN.md)
-records exactly what the job parses.
+Run `./run.sh gnn` to install the GNN release specified in the [pin record](../../.github/gnn-pin.json)
+and verify that its bundled vocabulary bytes and term set agree with the reviewed
+labels and the generated bridge. The `gnn-conformance` workflow job selects
+this same gate. See the [conformance guide](../../.github/GNN.md).
 
 ### Declared `obo:` values are not identifiers
 
