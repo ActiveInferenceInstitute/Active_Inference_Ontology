@@ -91,24 +91,24 @@
       "sha256": "4cfc2ec82370d7810b5631d9fc3acea7d740f5e142a8f83c764e85988fc3a672"
     },
     {
-      "bytes": 295595,
+      "bytes": 295627,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf",
-      "sha256": "02c816e71a1f20ca758379172646665f0c40f7bb79019f39fdb16508becb27c7"
+      "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
     },
     {
-      "bytes": 9206,
+      "bytes": 9200,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf.render.json",
-      "sha256": "9acedd20e7bae11f03e65df855e0b892d3b64b120f7502ef0a646f586997e666"
+      "sha256": "1733e2673f38beebee61fc41a800383571266c85cc7986f1d114a41508ac63b6"
     },
     {
-      "bytes": 311922,
+      "bytes": 311920,
       "path": "docs/manuscript/output/html/active_inference_ontology.html",
-      "sha256": "77e6921a733773c125fa19c6bf61f279a876f89d33c5b93739b48188793b2a2c"
+      "sha256": "5dc5bff1d781a3a5aac1b7095eb3087aa205dca245be4e6b1c82f14526c73b73"
     },
     {
-      "bytes": 8809,
+      "bytes": 8807,
       "path": "docs/manuscript/output/html/active_inference_ontology.html.render.json",
-      "sha256": "c6611925b3c33b9416e65b64034e10e67dc8f6edc2ba8cfaad4f204f84091e9e"
+      "sha256": "b717d8e8559a05700ce96c28f31391f68ae41323956a3df392c5474848b9525d"
     },
     {
       "bytes": 186368,
@@ -116,9 +116,9 @@
       "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
     },
     {
-      "bytes": 8781,
+      "bytes": 8779,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx.render.json",
-      "sha256": "863d81c96a4034acf81a8287b19fceb6f20666356ec626340fd37f04d3462070"
+      "sha256": "df0b6e3062aa7a26eec949a88c01f0e3779907fc39d111cf1194e036c2e23707"
     },
     {
       "bytes": 182964,
@@ -126,9 +126,9 @@
       "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
     },
     {
-      "bytes": 8781,
+      "bytes": 8779,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub.render.json",
-      "sha256": "0e3b3ba55d5a1b25f4bbf6d493cdc7db711a62da6c9fe90f55681b8d6c62e02f"
+      "sha256": "02d6e61ccd6f30523ee18acd1af5b14cd42f2e543323d95368c7b360b3337374"
     }
   ],
   "counts": {
@@ -147,7 +147,7 @@
   "inputs": [
     {
       "path": ".github/gnn-pin.json",
-      "sha256": "b7b8f962787eb2818f0ae86c8e46fc67e58374cd4b7655454c287cec2e7dbe70"
+      "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
     },
     {
       "path": "GNN/act_inf_ontology_terms.json",
@@ -155,7 +155,7 @@
     },
     {
       "path": "GNN/declared-labels.json",
-      "sha256": "6b96f11028138d921eff48b31582e50679489160436fc22fa02a4988be161409"
+      "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
     },
     {
       "path": "docs/manuscript/00_abstract.md",
@@ -360,7 +360,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "b7b8f962787eb2818f0ae86c8e46fc67e58374cd4b7655454c287cec2e7dbe70"
+            "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -368,7 +368,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "6b96f11028138d921eff48b31582e50679489160436fc22fa02a4988be161409"
+            "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -546,11 +546,11 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
           "tools": {
             "pandoc": {
-              "sha256": "10a980df73e7fea52904375d4de731c4ed61fd1c45fa0900facd2a5972ff0ee1",
-              "version": "pandoc 3.12.1"
+              "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
+              "version": "pandoc 3.13"
             },
             "pandoc-crossref": {
               "sha256": "5108084bd667a465e3ccff4e4e34ba29a4d974d216953ffc4a4c559515aa3809",
@@ -565,7 +565,7 @@
         "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "5932e2dec3e26ec0d333ade1c90717870ebbf366fb711b19df33044828cee36f"
+      "sha256": "e812096b7a93d4402663d5ef0db3e133083ab8b292e1bdcfe4896e395947f794"
     },
     "epub": {
       "context": {
@@ -595,7 +595,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "b7b8f962787eb2818f0ae86c8e46fc67e58374cd4b7655454c287cec2e7dbe70"
+            "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -603,7 +603,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "6b96f11028138d921eff48b31582e50679489160436fc22fa02a4988be161409"
+            "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -781,11 +781,11 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
           "tools": {
             "pandoc": {
-              "sha256": "10a980df73e7fea52904375d4de731c4ed61fd1c45fa0900facd2a5972ff0ee1",
-              "version": "pandoc 3.12.1"
+              "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
+              "version": "pandoc 3.13"
             },
             "pandoc-crossref": {
               "sha256": "5108084bd667a465e3ccff4e4e34ba29a4d974d216953ffc4a4c559515aa3809",
@@ -800,7 +800,7 @@
         "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "06c0938ec34e567578ee57c0b7c23f3962071b4c3163a3fad03b6f0ffbf9c5b9"
+      "sha256": "2b078aabacebb9771f291c8f41bafe42d0720a85c0757895ed2d08526108213f"
     },
     "html": {
       "context": {
@@ -831,7 +831,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "b7b8f962787eb2818f0ae86c8e46fc67e58374cd4b7655454c287cec2e7dbe70"
+            "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -839,7 +839,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "6b96f11028138d921eff48b31582e50679489160436fc22fa02a4988be161409"
+            "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -1017,11 +1017,11 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
           "tools": {
             "pandoc": {
-              "sha256": "10a980df73e7fea52904375d4de731c4ed61fd1c45fa0900facd2a5972ff0ee1",
-              "version": "pandoc 3.12.1"
+              "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
+              "version": "pandoc 3.13"
             },
             "pandoc-crossref": {
               "sha256": "5108084bd667a465e3ccff4e4e34ba29a4d974d216953ffc4a4c559515aa3809",
@@ -1031,12 +1031,12 @@
         }
       },
       "output": {
-        "bytes": 311922,
+        "bytes": 311920,
         "path": "docs/manuscript/output/html/active_inference_ontology.html",
-        "sha256": "77e6921a733773c125fa19c6bf61f279a876f89d33c5b93739b48188793b2a2c"
+        "sha256": "5dc5bff1d781a3a5aac1b7095eb3087aa205dca245be4e6b1c82f14526c73b73"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "5a0efd685702259730e0d143b4c9d258551b3fd73eaac1c1ce97f96c90cbfb8c"
+      "sha256": "3ba2ce2381e3e7001f5cb5f2304b58eebfdce5a0d5bf493d389fcc915ae3c193"
     },
     "pdf": {
       "context": {
@@ -1067,7 +1067,7 @@
         "inputs": [
           {
             "path": ".github/gnn-pin.json",
-            "sha256": "b7b8f962787eb2818f0ae86c8e46fc67e58374cd4b7655454c287cec2e7dbe70"
+            "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
           },
           {
             "path": "GNN/act_inf_ontology_terms.json",
@@ -1075,7 +1075,7 @@
           },
           {
             "path": "GNN/declared-labels.json",
-            "sha256": "6b96f11028138d921eff48b31582e50679489160436fc22fa02a4988be161409"
+            "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
           },
           {
             "path": "docs/manuscript/00_abstract.md",
@@ -1253,34 +1253,34 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
           "tools": {
             "pandoc": {
-              "sha256": "10a980df73e7fea52904375d4de731c4ed61fd1c45fa0900facd2a5972ff0ee1",
-              "version": "pandoc 3.12.1"
+              "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
+              "version": "pandoc 3.13"
             },
             "pandoc-crossref": {
               "sha256": "5108084bd667a465e3ccff4e4e34ba29a4d974d216953ffc4a4c559515aa3809",
               "version": "pandoc-crossref v0.3.26 git commit UNKNOWN (UNKNOWN) built with Pandoc v3.12.1, pandoc-types v1.23.1.2 and GHC 9.8.4"
             },
             "qpdf": {
-              "sha256": "30b2389c3ed0ba73434244fff5b149d4d919279ea7a8c3b1cd9fc25f57ec1792",
-              "version": "qpdf version 12.2.0"
+              "sha256": "10fc302c4ca9860f24b8d2cb7f8a4cc454ba59d4a91e7a8e40f6b2c229486df7",
+              "version": "qpdf version 11.9.0"
             },
             "xelatex": {
-              "sha256": "f55d68533cce6f5d55d0e9c0158f8a2acc804d58025f0066fc774b7edb535b01",
-              "version": "XeTeX 3.141592653-2.6-0.999996 (TeX Live 2025/dev/Debian)"
+              "sha256": "6cf6e1f1e70406cc61dde25fe38b5bd758324e32fe6b5e6d92e34bb6048bae04",
+              "version": "XeTeX 3.141592653-2.6-0.999995 (TeX Live 2023/Debian)"
             }
           }
         }
       },
       "output": {
-        "bytes": 295595,
+        "bytes": 295627,
         "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf",
-        "sha256": "02c816e71a1f20ca758379172646665f0c40f7bb79019f39fdb16508becb27c7"
+        "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "8d22055d344bece813ec17b8cc70e6ee40759b9d5f4fede6857cf9840d1573e2"
+      "sha256": "ce62672718eed33443e9fa3fd20d4481fbdb73e5d2d7ae70fbde1f8826574212"
     }
   },
   "schema": "active-inference-ontology/manuscript/v2",
