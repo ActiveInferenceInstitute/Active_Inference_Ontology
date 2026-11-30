@@ -116,7 +116,7 @@ python -m gnn.importers check --repo . --require-pointer \
 
 The shared reader owns pin normalization and pin/pointer/specification validation;
 the member retains its vocabulary checks and `gnn-terms --check`. The current
-pin selects `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332`.
+pin selects `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The shared-reader cutover began with `v5.1.0`.
 The pin, job key, and tested bootstrap exception are recorded in
 [`.github/GNN.md`](../../.github/GNN.md).
