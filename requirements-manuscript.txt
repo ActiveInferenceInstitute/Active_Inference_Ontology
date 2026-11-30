@@ -4,4 +4,4 @@
 # re-pinned here, and one install satisfies every arm.
 -r requirements-ci.txt
 matplotlib==3.11.2
-PyYAML==6.0.3
+PyYAML==6.0.4
