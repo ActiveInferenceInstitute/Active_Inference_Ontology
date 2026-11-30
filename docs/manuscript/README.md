@@ -73,4 +73,9 @@ provenance, or output hashes. Preserve existing artifact edits; publication
 requires separate integration custody. The root ontology pipeline remains
 the canonical content and release gate.
 
-For template repository preflight, set `TEMPLATE_ROOT` to a local checkout of the InstituteOS template and run its manuscript validation command against this directory. The repository itself does not depend on that checkout at runtime.
+For a supplemental scan of the rendered PDF, follow the
+[pinned Template PDF validation guide](https://github.com/docxology/template/blob/8b2af45ba858e8419e1d9452610c261344ee8e6c/docs/modules/pdf-validation.md).
+Run its standalone `pdf` command from the Template checkout with the absolute
+path to [the stored PDF](output/pdf/active_inference_ontology.pdf).
+Use this repository's `./run.sh manuscript` to verify the generated inputs and
+the render receipts for all four formats.
