@@ -64,6 +64,37 @@ class ManuscriptPipelineTests(unittest.TestCase):
             self.assertEqual(struct.unpack(">II", data[16:24]), (1280, 720), f"unexpected canvas: {path.name}")
             self.assertEqual((data[24], data[25]), (8, 6), f"unexpected PNG format: {path.name}")
 
+    def test_figure_bytes_ignore_ambient_rcparams(self) -> None:
+        # A host matplotlibrc only seeds the ambient rcParams, so overriding them here
+        # stands in for one. text.hinting is the setting known to change the bytes.
+        import matplotlib
+
+        _, source, export, manifest, report = manuscript.ontology_state(strict=True)
+        values = manuscript.flatten_variables(source, export, manifest, report)
+        names = [name for name, *_ in manuscript.FIGURE_SPECS]
+        with matplotlib.rc_context():
+            matplotlib.rcdefaults()
+            baseline = {name: manuscript.figure_bytes(name, values) for name in names}
+        hostile = {
+            "font.family": ["serif"],
+            "font.size": 14,
+            "figure.dpi": 200,
+            "savefig.dpi": 300,
+            "savefig.bbox": "tight",
+            "lines.linewidth": 4,
+            "axes.grid": True,
+        }
+        def styling() -> dict[str, object]:
+            # figure_bytes selects the Agg backend; only the styling must not leak.
+            return {key: value for key, value in matplotlib.rcParams.items() if not key.startswith("backend")}
+
+        for hinting in ("no_hinting", "force_autohint"):
+            with self.subTest(hinting=hinting), matplotlib.rc_context({**hostile, "text.hinting": hinting}):
+                before = styling()
+                for name in names:
+                    self.assertEqual(manuscript.figure_bytes(name, values), baseline[name], name)
+                self.assertEqual(styling(), before, "figure_bytes leaked rcParams")
+
     def test_template_sections_and_labels_are_valid(self) -> None:
         self.assertEqual(manuscript.validate_document_structure(), [])
         self.assertEqual(manuscript.validate_references_and_labels(), [])
