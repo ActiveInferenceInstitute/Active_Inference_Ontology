@@ -149,13 +149,20 @@ The complete render requires `requirements-manuscript.txt`, Pandoc,
 
 ### Figure byte checks and host portability
 
-`generate --check` verifies figure **bytes** against the committed PNGs, and matplotlib
-rasterization (font hinting and anti-aliasing) is host-dependent: regenerating the six
-figures with the pinned toolchain (`matplotlib==3.11.2`) reproduces neither the committed
-bytes on every host nor those on the CI runner. The committed PNGs stay the published
-assets, and the byte comparison is scoped per host instead of being asserted globally.
+`generate --check` verifies figure **bytes** against the committed PNGs. Besides the
+pinned toolchain (`matplotlib==3.11.2`), those bytes depend on matplotlib's rcParams,
+which a host `matplotlibrc` (named by `MATPLOTLIBRC` or found in the user configuration
+directory) can change without touching any repository input. Font hinting is the
+measured case: `text.hinting` values `default`, `native`, `either`, and `no_autohint`
+reproduce all six committed PNGs, while `no_hinting`, `none`, `auto`, and
+`force_autohint` change all six. `figure_bytes` therefore renders inside matplotlib's
+built-in defaults plus the explicit `FIGURE_RC` in `scripts/manuscript.py` (font family
+and sizes, DPI, spines, and `text.hinting: default`), so no host configuration reaches
+the figures. The regression suite renders every figure under conflicting rcParams and
+requires identical bytes. The committed PNGs stay the published assets.
 
-- On a host whose rasterization differs, set `MANUSCRIPT_PORTABLE_CHECK=1`
+- On a host whose rasterization still differs (another platform or matplotlib build),
+  set `MANUSCRIPT_PORTABLE_CHECK=1`
   (`MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh full`). Only the raw PNG byte comparison is
   skipped; the registry input digests, generated-variable freshness, and manifest
   hashes stay enforced. The committed figure assets keep a structural check in the
