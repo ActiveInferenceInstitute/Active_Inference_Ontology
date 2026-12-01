@@ -98,7 +98,7 @@
     {
       "bytes": 9200,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf.render.json",
-      "sha256": "1733e2673f38beebee61fc41a800383571266c85cc7986f1d114a41508ac63b6"
+      "sha256": "35b2261e47b5fae7e0086c7884528c06bc482d80df0e735b4ab2daee0b132310"
     },
     {
       "bytes": 311920,
@@ -108,7 +108,7 @@
     {
       "bytes": 8807,
       "path": "docs/manuscript/output/html/active_inference_ontology.html.render.json",
-      "sha256": "b717d8e8559a05700ce96c28f31391f68ae41323956a3df392c5474848b9525d"
+      "sha256": "9b7da33167a7bb178e6a427a3d10c6cf97edb4dbcdd1b1feca930edfc3066fc8"
     },
     {
       "bytes": 186368,
@@ -118,7 +118,7 @@
     {
       "bytes": 8779,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx.render.json",
-      "sha256": "df0b6e3062aa7a26eec949a88c01f0e3779907fc39d111cf1194e036c2e23707"
+      "sha256": "f7fdc0ed1186a7e547084361d0fcf35f868d26534ce46aa4f3380e1974f9f48d"
     },
     {
       "bytes": 182964,
@@ -128,7 +128,7 @@
     {
       "bytes": 8779,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub.render.json",
-      "sha256": "02d6e61ccd6f30523ee18acd1af5b14cd42f2e543323d95368c7b360b3337374"
+      "sha256": "57663f4669a9b7b91dff920aea8f6e687c248d6bf3778bdc110210ad2abe6067"
     }
   ],
   "counts": {
@@ -299,11 +299,11 @@
     },
     {
       "path": "requirements-ci.txt",
-      "sha256": "b6f55171e91510b511cc3a6b5a3abd4b018e1d8c8fe4ca8cc0616ae3faf336be"
+      "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
     },
     {
       "path": "requirements-manuscript.txt",
-      "sha256": "7699a4dd2d69422e5bac4d1da08addf37876667f0aeeff79029adbc30c90368b"
+      "sha256": "bfa3bf8b43dd2e32f62943c4e84c31d272b064d71cf8ed9c449b22ca27fceea8"
     },
     {
       "path": "schemas/export-v2.json",
@@ -319,7 +319,7 @@
     },
     {
       "path": "scripts/manuscript.py",
-      "sha256": "d46b100bd87cacd91ab82ccfcb01db2b7ce29f491119b6436a7334338086ec65"
+      "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
     },
     {
       "path": "scripts/ontology.py",
@@ -512,11 +512,11 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "b6f55171e91510b511cc3a6b5a3abd4b018e1d8c8fe4ca8cc0616ae3faf336be"
+            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
           },
           {
             "path": "requirements-manuscript.txt",
-            "sha256": "7699a4dd2d69422e5bac4d1da08addf37876667f0aeeff79029adbc30c90368b"
+            "sha256": "bfa3bf8b43dd2e32f62943c4e84c31d272b064d71cf8ed9c449b22ca27fceea8"
           },
           {
             "path": "schemas/export-v2.json",
@@ -532,7 +532,7 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "d46b100bd87cacd91ab82ccfcb01db2b7ce29f491119b6436a7334338086ec65"
+            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
           },
           {
             "path": "scripts/ontology.py",
@@ -541,7 +541,7 @@
         ],
         "toolchain": {
           "packages": {
-            "PyYAML": "6.0.3",
+            "PyYAML": "6.0.4",
             "jsonschema": "4.26.0",
             "matplotlib": "3.11.2"
           },
@@ -565,7 +565,7 @@
         "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "e812096b7a93d4402663d5ef0db3e133083ab8b292e1bdcfe4896e395947f794"
+      "sha256": "15466ee7f8145b7b99c48c70b44c8ff543ab395a62144dd3f020a07bb13c329a"
     },
     "epub": {
       "context": {
@@ -747,11 +747,11 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "b6f55171e91510b511cc3a6b5a3abd4b018e1d8c8fe4ca8cc0616ae3faf336be"
+            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
           },
           {
             "path": "requirements-manuscript.txt",
-            "sha256": "7699a4dd2d69422e5bac4d1da08addf37876667f0aeeff79029adbc30c90368b"
+            "sha256": "bfa3bf8b43dd2e32f62943c4e84c31d272b064d71cf8ed9c449b22ca27fceea8"
           },
           {
             "path": "schemas/export-v2.json",
@@ -767,7 +767,7 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "d46b100bd87cacd91ab82ccfcb01db2b7ce29f491119b6436a7334338086ec65"
+            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
           },
           {
             "path": "scripts/ontology.py",
@@ -776,7 +776,7 @@
         ],
         "toolchain": {
           "packages": {
-            "PyYAML": "6.0.3",
+            "PyYAML": "6.0.4",
             "jsonschema": "4.26.0",
             "matplotlib": "3.11.2"
           },
@@ -800,7 +800,7 @@
         "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "2b078aabacebb9771f291c8f41bafe42d0720a85c0757895ed2d08526108213f"
+      "sha256": "daa0f60e1d4656f94fdd657b4a0a6c14b3d695a4f279c52651dfce4ad5def536"
     },
     "html": {
       "context": {
@@ -983,11 +983,11 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "b6f55171e91510b511cc3a6b5a3abd4b018e1d8c8fe4ca8cc0616ae3faf336be"
+            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
           },
           {
             "path": "requirements-manuscript.txt",
-            "sha256": "7699a4dd2d69422e5bac4d1da08addf37876667f0aeeff79029adbc30c90368b"
+            "sha256": "bfa3bf8b43dd2e32f62943c4e84c31d272b064d71cf8ed9c449b22ca27fceea8"
           },
           {
             "path": "schemas/export-v2.json",
@@ -1003,7 +1003,7 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "d46b100bd87cacd91ab82ccfcb01db2b7ce29f491119b6436a7334338086ec65"
+            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
           },
           {
             "path": "scripts/ontology.py",
@@ -1012,7 +1012,7 @@
         ],
         "toolchain": {
           "packages": {
-            "PyYAML": "6.0.3",
+            "PyYAML": "6.0.4",
             "jsonschema": "4.26.0",
             "matplotlib": "3.11.2"
           },
@@ -1036,7 +1036,7 @@
         "sha256": "5dc5bff1d781a3a5aac1b7095eb3087aa205dca245be4e6b1c82f14526c73b73"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "3ba2ce2381e3e7001f5cb5f2304b58eebfdce5a0d5bf493d389fcc915ae3c193"
+      "sha256": "77d94714ca56dc4a70db1fd01ad2d0a3942f0eb4a19fbaa8e24d96607522b30b"
     },
     "pdf": {
       "context": {
@@ -1219,11 +1219,11 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "b6f55171e91510b511cc3a6b5a3abd4b018e1d8c8fe4ca8cc0616ae3faf336be"
+            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
           },
           {
             "path": "requirements-manuscript.txt",
-            "sha256": "7699a4dd2d69422e5bac4d1da08addf37876667f0aeeff79029adbc30c90368b"
+            "sha256": "bfa3bf8b43dd2e32f62943c4e84c31d272b064d71cf8ed9c449b22ca27fceea8"
           },
           {
             "path": "schemas/export-v2.json",
@@ -1239,7 +1239,7 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "d46b100bd87cacd91ab82ccfcb01db2b7ce29f491119b6436a7334338086ec65"
+            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
           },
           {
             "path": "scripts/ontology.py",
@@ -1248,7 +1248,7 @@
         ],
         "toolchain": {
           "packages": {
-            "PyYAML": "6.0.3",
+            "PyYAML": "6.0.4",
             "jsonschema": "4.26.0",
             "matplotlib": "3.11.2"
           },
@@ -1280,7 +1280,7 @@
         "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "ce62672718eed33443e9fa3fd20d4481fbdb73e5d2d7ae70fbde1f8826574212"
+      "sha256": "7bdc59daec458067d9ef9d8be82e4587afadce385afa6b32ad30fdf3e151992a"
     }
   },
   "schema": "active-inference-ontology/manuscript/v2",

@@ -263,6 +263,24 @@ def table_artifacts(values: dict[str, Any]) -> str:
     return "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n" + rows + "\n\n: Current-release artifact closure. {#tbl:artifacts}\n"
 
 
+# Every rcParam the figure bytes depend on beyond matplotlib's built-in defaults.
+# figure_bytes applies these on top of those defaults, never on top of a host
+# matplotlibrc. text.hinting is pinned because it changes the rasterized glyphs: with
+# matplotlib 3.11.2, "default" (its built-in value) reproduces the committed PNGs and
+# "no_hinting" or "force_autohint" does not.
+FIGURE_RC: dict[str, Any] = {
+    "font.family": "DejaVu Sans",
+    "font.size": 10,
+    "axes.titlesize": 12,
+    "axes.labelsize": 10,
+    "figure.dpi": 160,
+    "savefig.dpi": 160,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "text.hinting": "default",
+}
+
+
 def figure_bytes(name: str, values: dict[str, Any]) -> bytes:
     try:
         import matplotlib
@@ -272,86 +290,79 @@ def figure_bytes(name: str, values: dict[str, Any]) -> bytes:
     except ImportError as exc:
         raise ManuscriptError("figure generation requires matplotlib; install requirements-manuscript.txt") from exc
 
-    plt.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "font.size": 10,
-        "axes.titlesize": 12,
-        "axes.labelsize": 10,
-        "figure.dpi": 160,
-        "savefig.dpi": 160,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-    })
-    fig, ax = plt.subplots(figsize=(8.0, 4.5), constrained_layout=True)
-    navy, teal, orange, slate = "#12304a", "#2a9d8f", "#e76f51", "#577590"
-    if name == "pipeline_provenance":
-        ax.set_xlim(0, 10)
-        ax.set_ylim(0, 3)
-        ax.axis("off")
-        boxes = [(0.3, "Source\nJSON"), (2.1, "Strict\nvalidation"), (3.9, "Deterministic\nbuild"), (5.7, "Exports +\ngraph"), (7.5, "Site +\nmanuscript")]
-        for x, label in boxes:
-            ax.add_patch(FancyBboxPatch((x, 1), 1.35, 0.9, boxstyle="round,pad=0.04", facecolor="#e8f1f5", edgecolor=navy, linewidth=1.5))
-            ax.text(x + 0.675, 1.45, label, ha="center", va="center", color=navy, weight="bold")
-        for (x, _), (nx, _) in zip(boxes, boxes[1:]):
-            ax.add_patch(FancyArrowPatch((x + 1.38, 1.45), (nx - 0.08, 1.45), arrowstyle="-|>", mutation_scale=12, color=teal, linewidth=1.5))
-        ax.text(5, 2.45, "One source model; reproducible artifacts", ha="center", color=navy, weight="bold")
-        ax.text(5, 0.35, "Hashes and counts close the release boundary", ha="center", color=slate)
-    elif name == "term_composition":
-        labels = ["Core", "Entailed", "Supplement"]
-        data = [values["lists"][label] for label in labels]
-        bars = ax.barh(labels, data, color=[navy, teal, orange])
-        ax.invert_yaxis()
-        ax.set_xlabel("Terms")
-        ax.set_title("Term composition by curation list")
-        ax.bar_label(bars, padding=4)
-        ax.set_xlim(0, max(data) * 1.18)
-    elif name == "relation_structure":
-        labels = list(values["relations"])
-        data = list(values["relations"].values())
-        bars = ax.bar(labels, data, color=teal)
-        ax.set_ylabel("Edges")
-        ax.set_title("Explicit relation types")
-        ax.bar_label(bars, padding=3)
-        ax.tick_params(axis="x", rotation=25)
-    elif name == "metadata_completeness":
-        total = values["counts"]["terms"]
-        labels = ["Tag", "Primary\ndefinition", "Correct\nexample", "Incorrect\nexample", "Connection\ntext"]
-        keys = ["tag", "primaryDefinition", "correctExample", "incorrectExample", "connectionsText"]
-        data = [(total - values["missing"][key]) / total * 100 for key in keys]
-        bars = ax.bar(labels, data, color=slate)
-        ax.set_ylim(0, 105)
-        ax.set_ylabel("Populated records (%)")
-        ax.set_title("Metadata coverage")
-        ax.bar_label(bars, fmt="%.1f%%", padding=3, rotation=90)
-    elif name == "release_history":
-        items = values["historicalReleases"]
-        x_positions = list(range(len(items)))
-        ax.plot(x_positions, [1] * len(items), marker="o", color=navy, linewidth=2)
-        for index, item in enumerate(items):
-            ax.text(index, 1.08, item["version"], ha="center", color=navy, weight="bold")
-            ax.text(index, 0.88, item["label"], ha="center", va="top", rotation=20, fontsize=8)
-        ax.set_ylim(0.65, 1.3)
-        ax.set_xlim(-0.4, len(items) - 0.6)
-        ax.set_yticks([])
-        ax.set_xticks([])
-        ax.set_title("Release lineage and validation boundary")
-    elif name == "validation_integrity":
-        labels = ["Source", "Export", "CSV", "Site", "Manifest"]
-        data = [1, 1, 1, 1, 1]
-        bars = ax.bar(labels, data, color=[navy, teal, orange, slate, "#264653"])
-        ax.set_ylim(0, 1.25)
-        ax.set_yticks([0, 1])
-        ax.set_yticklabels(["not checked", "passed"])
-        ax.set_title("Current release integrity gates")
-        ax.bar_label(bars, labels=["PASS"] * len(bars), padding=3, color=navy, weight="bold")
-    else:
-        raise ManuscriptError(f"unknown figure: {name}")
-    fig.patch.set_facecolor("white")
-    import io
-    buffer = io.BytesIO()
-    fig.savefig(buffer, format="png", metadata={"Software": "Active Inference Ontology manuscript generator", "Title": name})
-    plt.close(fig)
-    return buffer.getvalue()
+    # Matplotlib's built-in defaults plus FIGURE_RC, so no matplotlibrc on the host
+    # (MATPLOTLIBRC, the user config directory) and no caller rcParams reach the bytes.
+    with matplotlib.style.context(["default", FIGURE_RC]):
+        fig, ax = plt.subplots(figsize=(8.0, 4.5), constrained_layout=True)
+        navy, teal, orange, slate = "#12304a", "#2a9d8f", "#e76f51", "#577590"
+        if name == "pipeline_provenance":
+            ax.set_xlim(0, 10)
+            ax.set_ylim(0, 3)
+            ax.axis("off")
+            boxes = [(0.3, "Source\nJSON"), (2.1, "Strict\nvalidation"), (3.9, "Deterministic\nbuild"), (5.7, "Exports +\ngraph"), (7.5, "Site +\nmanuscript")]
+            for x, label in boxes:
+                ax.add_patch(FancyBboxPatch((x, 1), 1.35, 0.9, boxstyle="round,pad=0.04", facecolor="#e8f1f5", edgecolor=navy, linewidth=1.5))
+                ax.text(x + 0.675, 1.45, label, ha="center", va="center", color=navy, weight="bold")
+            for (x, _), (nx, _) in zip(boxes, boxes[1:]):
+                ax.add_patch(FancyArrowPatch((x + 1.38, 1.45), (nx - 0.08, 1.45), arrowstyle="-|>", mutation_scale=12, color=teal, linewidth=1.5))
+            ax.text(5, 2.45, "One source model; reproducible artifacts", ha="center", color=navy, weight="bold")
+            ax.text(5, 0.35, "Hashes and counts close the release boundary", ha="center", color=slate)
+        elif name == "term_composition":
+            labels = ["Core", "Entailed", "Supplement"]
+            data = [values["lists"][label] for label in labels]
+            bars = ax.barh(labels, data, color=[navy, teal, orange])
+            ax.invert_yaxis()
+            ax.set_xlabel("Terms")
+            ax.set_title("Term composition by curation list")
+            ax.bar_label(bars, padding=4)
+            ax.set_xlim(0, max(data) * 1.18)
+        elif name == "relation_structure":
+            labels = list(values["relations"])
+            data = list(values["relations"].values())
+            bars = ax.bar(labels, data, color=teal)
+            ax.set_ylabel("Edges")
+            ax.set_title("Explicit relation types")
+            ax.bar_label(bars, padding=3)
+            ax.tick_params(axis="x", rotation=25)
+        elif name == "metadata_completeness":
+            total = values["counts"]["terms"]
+            labels = ["Tag", "Primary\ndefinition", "Correct\nexample", "Incorrect\nexample", "Connection\ntext"]
+            keys = ["tag", "primaryDefinition", "correctExample", "incorrectExample", "connectionsText"]
+            data = [(total - values["missing"][key]) / total * 100 for key in keys]
+            bars = ax.bar(labels, data, color=slate)
+            ax.set_ylim(0, 105)
+            ax.set_ylabel("Populated records (%)")
+            ax.set_title("Metadata coverage")
+            ax.bar_label(bars, fmt="%.1f%%", padding=3, rotation=90)
+        elif name == "release_history":
+            items = values["historicalReleases"]
+            x_positions = list(range(len(items)))
+            ax.plot(x_positions, [1] * len(items), marker="o", color=navy, linewidth=2)
+            for index, item in enumerate(items):
+                ax.text(index, 1.08, item["version"], ha="center", color=navy, weight="bold")
+                ax.text(index, 0.88, item["label"], ha="center", va="top", rotation=20, fontsize=8)
+            ax.set_ylim(0.65, 1.3)
+            ax.set_xlim(-0.4, len(items) - 0.6)
+            ax.set_yticks([])
+            ax.set_xticks([])
+            ax.set_title("Release lineage and validation boundary")
+        elif name == "validation_integrity":
+            labels = ["Source", "Export", "CSV", "Site", "Manifest"]
+            data = [1, 1, 1, 1, 1]
+            bars = ax.bar(labels, data, color=[navy, teal, orange, slate, "#264653"])
+            ax.set_ylim(0, 1.25)
+            ax.set_yticks([0, 1])
+            ax.set_yticklabels(["not checked", "passed"])
+            ax.set_title("Current release integrity gates")
+            ax.bar_label(bars, labels=["PASS"] * len(bars), padding=3, color=navy, weight="bold")
+        else:
+            raise ManuscriptError(f"unknown figure: {name}")
+        fig.patch.set_facecolor("white")
+        import io
+        buffer = io.BytesIO()
+        fig.savefig(buffer, format="png", metadata={"Software": "Active Inference Ontology manuscript generator", "Title": name})
+        plt.close(fig)
+        return buffer.getvalue()
 
 
 FIGURE_SPECS: tuple[tuple[str, str, str, str], ...] = (
