@@ -2,10 +2,9 @@ paper:
   title: "The Active Inference Ontology"
   subtitle: "A versioned vocabulary and reproducible release pipeline"
   description: "The ontology data model, deterministic exports, release integrity, and reproduction procedure."
-  date: "2026-07-17"
   cover:
-    image: "assets/cover.jpg"
-    alt: "A navy wireframe surface folds above etched contours, with teal and copper nodes on ivory paper."
+    image: "assets/cover.png"
+    alt: "A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions."
   frontmatter:
     - "00a_vocabulary.md"
     - "00b_network.md"
@@ -16,6 +15,7 @@ authors:
 
 publication:
   repository_url: "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology"
+  timezone: "America/Los_Angeles"
 
 metadata:
   language: "en-US"

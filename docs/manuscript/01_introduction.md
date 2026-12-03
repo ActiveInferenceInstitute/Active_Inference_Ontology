@@ -4,8 +4,10 @@ Active inference connects accounts of perception and action with mathematical to
 
 The Active Inference Ontology publishes the Institute's {{RELEASE_LABEL}} content release as a versioned controlled vocabulary [@activeinferenceontology2023]. The structured source separates term identity, display label, curation status, descriptions, connections, and provenance. The vocabulary portrait in [@fig:vocabulary-portrait] shows how tag coverage varies across the curation lists. This article presents the source and its projections as a data descriptor and evaluates three questions.
 
-1. **Coverage.** Which terms and descriptive fields are present? We report per-list counts, status, and field coverage against explicit denominators.
-2. **Graph evidence.** Which links can be reproduced from the connection prose, and how much of the vocabulary do they touch? We reapply the written matching rule and report the source and target counts. For the downstream GNN bridge, we measure how many declared labels resolve.
+1. **Coverage.** Which descriptive fields are recorded, and how does their availability vary among curation lists? We report populated fields against a denominator of source records within each list and across the release.
+2. **Graph and mapping sensitivity.** Can we recover the recorded links from the connection prose, and how sensitive are counts to overlapping matches? We reapply the published rule, compare a variant that discards contained spans, and measure how many downstream labels resolve under two normalization rules.
 3. **Release integrity.** Which properties can a consumer verify from a checkout? We describe the checks on source shape, artifact bytes, history, and the four manuscript render receipts.
 
 [@sec:methods] defines these measurements. [@sec:results] reports them for the current release, and [@sec:discussion] explains what they support for curation and downstream reuse.
+
+The study uses the full released dataset and the pinned declared GNN labels. Its unit of observation is a source record, relation, or declared label, as appropriate. It evaluates published evidence and algorithmic choices within this release. Mapping quality across scientific traditions would require a separate set of expert judgments.

@@ -39,17 +39,25 @@ and [preamble.md](preamble.md) for PDF typesetting.
 
 ## Cover and opening figures
 
-[`assets/cover.jpg`](assets/cover.jpg) is the illustration selected by
-`paper.cover.image`. `paper.cover.alt` supplies its text alternative. The
-illustration represents the subject of the article. Each of the three opening
-figures derives from the ontology release.
+The generator draws the cover from the [canonical ontology source](../../ontology.source.json).
+Each term has a node on its curation-list rail, with a larger node for a term
+incident to an edge. Each plotted path connects two stored `mentions`
+endpoints. The cover omits arrowheads at this scale. Open the directed
+network on page 3 to inspect direction for the focal sample.
+[`paper.cover.alt` in the manuscript config](config.yaml) describes the cover.
+
+The same drawing produces an [SVG cover](output/figures/cover.svg) for the
+standalone HTML, a [vector PDF cover](output/figures/cover.pdf) for the local
+PDF, and a [PNG cover](output/figures/cover.png) for local DOCX and EPUB and
+the native Template renderer.
+The manuscript date is typeset from the edition metadata.
 
 | PDF page | Content |
 | --- | --- |
-| 1 | Illustrated cover with the article title. |
-| 2 | [Vocabulary portrait](00a_vocabulary.md) with counts by curation list, split into tagged and untagged records. |
-| 3 | [Directed term network](00b_network.md) with the one-hop neighborhood around **Active Inference**. |
-| 4 | [Release reading guide](00c_reading_guide.md) with counts and shares for five metadata fields. |
+| 1 | Generated ontology map, article title, and edition date. |
+| 2 | [Vocabulary portrait](00a_vocabulary.md) with tagged and untagged records by curation list, plus counts by tag. |
+| 3 | [Directed term network](00b_network.md) with the one-hop neighborhood around **Active Inference** and its scale relative to the release graph. |
+| 4 | [Release reading guide](00c_reading_guide.md) with field coverage by curation list and a stable-ID lookup path. |
 
 The three opening figure pages follow the ordered `paper.frontmatter` sources
 in [config.yaml](config.yaml). Each contains one primary figure with a separate
@@ -63,9 +71,16 @@ One arrow in each direction represents reciprocal mentions. The sample shows
 the focal term and its direct neighbors. Read the complete graph in the
 [JSON export](../../ontology.json). [Relation contract](../reference/json-export-contract.md#graph)
 
-The coverage figure divides each populated field count by the total number of
-term records. Field coverage and graph links reflect the recorded release
-metadata. [Source contract](../reference/source-data-contract.md)
+The coverage figure divides each populated field count by the number of
+records in its column. The **All** column uses the complete release. Graph
+links and field coverage describe recorded metadata. The integrity figure shows
+digest prefixes for quick identification. Compare the full digests in the
+[release manifest](../../releases.json). [Source contract](../reference/source-data-contract.md)
+
+The sensitivity analyses compare lexical mention extraction under two overlap
+rules and GNN label resolution under two normalizers. See the
+[methods](03_methods.md) for the comparison rules and the
+[computed variables](data/manuscript_variables.json) for the measured results.
 
 HTML and EPUB follow the same reading order and reflow with the viewport or
 reader settings. DOCX layout depends on the word processor. Check the fixed
@@ -102,8 +117,8 @@ The underlying CLI is `scripts/manuscript.py` with the subcommands
 `generate`, `manifest`, `render --format all`, `validate --strict`, and `check`.
 
 The source sections contain `{{VARIABLE}}` markers. The generator resolves them
-into `output/manuscript/`, derives metadata and per-format cover inputs for the
-local renderer, and computes PNG figures in `output/figures/`.
+into `output/manuscript/`, derives local and native metadata and cover inputs,
+and generates the cover and data figures in `output/figures/`.
 The `active-inference-ontology/manuscript/v2` manifest closes over the expected
 inputs and generated outputs, including the cover, formalism filter, byte
 counts, SHA-256 values, and figure-input digests.
@@ -120,6 +135,27 @@ Existing unbound publications require an explicitly admitted `render --format al
 in a separate disposable copy; never synthesize receipts from existing output
 hashes. `./run.sh manuscript` checks existing evidence without regeneration;
 `./run.sh render` renders all formats and then checks.
+
+### Manuscript edition date
+
+Fresh generation and rendering take today's calendar date in
+`publication.timezone`. This project uses `America/Los_Angeles`. The generator
+records the date and timezone in [edition.json](output/manuscript/edition.json) and projects
+the date into the local and native rendering metadata. The ontology's v5
+content release carries its own date, May 25, 2023.
+
+Use `--date YYYY-MM-DD` on `generate` or `render` to select a repeatable
+edition date. For example, these two commands select December 3, 2026.
+
+```bash
+.venv/bin/python scripts/manuscript.py generate --date 2026-12-03
+.venv/bin/python scripts/manuscript.py render --format all --date 2026-12-03
+```
+
+`render` generates its own inputs, so use the first command to prepare inputs
+independently or for the [native Template adapter](TEMPLATE.md). Use a full
+render to publish a new date across all formats. To preview a single format
+with the stored edition's date, pass that date explicitly.
 
 ## Rendering from a disposable checkout
 
@@ -150,7 +186,10 @@ and qpdf versions can affect the resulting PDF bytes.
 ## Verification and provenance
 
 Use `./run.sh manuscript` to verify the generated inputs and all four render
-receipts. The regression suite also checks internal links, bibliography
+receipts. The check uses the stored edition date, so the artifact record can
+be verified on a later day. The render sets `SOURCE_DATE_EPOCH` to midnight UTC
+on that day and uses the same day for EPUB archive timestamps.
+The regression suite also checks internal links, bibliography
 citations, equations, and figure alternatives in HTML, DOCX, and EPUB.
 The standalone HTML uses embedded images and MathML. The PDF is an
 untagged typeset edition.
@@ -158,8 +197,9 @@ untagged typeset edition.
 Figure generation uses Matplotlib's built-in defaults and the settings pinned
 in the renderer to isolate the output from local style overrides. When host
 rasterizers differ, `MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript` skips
-new rasterization. The check still verifies each stored figure and its hash,
-registry fingerprints, generated text, and render receipts.
+the figure and cover render comparisons. The check still verifies the stored
+artifact hashes, registry fingerprints, edition metadata, generated text, and
+render receipts.
 
 ### Review a rendered edition
 
@@ -178,8 +218,9 @@ pdftotext -f 1 -l 4 -layout "$pdf" "$review_dir/opening-pages.txt"
 
 Open the four page images to check the cover, figure order, legibility, separate
 captions, and page edges. The image inventory lists the primary image on each
-page and may list that image's transparency mask separately. Review the body
-at its configured text margins. Check
+figure page and may list that image's transparency mask separately. Inspect the
+local PDF's vector cover using the page preview. Review the body at its
+configured text margins. Check
 that numbers and references resolve for equations and formalisms, and that the
 scholarly claims point to the appropriate citations and repository evidence.
 In HTML, DOCX, and EPUB, check that the visual order, captions, accessible

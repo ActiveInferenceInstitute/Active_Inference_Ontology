@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -26,6 +27,11 @@ manuscript = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manuscript)
 
 
+def authored_equation_count() -> int:
+    text = (manuscript.RESOLVED / "combined.md").read_text(encoding="utf-8")
+    return len(re.findall(r"^\$\$[ \t]+\{#eq:", text, flags=re.MULTILINE))
+
+
 class ManuscriptPipelineTests(unittest.TestCase):
     def test_generated_variables_preserve_release_counts(self) -> None:
         variables = json.loads(manuscript.VARIABLES_PATH.read_text(encoding="utf-8"))
@@ -33,12 +39,44 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["RELATION_COUNT"], 238)
         self.assertEqual(variables["TAG_COUNT"], 8)
         self.assertEqual(variables["lists"], {"Core": 64, "Entailed": 73, "Supplement": 292})
+        self.assertEqual(variables["RELEASE_DATE"], "2023-05-25")
+        self.assertEqual(variables["MANUSCRIPT_DATE"], manuscript.read_edition()["date"])
         self.assertEqual(variables["MENTION_MISMATCH_COUNT"], 0)
         self.assertEqual(variables["GNN_RESOLVED_COUNT"], 15)
         self.assertEqual(
             (variables["EGO_INCOMING_COUNT"], variables["EGO_OUTGOING_COUNT"], variables["EGO_NEIGHBOR_COUNT"]),
             (3, 8, 10),
         )
+        self.assertEqual(variables["LONGEST_MENTION_EDGE_COUNT"], 172)
+        self.assertEqual(variables["GNN_CASEFOLD_RESOLVED_COUNT"], 8)
+
+    def test_refresh_uses_local_day_and_checks_replay_the_recorded_edition(self) -> None:
+        class TestClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2031, 1, 1, 1, 30, tzinfo=UTC).astimezone(tz)
+
+        config = manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml")
+        recorded = manuscript.read_edition()
+        with patch.object(manuscript, "datetime", TestClock):
+            fresh = manuscript.select_edition(config, check=False, edition_date=None)
+            self.assertEqual(fresh["date"], "2030-12-31")
+            self.assertEqual(manuscript.select_edition(config, check=True, edition_date=None), recorded)
+            explicit = manuscript.select_edition(config, check=False, edition_date="2025-04-03")
+            self.assertEqual(explicit["date"], "2025-04-03")
+        self.assertEqual(manuscript.load_yaml(manuscript.NATIVE_CONFIG)["paper"]["date"], recorded["date"])
+        self.assertEqual(manuscript.load_yaml(manuscript.PANDOC_METADATA)["date"], recorded["date"])
+        with self.assertRaisesRegex(manuscript.ManuscriptError, "invalid manuscript date"):
+            manuscript.select_edition(config, check=False, edition_date="2025-02-30")
+
+    def test_generated_cover_assets_include_vector_and_raster_editions(self) -> None:
+        self.assertIn(b"<svg", manuscript.COVER_SVG.read_bytes())
+        self.assertTrue(manuscript.COVER_PDF.read_bytes().startswith(b"%PDF"))
+        self.assertTrue(manuscript.COVER_PNG.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        receipt = manuscript.read_render_receipt("pdf")
+        paths = {entry["path"] for entry in receipt["context"]["inputs"]}
+        for path in (manuscript.EDITION_PATH, manuscript.COVER_PROGRAM, *manuscript.COVER_ASSETS):
+            self.assertIn(path.relative_to(ROOT).as_posix(), paths)
 
     def test_generation_is_current_and_figures_are_deterministic(self) -> None:
         with patch.dict(os.environ, {"MANUSCRIPT_PORTABLE_CHECK": "1"}), patch.object(
@@ -168,14 +206,23 @@ class ManuscriptPipelineTests(unittest.TestCase):
         )
         for page, heading in zip(pages[:6], expected, strict=True):
             self.assertIn(heading, page)
+        self.assertIn("Manuscript date " + manuscript.read_edition()["date"], pages[0])
         for index, page in enumerate(pages[1:4], start=1):
             self.assertIn(f"Figure {index}:", page)
+
+    @unittest.skipUnless(shutil.which("pdfimages"), "Poppler pdfimages is needed to inspect cover objects")
+    def test_pdf_cover_has_no_raster_objects(self) -> None:
+        result = subprocess.run(
+            ["pdfimages", "-f", "1", "-l", "1", "-list", str(manuscript.publication_path("pdf"))],
+            check=True, text=True, capture_output=True,
+        )
+        self.assertNotRegex(result.stdout, r"(?m)^\s*1\s+\d+\s+(image|smask)\b")
 
     def test_rendered_web_and_epub_preserve_links_math_and_figure_alternatives(self) -> None:
         html = manuscript.publication_path("html").read_text(encoding="utf-8")
         alternative = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
         self.assertIn(f'alt="{alternative}"', html)
-        self.assertIn('src="data:image/jpeg;base64,', html)
+        self.assertIn('src="data:image/svg+xml;base64,', html)
         with zipfile.ZipFile(manuscript.publication_path("epub")) as archive:
             epub = "\n".join(
                 archive.read(name).decode("utf-8")
@@ -185,6 +232,8 @@ class ManuscriptPipelineTests(unittest.TestCase):
             cover = archive.read("EPUB/text/cover.xhtml").decode("utf-8")
             self.assertIn(alternative, cover)
             self.assertIn('aria-labelledby="ontology-cover-title"', cover)
+            cover_date = archive.getinfo("EPUB/text/cover.xhtml").date_time[:3]
+            self.assertEqual(tuple(map(int, manuscript.read_edition()["date"].split("-"))), cover_date)
         registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
         for edition, text in (("html", html), ("epub", epub)):
             with self.subTest(edition=edition):
@@ -192,7 +241,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
                 self.assertRegex(text, r'href="[^"]*#ref-gruber1993"')
                 self.assertRegex(text, r'href="[^"]*#sec:methods"')
                 self.assertRegex(text, r'href="[^"]*#eq:ontology-model"')
-                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), 10)
+                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), authored_equation_count())
                 for role in ("Definition 1", "Definition 2", "Proposition 1"):
                     self.assertIn(role, text)
                 positions = [text.index(f'id="{label}"') for label in (*manuscript.FRONTMATTER_LABELS, "sec:abstract")]
@@ -220,7 +269,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
         } - {None}
         self.assertTrue(links)
         self.assertLessEqual(links, targets)
-        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), 10)
+        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), authored_equation_count())
         for role in ("Definition 1", "Definition 2", "Proposition 1"):
             self.assertIn(role, text)
         registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
@@ -299,9 +348,10 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertIn("render provenance", errors)
         self.assertEqual(self.pipeline.MANIFEST_PATH.read_bytes(), original)
-        result, errors = self.invoke("render", "--format", "html")
+        result, errors = self.invoke("render", "--format", "html", "--date", "2026-11-26")
         self.assertEqual(result, 0, errors)
         pipeline = self.pipeline
+        self.assertEqual(pipeline.read_edition()["date"], "2026-11-26")
         manifest = json.loads(pipeline.MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual(manifest["formats"], ["html"])
         self.assertEqual(set(manifest["renders"]), {"html"})
@@ -309,6 +359,10 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             pipeline.validate_manifest_document(manifest, require_rendered=False), []
         )
         receipt = self.receipt("html")
+        self.assertEqual(
+            receipt["context"]["environment"]["SOURCE_DATE_EPOCH"],
+            str(int(datetime(2026, 11, 26, tzinfo=UTC).timestamp())),
+        )
         self.assertEqual(receipt["output"]["sha256"], pipeline.sha256(pipeline.publication_path("html")))
         self.assertEqual(
             receipt["context"]["toolchain"]["tools"]["pandoc"]["sha256"],

@@ -14,7 +14,7 @@ class NativeTemplateStagingTests(unittest.TestCase):
             output = render_template.stage_project(project)
             source = project / "docs" / "manuscript"
             names = set(manuscript.SECTION_FILES) | set(manuscript.FRONTMATTER_FILES)
-            cover = manuscript.COVER_PATH.relative_to(manuscript.MANUSCRIPT)
+            cover = Path("assets") / manuscript.COVER_PNG.name
             resolved = output / "manuscript"
             self.assertEqual(
                 {path.name for path in source.iterdir()},
@@ -22,7 +22,7 @@ class NativeTemplateStagingTests(unittest.TestCase):
             )
             self.assertEqual(
                 {path.name for path in resolved.iterdir()},
-                names | {cover.parts[0]},
+                names | {cover.parts[0], "config.yaml"},
             )
             for name in names:
                 self.assertEqual(
@@ -30,7 +30,10 @@ class NativeTemplateStagingTests(unittest.TestCase):
                     (manuscript.RESOLVED / name).read_bytes(),
                 )
             for directory in (source, resolved):
-                self.assertEqual((directory / cover).read_bytes(), manuscript.COVER_PATH.read_bytes())
+                self.assertEqual((directory / cover).read_bytes(), manuscript.COVER_PNG.read_bytes())
+            config = (resolved / "config.yaml").read_text(encoding="utf-8")
+            self.assertTrue(config.startswith("# Project-resolved config\n"))
+            self.assertEqual(config, manuscript.NATIVE_CONFIG.read_text(encoding="utf-8"))
             self.assertEqual(
                 {path.name for path in (output / "figures").iterdir()},
                 {"figure_registry.json", *(f"{spec[0]}.png" for spec in manuscript.FIGURE_SPECS)},

@@ -9,11 +9,11 @@
 \vspace{0.13in}
 {\sffamily\fontsize{17}{22}\selectfont\color[HTML]{4C6070} A versioned vocabulary and reproducible release pipeline\par}
 \vfill
-\includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{docs/manuscript/assets/cover.jpg}
+\includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{docs/manuscript/output/figures/cover.pdf}
 \vfill
 {\sffamily\bfseries\large Active Inference Institute\par}
 \vspace{0.05in}
-{\sffamily\color[HTML]{4C6070} Content release v5\quad\textbullet\quad Manuscript date 2026-07-17\par}
+{\sffamily\color[HTML]{4C6070} Content release v5\quad\textbullet\quad Manuscript date 2026-12-03\par}
 \end{titlepage}
 \setcounter{page}{2}
 ```
@@ -29,7 +29,7 @@
 
 # Vocabulary portrait {#sec:vocabulary-portrait .unnumbered .unlisted}
 
-![The 429 records in the v5 vocabulary, grouped by curation list and by whether a tag is recorded.](../figures/vocabulary_portrait.png){#fig:vocabulary-portrait alt="Three bars split Core, Entailed, and Supplement records into tagged and untagged segments, each with the source count."}
+![Tagging in the ontology source. Stacked count bars show tag presence in each curation list, including 74 tagged terms among 429 records. Ranked bars give the frequencies of the 8 tag values.](../figures/vocabulary_portrait.png){#fig:vocabulary-portrait alt="Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."}
 
 ```{=latex}
 \end{minipage}
@@ -52,7 +52,7 @@
 
 # A directed term network {#sec:term-network .unnumbered .unlisted}
 
-![Every recorded edge meeting Active Inference in the release graph. Arrowheads point to the term mentioned. Policy connects in both directions in this neighborhood.](../figures/term_network.png){#fig:term-network alt="Active Inference has 3 incoming mentions from Policy, Preference, Prior and 8 outgoing mentions to active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth."}
+![Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.](../figures/term_network.png){#fig:term-network alt="Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."}
 
 ```{=latex}
 \end{minipage}
@@ -75,7 +75,7 @@
 
 # A guide to the release data {#sec:reading-guide .unnumbered .unlisted}
 
-![Presence of five stored fields across all 429 records. The bottom key distinguishes canonical JSON from the export and browser.](../figures/reading_guide.png){#fig:reading-guide alt="Five horizontal rows contrast populated and empty values for tags, primary definitions, correct examples, incorrect examples, and connection prose. The guide below distinguishes the editable source from reader exports."}
+![Five source fields by curation list and overall. Cell bars show the populated proportion, including 40 of 429 records with connection prose. The footer identifies where to look up the same term by stable ID.](../figures/reading_guide.png){#fig:reading-guide alt="A coverage matrix compares tags, definitions, examples, and connection notes. The footer identifies the canonical source, structured export, and offline browser as three ways to find the same term."}
 
 ```{=latex}
 \end{minipage}
@@ -96,7 +96,7 @@
 
 Researchers and software need a stable way to cite the Active Inference Ontology and trace its graph back to the historical terms list. We describe a versioned vocabulary that assigns persistent identifiers, preserves connection prose and spreadsheet provenance, and publishes checked JSON, CSV, browser, and manuscript artifacts. We assess how much of the source is documented, how the migration produces directed links, and which publication properties can be verified from the release.
 
-Release v5 (May 25, 2023) contains 429 terms and 238 directed mentions. Connection prose appears in 40 records, so the graph reflects both the matching rule and the availability of source text. The downstream Generalized Notation Notation bridge resolves 15 of 64 declared labels under a separate normalization rule. The release and manuscript manifests bind archived files, current artifacts, and render inputs to their recorded digests. The resulting baseline supports citation and reuse, exposes gaps for domain reviewers, and shows which relationships still require semantic curation.
+Release v5 (May 25, 2023) contains 429 terms and 238 directed mentions. Connection prose appears in 40 records. Reproducing the published lexical rule yields the stored graph. In a sensitivity analysis that keeps only maximal matching spans within each note, 172 edges remain. The downstream Generalized Notation Notation bridge resolves 15 of 64 declared labels under its normalization rule, compared with 8 under case folding and whitespace collapse alone. The release and manuscript manifests bind archived files, generated outputs, and render inputs to their recorded digests. These measurements establish the vocabulary's publication and reuse boundary and identify where semantic review remains necessary.
 
 **Keywords** Active inference, controlled vocabulary, ontology engineering, data provenance, reproducible publication
 
@@ -106,11 +106,13 @@ Active inference connects accounts of perception and action with mathematical to
 
 The Active Inference Ontology publishes the Institute's May 25, 2023 content release as a versioned controlled vocabulary [@activeinferenceontology2023]. The structured source separates term identity, display label, curation status, descriptions, connections, and provenance. The vocabulary portrait in [@fig:vocabulary-portrait] shows how tag coverage varies across the curation lists. This article presents the source and its projections as a data descriptor and evaluates three questions.
 
-1. **Coverage.** Which terms and descriptive fields are present? We report per-list counts, status, and field coverage against explicit denominators.
-2. **Graph evidence.** Which links can be reproduced from the connection prose, and how much of the vocabulary do they touch? We reapply the written matching rule and report the source and target counts. For the downstream GNN bridge, we measure how many declared labels resolve.
+1. **Coverage.** Which descriptive fields are recorded, and how does their availability vary among curation lists? We report populated fields against a denominator of source records within each list and across the release.
+2. **Graph and mapping sensitivity.** Can we recover the recorded links from the connection prose, and how sensitive are counts to overlapping matches? We reapply the published rule, compare a variant that discards contained spans, and measure how many downstream labels resolve under two normalization rules.
 3. **Release integrity.** Which properties can a consumer verify from a checkout? We describe the checks on source shape, artifact bytes, history, and the four manuscript render receipts.
 
 [@sec:methods] defines these measurements. [@sec:results] reports them for the current release, and [@sec:discussion] explains what they support for curation and downstream reuse.
+
+The study uses the full released dataset and the pinned declared GNN labels. Its unit of observation is a source record, relation, or declared label, as appropriate. It evaluates published evidence and algorithmic choices within this release. Mapping quality across scientific traditions would require a separate set of expert judgments.
 
 # Concept Schemes, Formal Ontologies, and Research Provenance {#sec:related-work}
 
@@ -120,11 +122,15 @@ Scientific usage can distinguish concepts whose names share words. For example, 
 
 ## Labels, relations, and axioms
 
-Gruber's and Studer's accounts of ontology engineering emphasize explicit specification and maintenance of a shared conceptualization [@gruber1993; @studer1998]. SKOS formalizes a concept-scheme layer with preferred and alternative labels, direct and transitive hierarchy properties, and associative relations [@skos2009]. OWL 2 supports axioms with defined model-theoretic semantics and reasoning over those axioms [@owl2semantics2012]. The present JSON contract records stable term identifiers, display labels, aliases, and relation records specific to the release. A lexical `mentions` edge records a text match. Any mapping to SKOS or OWL would require an explicit decision about the appropriate concept and property semantics.
+Gruber treats an explicit specification of a conceptualization as a basis for sharing and translating ontology commitments [@gruber1993]. Studer and colleagues emphasize formal specification and shared understanding [@studer1998]. SKOS formalizes a concept-scheme layer with preferred and alternative labels, direct and transitive hierarchy properties, and associative relations [@skos2009]. OWL 2 supports axioms with defined model-theoretic semantics and reasoning over those axioms [@owl2semantics2012]. The present JSON contract records stable term identifiers, display labels, aliases, and relation records specific to the release. A lexical `mentions` edge records a text match. A mapping to SKOS or OWL would require an explicit decision about the appropriate concept and property semantics.
+
+These technologies support distinct checks. JSON Schema describes document structure and permitted values [@jsonschema2020]. SHACL validates RDF data graphs against shapes, including property value and cardinality requirements for selected focus nodes [@shacl2017]. OWL 2 reasoning depends on the interpretations permitted by the encoded axioms. The release uses JSON Schema and executable cross-record checks because its published object is a structured vocabulary and an evidence-bearing graph. It supplies the identity and provenance needed for later mappings and for evaluating the effect of those mappings.
+
+Cross-vocabulary matching adds another layer. SSSOM represents a mapping with identified subject and object, a predicate, and metadata about how it was derived [@matentzoglu2022]. That model helps explain why a uniquely normalized label is a useful candidate for integration review. A reviewer can then document the claimed relation, the evidence, and the curation method for the particular mapping. The GNN bridge reports the mechanically resolved candidates and the declared labels still unresolved by its rule.
 
 ## Executable evidence and provenance
 
-Computational reproducibility depends on preserving inputs, executable transformations, and enough information about the environment to rerun them [@peng2011; @sandve2013; @wilson2017]. The FAIR principles motivate persistent citation and machine-readable artifacts, with interoperability depending on how another community interprets their identifiers and relations [@wilkinson2016]. PROV-DM describes entities, activities, and agents in a general provenance model [@prov2013]. The repository records a narrower executable chain of source, generator inputs, archive identities, and output digests. This chain is the basis for the integrity claims made here.
+Computational reproducibility concerns repeating an analysis with the same inputs and methods, while replication concerns a new study and its evidence [@nasem2019]. The publication workflow records inputs, executable transformations, and the environment that produced the reader artifacts [@peng2011; @sandve2013; @wilson2017]. FAIR principles motivate persistent citation and machine-readable artifacts, with interoperability depending on how another community interprets their identifiers and relations [@wilkinson2016]. PROV-DM describes entities, activities, and agents in a general provenance model [@prov2013]. Here, a render receipt connects identified inputs, an invocation, a toolchain, and one output digest. This makes the observed computation inspectable within the publication's provenance scope.
 
 # From Spreadsheet Records to a Verifiable Graph {#sec:methods}
 
@@ -166,7 +172,7 @@ $$ {#eq:typed-graph}
 
 [@eq:typed-graph] gives each source term one node and each valid relation record one edge. The validator rejects duplicate edges, unknown targets, self-relations, and unsupported relation types. Sorting by source, target, and type gives the JSON graph a stable edge order.
 
-During migration, the converter searched the case-folded connection prose $c_t$ for other term labels. A match requires the complete canonical label and a non-word boundary at each end when a neighboring character exists. Let $m(c_t,\ell_{u,0})$ indicate that search result, treating null prose as empty. The target set in [@eq:mention-extraction] deduplicates repeated occurrences of a label within a record.
+During migration, the converter searched the case-folded connection prose $c_t$ for other term labels. The pattern matches a complete case-folded canonical label and requires each adjacent character, where present, to lie outside Python's Unicode word-character class. Let $m(c_t,\ell_{u,0})$ indicate that search result, treating null prose as empty. The target set in [@eq:mention-extraction] deduplicates repeated occurrences of a label within a record.
 
 $$
 M_t=\{i(u): u\in T,\ u\ne t,\ m(c_t,\ell_{u,0})=1\}.
@@ -176,7 +182,20 @@ $$ {#eq:mention-extraction}
 A migrated `mentions` edge runs from the term whose prose supplied the match to the term whose canonical label matched. Each source-to-target pair occurs once, as in [@eq:mention-extraction]. Overlapping labels can yield distinct targets when both pass the boundary check.
 :::
 
-We measure agreement by comparing the reconstructed and stored target sets for each source term, and graph reach by counting nodes with at least one incoming or outgoing edge. The focal view in [@sec:results] selects every edge incident on `term-active-inference` and places each distinct neighbor once by stable ID.
+We measure agreement by comparing the reconstructed and stored target sets for each source term. Incident coverage counts distinct nodes with at least one incoming or outgoing edge. An isolated record has neither. A reciprocal pair consists of two distinct records with a directed edge in each direction, counted once per unordered pair. The focal view in [@sec:results] selects every edge incident on `term-active-inference`, places each distinct neighbor once by stable ID, and excludes links between neighbors. Its location bars give the fraction of all terms incident to any graph edge and of all graph edges incident to the focal term.
+
+### Sensitivity to nested label matches
+
+We compared the release rule with an alternative that keeps only maximal match spans in each case-folded note. Let $S_t$ contain the eligible occurrences $(j,a,b)$ for target identifier $j$ and half-open character interval $[a,b)$ after excluding the source identifier. We remove an occurrence when any other eligible interval properly contains it, then deduplicate targets. [@eq:maximal-mentions] formalizes the rule. Partially overlapping intervals can both remain, and a target can survive through an occurrence elsewhere in the same note.
+
+$$
+\begin{aligned}
+S_t^\star &= \{(j,a,b)\in S_t : \nexists(k,c,d)\in S_t,\ [a,b)\subsetneq[c,d)\},\\
+M_t^\star &= \{j : (j,a,b)\in S_t^\star\}.
+\end{aligned}
+$$ {#eq:maximal-mentions}
+
+We keep the source, canonical labels, case folding, boundaries, and deduplication rule fixed. The comparison counts retained edges, removed edges, and source records whose target sets change. Both lexical comparisons in this article are generated by `scripts/manuscript_analysis.py` from the checked ontology source and GNN bridge.
 
 ## Downstream label resolution
 
@@ -189,7 +208,7 @@ A_x &= \{(t,j):t\in T,\ g(\ell_{t,j})=g(x)\},\\
 \end{aligned}
 $$ {#eq:gnn-match}
 
-A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. Neither normalization scheme turns an association into a domain-semantic relation.
+A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed.
 
 ## Measuring coverage and checking artifacts
 
@@ -197,12 +216,14 @@ For a curation list or the whole release $L$, let $v_f(t)$ be the value of field
 
 $$
 \operatorname{coverage}(f;L)
-    = \frac{|\{t\in L : v_f(t)\text{ is populated}\}|}{|L|}.
+    = \frac{\lvert\{t\in L : v_f(t)\text{ is populated}\}\rvert}{\lvert L\rvert}.
 $$ {#eq:coverage}
 
-Core terms must have a tag, primary definition, and correct example. These requirements coexist with optional fields and explicitly recorded gaps in the other lists. The publication workflow in [@fig:pipeline] connects source records, validation, and downstream artifacts.
+Core terms must have a tag, primary definition, and correct example. These requirements coexist with optional fields and explicitly recorded gaps in other lists. We report the release total and each list separately. Stratification makes the configured requirements and the different list sizes visible. Since the dataset is a complete release inventory, the counts and proportions describe it directly without a sampling model.
 
-![Canonical source, validation, export, and publication flow.](../figures/pipeline_provenance.png){#fig:pipeline width=92% alt="Flowchart from source JSON through strict validation and deterministic generation to exports, the graph, the browser, and the manuscript."}
+The publication workflow in [@fig:pipeline] connects source records, validation, and downstream artifacts.
+
+![Release and manuscript build steps in two lanes. Arrows trace dependencies from the ontology source through validation. The release lane records 7 current artifact digests in releases.json. The manuscript lane uses the verified release inputs and records four format receipts.](../figures/pipeline_provenance.png){#fig:pipeline width=92% alt="The upper lane builds the data release and checks its manifest. The lower lane renders four formats and records a receipt for each. An arrow carries verified release evidence to the lower lane."}
 
 For artifact $k$, $D_k$ denotes the data inputs and $C_k$ the applicable configuration, templates, and toolchain. [@eq:deterministic-generation] distinguishes the generator $F_k$, the emitted byte sequence $b_k$, and its SHA-256 identity $H_k$ [@nistshs2015].
 
@@ -253,9 +274,9 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 : Profile of the current ontology release. {#tbl:profile}
 
 
-![Curation-list sizes and tag coverage in the current release.](../figures/term_composition.png){#fig:composition width=82% alt="Bars split each curation list into tagged and untagged records. Core is fully tagged, Entailed has no tagged records, and most Supplement records are untagged."}
+![Tag coverage among the 429 source records. One bar per curation list encodes total records and the tagged share. Direct labels show tagged counts, per-list denominators, and percentages. Core is 64 of 64, Entailed 0 of 73, and Supplement 10 of 292.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement is the largest list and nearly all its records lack a tag. Every Core term is tagged, while no Entailed term is tagged."}
 
-[@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@fig:metadata] shows the same denominator and contrasts the availability of descriptive fields. Core has a tag, a primary definition, and a correct example in every record. The aggregate reflects the many records in Entailed and Supplement with gaps that the source contract permits. In particular, 325 records lack a primary definition and 389 lack connection prose.
+[@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
 | Field | Present | Missing | Coverage |
 |---|---:|---:|---:|
@@ -268,7 +289,16 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 : Field coverage in the source record model. {#tbl:completeness}
 
 
-![Counts and coverage of five descriptive fields across all terms.](../figures/metadata_completeness.png){#fig:metadata width=88% alt="Bars show populated counts and percentages over 429 records for tag, primary definition, correct example, incorrect example, and connection prose."}
+| List | Terms | Tag | Primary def. | Correct ex. | Incorrect ex. | Connection text |
+|---|---:|---:|---:|---:|---:|---:|
+| Core | 64 | 64 | 64 | 64 | 64 | 36 |
+| Entailed | 73 | 0 | 6 | 0 | 0 | 0 |
+| Supplement | 292 | 10 | 34 | 6 | 6 | 4 |
+
+: Populated fields by curation list. {#tbl:coverage-by-list}
+
+
+![Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for 40 of 429 terms.](../figures/metadata_completeness.png){#fig:metadata width=88% alt="Core has the highest coverage in all five fields. The last column pools all three curation lists."}
 
 ```{=latex}
 \clearpage
@@ -276,7 +306,7 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 
 ## Lexical evidence and graph reach
 
-The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapplying [@def:mention-graph] to all 429 records produced 0 records with a stored target set different from the reconstructed set. 40 records contain connection prose. In the graph, 40 nodes have outgoing edges, 116 have incoming edges, and the union contains 128 distinct nodes. These measures describe the reach of the recorded prose and the extraction rule.
+The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapplying [@def:mention-graph] to all 429 records produced 0 records with a stored target set different from the reconstructed set. 40 records contain connection prose. In the graph, 40 nodes have outgoing edges, 116 have incoming edges, and the union contains 128 distinct nodes. There are 301 isolated records and 5 reciprocally connected pairs. The measurements describe recorded prose and lexical matches at different grains.
 
 | Relation type | Edges |
 |---|---:|
@@ -287,15 +317,19 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 
 [@fig:relations] shows the directed one-hop neighborhood of Active Inference. The query selects the stable ID `term-active-inference` and retains its 3 incoming and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth. [@fig:term-network] presents the same selection. Edge directions record which term's prose supplied the match.
 
-![Directed one-hop neighborhood of Active Inference.](../figures/relation_structure.png){#fig:relations width=82% alt="Active Inference has 3 incoming and 8 outgoing directed mentions linking 10 distinct neighbors."}
+![One-hop neighborhood of Active Inference in the released JSON graph. Arrows run from each connection note's owner to the mentioned term. Locator bars compare 128 connected terms with 429 total terms and 11 focal edges with 238 total edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Active Inference sits between 3 sources and 8 targets. The two groups share Policy, giving 10 distinct neighbors."}
 
-For comparison, the GNN bridge resolves 15 of 64 declared downstream labels, with 49 remaining unresolved. This count uses the normalized-label rule in [@eq:gnn-match]. The graph contains directed relations between ontology records, while the bridge links some external vocabulary labels to stable ontology IDs.
+## Sensitivity to lexical choices
+
+Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. In the v5 focal note for Active Inference, the target `Model` is lost because its occurrence is contained in `Generative Model`. The published graph retains both. This comparison isolates the treatment of contained spans and makes visible the dependence of graph statistics on that choice.
+
+The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
 
 ## Archived releases and current integrity
 
 The historical entries in [@tbl:releases] and [@fig:release] identify earlier spreadsheets and other archived materials. The current entry identifies the structured release v5. [@tbl:artifacts] shows filenames and SHA-256 prefixes. The release manifest stores the full digests evaluated by the check in [@prop:release-integrity]. [@fig:validation] shows the source contract, release counts, and digest evidence.
 
-![Historical evidence and the current structured release in manifest order.](../figures/release_history.png){#fig:release width=88% alt="A publication sequence shows four archived historical entries followed by the current structured release v5. The manifest records dates where available."}
+![Artifact inventory by release entry in releases.json. Version order follows the manifest. Bar height counts tracked files, and labels give dates where recorded. The 4 archives list 3, 3, 5, and 2 files, and the current release lists 7.](../figures/release_history.png){#fig:release width=88% alt="Among the archives, v3 has the most recorded files. The current structured release has the tallest bar. The first three archive dates are unrecorded."}
 
 | Release | Label | Date | State |
 |---|---|---|---|
@@ -326,19 +360,21 @@ The historical entries in [@tbl:releases] and [@fig:release] identify earlier sp
 
 The graph records language used in curated connection prose. In release v5, for example, the connection record for `Expected Free Energy` contains its own label. The self-edge rule suppresses a loop, while independent boundary matches yield links to `Free Energy`, `free`, and `energy`. A reader can explain each edge from the text. Its presence supplies evidence that a label occurs, and domain scholarship still determines how the corresponding concepts are related [@dacosta2020; @parr2022]. This is why the graph is useful for navigation and review even when the vocabulary lacks a curated hierarchy.
 
-Sparse text constrains interpretation in the other direction. A node with no outgoing edges may lack connection prose entirely. A node with no incident edge has no match under this procedure and may still be scientifically related to many terms. Connectivity, centrality, and the apparent prominence of a term in the focal view all depend on source coverage and the matching rule. The graph profile is therefore a description of this snapshot.
+The sensitivity analysis makes the matching decision explicit. Keeping nested labels preserves every independently reproducible text hit and can yield separate entries for a longer phrase and its constituent words. Keeping only maximal spans prioritizes the most specific observed expression but can drop a potentially useful shorter term. The retained-edge counts measure sensitivity to the lexical rule. Estimating precision or recall would require independent judgments about intended terms and a protocol for resolving disagreements.
+
+Sparse text also constrains interpretation. Some records can appear as targets while having no prose from which to generate outgoing edges. The unequal distribution of notes across lists makes degree and reciprocity dependent on documentation opportunities. Reciprocity counts two lexical matches in opposite directions and can be inspected in the notes. Semantic symmetry would require independent domain curation. The focal network was selected around a named stable identifier and illustrates the graph contract.
 
 ## Reuse, provenance, and quality
 
-Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The GNN resolution count tests where the current normalization rule can supply a unique join. An unresolved result identifies work for an integration reviewer, who may need a label revision or an explicit mapping. The normalization check establishes a string match, while conceptual equivalence requires domain review.
+Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].
 
-The checks in [@prop:release-integrity] tie the structured release to its source and recorded bytes. They support independent comparison of the same artifacts and make stale projections visible. The manifests establish byte agreement with a reference whose origin a consumer can identify and verify. The documented rendering environment also matters for byte comparison, particularly rasterizer, font, and publication-tool versions.
+The checks in [@prop:release-integrity] tie the structured release to its source and recorded bytes. They support comparison of the same artifacts and make stale projections visible. The manifests establish byte agreement with a reference whose origin a consumer can identify and verify. A changed checkout that replaces both files and their digests can still be internally consistent, so cite a reviewable repository revision or archive reference independently of the downloaded bytes.
 
 ## Scope of the snapshot and future curation
 
-The release describes the May 2023 content snapshot. Earlier files remain archive evidence, and their absence of a v2 validation result is recorded explicitly. Some terms lack tags, primary definitions, examples, or connection text. [@tbl:completeness] quantifies these gaps for readers selecting terminology or a subset for reuse.
+The release describes the May 2023 content snapshot. Earlier files remain archive evidence, and their absence of a v2 validation result is recorded explicitly. [@tbl:coverage-by-list] quantifies field presence. A definition's presence says that text was recorded. Assessment of correctness, adequate explanation, and coverage of current scientific usage requires expert review against a defined scope.
 
-The source contract can carry curated relation types such as `broader`, `narrower`, `part_of`, and `causes`. Publishing such edges would require evidence for the particular semantics, review of their direction and scope, and tests of the resulting graph. Additional proposals could address multilingual labels, explicit mappings to external identifiers, or a SKOS or OWL serialization. Each change would require a stated policy for existing identifiers, relation semantics, and provenance.
+The source contract can carry curated relation types such as `broader`, `narrower`, `part_of`, and `causes`. A follow-up curation study could stratify reviewed source notes by list, annotate intended targets and relation types independently, then adjudicate disagreements. This would separate the problem of recognizing a mention from deciding a semantic relation. A SKOS or OWL projection could use reviewed edges and an explicit mapping policy, with validation scoped to the chosen representation [@skos2009; @owl2semantics2012; @shacl2017].
 
 # A Baseline for Auditable Ontology Curation {#sec:conclusion}
 
@@ -350,7 +386,7 @@ Downstream consumers can pin the publication, join records by identifier, and in
 
 ## Verify the data and its projections
 
-Use a disposable checkout from the repository root with Python 3.11 or later, Pandoc and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
+This manuscript edition is dated 2026-12-03 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
 ./run.sh deps
@@ -359,7 +395,7 @@ Use a disposable checkout from the repository root with Python 3.11 or later, Pa
 
 The ontology gate strictly validates the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. `./run.sh gnn` checks conformance against the pinned downstream parser.
 
-![Source and manifest evidence for the current release.](../figures/validation_integrity.png){#fig:validation width=88% alt="An evidence panel lists the source schema, 429 terms, 8 tags, 238 directed edges, the source digest prefix, and the number of current artifact digests."}
+![The 7 current artifact entries in releases.json. Each row gives the artifact kind, path, and first 12 hexadecimal characters of its SHA-256 digest. The manifest supplies full digests for verification.](../figures/validation_integrity.png){#fig:validation width=88% alt="The digest inventory lists the canonical source, JSON and CSV exports, browser, and three schema files. The footer reports 429 terms, 8 tags, and 238 relations."}
 
 ## Rebuild all four editions
 
@@ -376,7 +412,9 @@ $$
  \operatorname{bytes}(p_k)=F_k(D_k,C_k).
 $$ {#eq:freshness}
 
-Use `./run.sh manuscript` to verify the stored publication. The manuscript manifest records input hashes, every generated figure and resolved section digest, and the output digests and receipts for each of the four formats. With `MANUSCRIPT_PORTABLE_CHECK=1` the check verifies stored PNG hashes and figure-input fingerprints while omitting a comparison with newly rasterized PNGs. The receipts document the particular render environment and the bytes it produced.
+Use `./run.sh manuscript` to verify the stored publication. The read-only check uses the edition date in the generated `edition.json`. A deliberate rebuild uses the current publication date unless given `render --format all --date YYYY-MM-DD`. Pass the recorded date when attempting to reproduce a particular edition. The ontology source release date stays part of the data provenance.
+
+The manuscript manifest records input hashes, generated figure and resolved section digests, and the output digest and receipt for each format. A local replay may differ in rasterizer, fonts, or Pandoc or TeX version. These inputs can change image bytes, layout, or the output package even when the source measurements agree. With `MANUSCRIPT_PORTABLE_CHECK=1` verification checks stored figure and cover hashes and figure-input fingerprints while omitting byte comparisons against newly generated images. That mode supports integrity checks across hosts. Comparison against a particular render requires the recorded edition date and toolchain [@nasem2019; @sandve2013].
 
 ## Inspect and cite the release
 

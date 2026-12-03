@@ -113,14 +113,14 @@ Schemas. `report` exposes quality gaps without presenting incomplete historical
 metadata as complete. `audit-csv` reports duplicate labels, generated-ID collisions,
 and malformed rows without producing a source document.
 
-The manuscript pipeline derives all reported metrics, tables, figures, and provenance
-from the canonical source and release manifest. It renders PDF, HTML, DOCX, and EPUB
-outputs with Pandoc and records their hashes in
-[`docs/manuscript/artifact-manifest.json`](docs/manuscript/artifact-manifest.json).
-The read-only `manuscript` arm validates existing input and per-format render
-provenance; it never regenerates or backfills receipts. Rendering belongs in an
-admitted disposable copy, with publication reserved to the integration owner.
-The workflow selects `ubuntu-24.04`; local qualification is not hosted acceptance.
+The manuscript pipeline derives its cover, metrics, tables, and figures from
+the ontology release and renders PDF, HTML, DOCX, and EPUB with Pandoc.
+New renders use the current manuscript date in the publication timezone.
+Use `--date YYYY-MM-DD` for a specific edition. The read-only `manuscript` arm
+verifies existing inputs and per-format receipts against the stored edition date.
+Render in a disposable checkout.
+See the [manuscript guide](docs/manuscript/README.md#manuscript-edition-date)
+and [artifact manifest](docs/manuscript/artifact-manifest.json).
 
 ## Source model
 

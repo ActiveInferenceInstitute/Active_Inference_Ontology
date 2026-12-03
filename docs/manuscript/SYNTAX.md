@@ -49,10 +49,12 @@ assign the number. The local renderer includes the
 
 ## Cover, opening figures, and body figures
 
-Use `paper.cover.image` and `paper.cover.alt` in [config.yaml](config.yaml) for
-the illustrated cover. Each `paper.frontmatter` file provides one heading with
-`.unnumbered .unlisted` and one labeled opening figure. Keep body figures in the
-numbered section that discusses them. Use the same figure syntax in both places.
+The generator draws the cover map from the canonical ontology source.
+`paper.cover.image` names the staged cover path used by the native renderer,
+and `paper.cover.alt` describes the drawing in [config.yaml](config.yaml).
+Each `paper.frontmatter` file provides one heading with `.unnumbered .unlisted`
+and one labeled opening figure. Keep body figures in the numbered section
+that discusses them. Use the same figure syntax in both places.
 
 ```markdown
 ![Term records grouped by curation list.](output/figures/term_composition.png){#fig:composition width=82% alt="Horizontal bars compare the three curation lists. {{LIST_COUNTS}}."}
@@ -65,9 +67,11 @@ describes the visual structure and the information conveyed by it. Keep the
 caption in manuscript text and use the artwork for the marks, labels, and
 legend. Refer to the figure with `[@fig:composition]`.
 
-For a graph sample, describe which vertices and edges appear and what the
-arrow means. Use the source relation type and include its meaning in prose.
-For a chart of proportions, state what is counted and the denominator.
+For a graph sample, name the selection rule and distinguish the sampled edges
+from the complete graph. Explain arrow direction using the verified relation
+type. For proportions, name the counted field and the denominator for each
+group. When showing hash prefixes, point readers to the full digests in
+the [release manifest](../../releases.json).
 
 ## Citations and generated values
 
@@ -78,6 +82,8 @@ abstract in `00_abstract.md` and the final References heading in
 
 Use `{{UPPER_SNAKE_CASE}}` for generated quantities. Update the
 [claim ledger](data/claim_ledger.yaml) when changing the repository evidence
-or citations for a tracked claim. Use the
+or citations for a tracked claim. Cite domain scholarship for scientific
+interpretation and link release measurements to their source, methods, and
+figures. Use the
 [render and verification workflows](README.md#rendering-from-a-disposable-checkout)
 to check the resolved text, figures, links, and citations.

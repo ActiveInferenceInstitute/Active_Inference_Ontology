@@ -52,11 +52,12 @@ The full acceptance gate is documented in `CONTRIBUTING.md` and
 `docs/development/build-and-validation.md`; measured arm wall time is generated into
 `docs/_generated/gate.md` by its owning producer. The `manuscript` arm is read-only:
 it checks existing generated freshness and per-format render provenance.
-On hosts whose rasterization differs, `MANUSCRIPT_PORTABLE_CHECK=1` affects only
-PNG-byte comparison; all other integrity checks remain enforced. Use an admitted
-disposable copy for rendering, preserve pre-existing artifact edits, and leave
-publication to the integration owner. The workflow selects `ubuntu-24.04`;
-local proof is not hosted acceptance.
+On hosts whose rasterization differs, `MANUSCRIPT_PORTABLE_CHECK=1` skips
+fresh render comparisons for generated figures and cover assets. The check
+still verifies their recorded hashes and render provenance. Render in an
+admitted disposable copy, preserve pre-existing artifact edits, and leave
+publication to the integration owner. The hosted workflow selects
+`ubuntu-24.04`.
 
 ## Conventions
 
