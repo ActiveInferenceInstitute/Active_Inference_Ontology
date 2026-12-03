@@ -3,6 +3,7 @@
 Run the suite through the gate arms (from the repository root):
 
 ```bash
+python3 -m venv .venv
 ./run.sh deps   # one locked install
 ./run.sh fast   # tests/test_ontology.py and tests/test_sidecar.py
 ./run.sh full   # python3 -m unittest discover -s tests -v
@@ -34,6 +35,11 @@ not depend on a host's Git configuration or in-tree `.venv`.
   artifact paths and kinds, documentation paths, relations and links, and task
   commands. The authoritative sidecar validator is private; this is the public
   dependency-light check.
+- `test_check_docs.py` — Markdown link destinations, heading and explicit
+  anchors, exact-case path resolution, repository boundaries, and diagnostics.
+- `gnn_bootstrap.py` checks shared pin-reader agreement, the exact installed Git
+  revision, and audited URI handling. `./run.sh gnn` runs this module after
+  installation, then calls the upstream pointer checker.
 
 The tests load `schemas/source-v2.json`, `schemas/export-v2.json`, and
 `schemas/manifest-v2.json` by name. Keep those filenames stable.

@@ -1,24 +1,34 @@
 # Build and Validation
 
 The toolchain is `scripts/ontology.py` and is configured by `ontology.toml`.
-Build, export, and ordinary structural validation require Python 3.11+. The
-strict contract gate uses the exact dependency pinned in `requirements-ci.txt`.
+Build, export, and ordinary structural validation require Python 3.11+. For a fresh
+checkout, install the gate dependencies into a dedicated environment before running
+the checks.
 
 ```bash
-python3 -m pip install -r requirements-ci.txt
+python3 -m venv .venv
+./run.sh deps
+```
+
+The command-line tools can also run individually. Use the virtual environment's
+interpreter for commands that need installed dependencies.
+
+```bash
+.venv/bin/python scripts/ontology.py validate --strict
+.venv/bin/python scripts/ontology.py schema-check
+python3 scripts/ontology.py report
+python3 scripts/ontology.py audit-csv INPUT.csv
+```
+
+Regeneration writes files. Run it after editing their inputs and follow the
+[release workflow](../release/workflow.md) if the ontology or its projections change.
+
+```bash
 python3 scripts/ontology.py build
 python3 scripts/ontology.py export-csv
 python3 scripts/ontology.py site
 python3 scripts/ontology.py gnn-terms
 python3 scripts/ontology.py sync-manifest
-python3 scripts/ontology.py validate --strict
-python3 scripts/ontology.py schema-check
-python3 scripts/ontology.py report
-python3 scripts/ontology.py audit-csv INPUT.csv
-python3 scripts/manuscript.py generate
-python3 scripts/manuscript.py render --format all
-python3 scripts/manuscript.py validate --strict
-python3 scripts/manuscript.py check
 ```
 
 ## Gate entry point and arms
@@ -30,7 +40,7 @@ instead of restating commands and there is no second copy to drift. With no arm
 full gate.
 
 ```bash
-./run.sh deps         # one locked install (requirements-manuscript.txt includes -r requirements-ci.txt)
+./run.sh deps         # install pinned gate and manuscript dependencies
 ./run.sh lint         # ruff, policy in ruff.toml
 ./run.sh ontology     # validate --strict, schema-check, build/export-csv/site --check, report, diff
 ./run.sh fast         # regression subset without the publication layer (inner loop)
@@ -57,9 +67,11 @@ figure rasterization or rendering. `full` runs the whole suite, which the `full`
 the only definition of. The arms are individually runnable and composable
 (`./run.sh lint docs`), so a focused change does not pay for unrelated arms.
 
-Wall time per arm on this host is recorded in the generated
-[`_generated/gate.md`](../_generated/gate.md); regenerate it with `./run.sh bench` after
-changing an arm. Prose does not carry gate timings.
+The generated [gate report](../_generated/gate.md) records its measurement host,
+each arm’s duration and outcome, and the current test and source-term counts.
+Run `./run.sh bench` after changing the gate or adding tests. The benchmark
+checks its new inventory in a temporary file before replacing the committed
+report. Dependency installation uses the selected environment and its cache.
 
 Interpreter selection: `PYTHON=/path/to/python ./run.sh …` overrides; otherwise the
 arm uses `.venv/bin/python` when present, then `python3` from `PATH`. A local `.venv`
@@ -102,12 +114,13 @@ above. The public workflow uses the same arms on the selected `ubuntu-24.04`
 runner. Local evidence does not establish hosted execution or acceptance.
 
 The separate `gnn conformance (pinned)` CI job runs `./run.sh gnn`. Its bootstrap
-read extracts only the raw repository and revision from
-[`.github/gnn-pin.json`](../../.github/gnn-pin.json) to install the exact commit.
-The installed `gnn.importers.read_pin` then owns pin normalization in
-`scripts/validate_gnn_conformance.py`, which checks vocabulary bytes and labels
-against `GNN/declared-labels.json` and the generated bridge. The arm tests the
-bootstrap pair against `read_pin` and calls the canonical checker:
+uses the raw repository and revision from [`.github/gnn-pin.json`](../../.github/gnn-pin.json)
+to install the exact commit and verifies the installation's recorded Git origin.
+The installed `gnn.importers.read_pin` owns pin normalization in
+`scripts/validate_gnn_conformance.py`, which checks the bundled vocabulary's
+digest, audited URI values, and parsed term set against the reviewed input and
+the generated bridge. The arm tests the bootstrap pair against `read_pin` and
+calls the canonical checker:
 
 ```bash
 python -m gnn.importers check --repo . --require-pointer \
@@ -200,7 +213,7 @@ fragment targets; fenced examples likewise remain outside the anchor inventory.
 `Archived versions/` is immutable historical evidence and is excluded: its links cannot be
 repaired without rewriting the archive. The same arm also runs
 `scripts/report_gate.py --check`, which fails when [`_generated/gate.md`](../_generated/gate.md)
-no longer matches the arm list or the measured test/document counts.
+no longer matches the arm list, discovered test count, or source-term count.
 
 ## Private and manual checks
 
@@ -215,6 +228,6 @@ python -m aii_platform.aii_sidecar.validate <repo> --scan    # every sidecar und
 python -m aii_platform.aii_sidecar.run <repo> --list         # declared portable tasks
 ```
 
-The public regression suite carries a dependency-free structural check of `.aii/` instead:
-the schema marker, required sections, existing artifact and documentation paths, and
-`owner/repo` relation targets.
+The public regression suite checks the `.aii/` schema marker, required sections,
+artifact and documentation paths, and `owner/repo` relation targets using the
+pinned public dependencies.

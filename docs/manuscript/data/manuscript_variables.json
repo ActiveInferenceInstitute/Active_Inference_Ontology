@@ -13,7 +13,7 @@
   "RELEASE_VERSION": "v5",
   "SOURCE_SHA256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59",
   "STATUS_COUNTS": "published=429",
-  "TABLE_ARTIFACTS": "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n| source | `ontology.source.json` | `5ce48583956e…` |\n| spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |\n| export | `ontology.json` | `7d1ef87d4f26…` |\n| site | `site/index.html` | `e1146170827d…` |\n| schema | `schemas/source-v2.json` | `6c6bf6235c49…` |\n| schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |\n| schema | `schemas/manifest-v2.json` | `5797225849a5…` |\n\n: Current-release artifact closure. {#tbl:artifacts}\n",
+  "TABLE_ARTIFACTS": "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n| source | `ontology.source.json` | `5ce48583956e…` |\n| spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |\n| export | `ontology.json` | `7d1ef87d4f26…` |\n| site | `site/index.html` | `206efc2fb627…` |\n| schema | `schemas/source-v2.json` | `6c6bf6235c49…` |\n| schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |\n| schema | `schemas/manifest-v2.json` | `5797225849a5…` |\n\n: Current-release artifact closure. {#tbl:artifacts}\n",
   "TABLE_COMPLETENESS": "| Field | Present | Missing | Coverage |\n|---|---:|---:|---:|\n| Tag | 74 | 355 | 17.2% |\n| Primary definition | 104 | 325 | 24.2% |\n| Correct example | 70 | 359 | 16.3% |\n| Incorrect example | 70 | 359 | 16.3% |\n| Connection text | 40 | 389 | 9.3% |\n\n: Field coverage in the source record model. {#tbl:completeness}\n",
   "TABLE_PROFILE": "| Measure | Value |\n|---|---:|\n| Terms | 429 |\n| Explicit relations | 238 |\n| Distinct tags | 8 |\n| Core terms | 64 |\n| Entailed terms | 73 |\n| Supplement terms | 292 |\n| Published terms | 429 |\n\n: Profile of the current ontology release. {#tbl:profile}\n",
   "TABLE_RELATIONS": "| Relation type | Edges |\n|---|---:|\n| mentions | 238 |\n\n: Explicit relation types in the current graph. {#tbl:relations}\n",
@@ -46,7 +46,7 @@
       {
         "kind": "site",
         "path": "site/index.html",
-        "sha256": "e1146170827d45e3bd23b0e8b15b840a5a52500f3f79e524acc6502b3b251584"
+        "sha256": "206efc2fb627bd5e80283de7f1f0556b6d2832fba68e7b13153cf21b0fa592c9"
       },
       {
         "kind": "schema",

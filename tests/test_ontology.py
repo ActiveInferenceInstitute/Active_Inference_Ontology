@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("ontology_cli", ROOT / "scripts" / "ontology.py")
@@ -217,16 +218,23 @@ class OntologyPipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory) / "repo"
             copy_repository(copy)
-            (copy / "ontology.source.json").write_text("[]\n", encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, str(copy / "scripts/ontology.py"), "validate", "--strict"],
-                cwd=copy,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("JSON root must be an object", result.stderr)
+            for raw, diagnostic in (
+                ("[]\n", "JSON root must be an object"),
+                ('{"release": {}, "release": {}}\n', "duplicate object key 'release'"),
+                ('{"release": NaN}\n', "NaN is not a JSON value"),
+            ):
+                with self.subTest(raw=raw):
+                    (copy / "ontology.source.json").write_text(raw, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(copy / "scripts/ontology.py"), "validate", "--strict"],
+                        cwd=copy,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
 
     def test_manifest_hash_and_numeric_order_failures_are_detected(self) -> None:
         manifest = json.loads(json.dumps(ontology.read_json(self.paths["manifest"])))
@@ -342,6 +350,24 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertEqual(len(report["duplicateLabels"]), 1)
         self.assertEqual(len(report["generatedIdCollisions"]), 2)
 
+    def test_audit_csv_reports_malformed_unreadable_and_unusable_input(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "historical.csv"
+            missing = ontology.audit_csv(path)
+            self.assertFalse(missing["valid"])
+            self.assertIn("cannot read CSV file", missing["errors"][0])
+
+            header = ",".join(ontology.SOURCE_COLUMNS)
+            path.write_text(f'{header}\nCore,Action,"unterminated\n', encoding="utf-8")
+            malformed = ontology.audit_csv(path)
+            self.assertFalse(malformed["valid"])
+            self.assertIn("malformed CSV", malformed["errors"][0])
+
+            path.write_text(f"{header}\nSupplement,,α,,,,,\n", encoding="utf-8")
+            unusable = ontology.audit_csv(path)
+            self.assertFalse(unusable["valid"])
+            self.assertIn("cannot generate a stable ID", unusable["errors"][0])
+
     def test_external_migration_output_path_is_supported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "migrated.json"
@@ -387,16 +413,34 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertIn("Correct example", site)
         self.assertIn("Relation neighborhood", site)
         self.assertIn("source.sha256", site)
-        payload = re.search(r"const data = (.*);\nconst byId", site, flags=re.S)
+        payload = re.search(
+            r'<script id="ontology-data" type="application/json">(.*?)</script>', site, flags=re.S
+        )
         self.assertIsNotNone(payload)
-        self.assertEqual(json.loads(payload.group(1))["counts"], self.export["counts"])
+        self.assertEqual(json.loads(payload.group(1)), self.export)
 
     def test_site_payload_escapes_script_terminators(self) -> None:
         export = json.loads(json.dumps(self.export))
-        export["terms"][0]["term"] = "</script><img src=x onerror=alert(1)>"
+        markup = "<!--<script></script><img src=x onerror=alert(1)>"
+        export["terms"][0]["term"] = markup
         site = ontology.site_text(export)
-        self.assertNotIn("</script><img", site)
-        self.assertIn("<\\/script>", site)
+        self.assertNotIn(markup, site)
+        payload = re.search(
+            r'<script id="ontology-data" type="application/json">(.*?)</script>', site, flags=re.S
+        )
+        self.assertIsNotNone(payload)
+        self.assertNotIn("<", payload.group(1))
+        self.assertEqual(json.loads(payload.group(1))["terms"][0]["term"], markup)
+
+    def test_site_requires_one_template_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            template = Path(directory) / "ontology_site.html"
+            with patch.object(ontology, "__file__", str(template.with_name("ontology.py"))):
+                for content in ("<html></html>", "@@ONTOLOGY_DATA@@ @@ONTOLOGY_DATA@@"):
+                    with self.subTest(content=content):
+                        template.write_text(content, encoding="utf-8")
+                        with self.assertRaisesRegex(ontology.OntologyError, "exactly one"):
+                            ontology.site_text(self.export)
 
     def test_gnn_terms_bridge_is_generated_and_current(self) -> None:
         expected = ontology.gnn_terms_text(self.source, self.config, self.paths)
@@ -570,7 +614,10 @@ class OntologyAdmissionTests(unittest.TestCase):
             copy_repository(root)
             path = root / "releases.json"
             before = json.loads(path.read_text(encoding="utf-8"))
-            (root / "ontology.json").write_text("{}\n", encoding="utf-8")
+            current = next(r for r in before["releases"] if r["status"] == "current")
+            export = next(a for a in current["artifacts"] if a["path"] == "ontology.json")
+            export["sha256"] = "0" * 64
+            path.write_text(ontology.canonical_json(before), encoding="utf-8")
             result = self.invoke(root, "sync-manifest")
             self.assertEqual(result.returncode, 0, result.stderr)
             after = json.loads(path.read_text(encoding="utf-8"))
@@ -581,6 +628,44 @@ class OntologyAdmissionTests(unittest.TestCase):
             current = next(r for r in after["releases"] if r["status"] == "current")
             export = next(a for a in current["artifacts"] if a["path"] == "ontology.json")
             self.assertEqual(export["sha256"], ontology.sha256(root / "ontology.json"))
+
+    def test_sync_rejects_stale_generated_artifacts_without_rebaselining(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            copy_repository(root)
+            path = root / "releases.json"
+            original = path.read_bytes()
+            export = root / "ontology.json"
+            export.write_bytes(export.read_bytes().replace(b"\n", b"\r\n"))
+            result = self.invoke(root, "sync-manifest")
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("generated export is stale", result.stderr)
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_manifest_requires_configured_artifacts_at_their_real_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            copy_repository(root)
+            path = root / "releases.json"
+            manifest = json.loads(path.read_bytes())
+            current = next(r for r in manifest["releases"] if r["status"] == "current")
+            current["path"] = "shadow"
+            for artifact in current["artifacts"]:
+                relative = artifact["path"]
+                shadow = root / "shadow" / relative
+                shadow.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(root / relative, shadow)
+            path.write_text(ontology.canonical_json(manifest), encoding="utf-8")
+            result = self.invoke(root, "validate")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("missing configured artifact ontology.source.json", result.stderr)
+
+            current["path"] = "."
+            current["artifacts"][0]["kind"] = "document"
+            path.write_text(ontology.canonical_json(manifest), encoding="utf-8")
+            result = self.invoke(root, "validate")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("ontology.source.json must have kind source", result.stderr)
 
     def test_check_missing_target_does_not_create_parent(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -614,11 +699,60 @@ class OntologyAdmissionTests(unittest.TestCase):
             self.assertIn("status is not allowed", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
 
+    def test_ordinary_commands_reject_omitted_nullable_fields_and_bad_provenance(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            copy_repository(root)
+            source = json.loads(json.dumps(self.source))
+            term = source["terms"][0]
+            del term["tag"]
+            del term["definitions"]["secondary"]
+            del term["connectionsText"]
+            term["provenance"]["sourceRow"] = True
+            (root / "ontology.source.json").write_text(ontology.canonical_json(source), encoding="utf-8")
+            for command in ("build", "export-csv", "validate", "report"):
+                with self.subTest(command=command):
+                    result = self.invoke(root, command)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("Traceback", result.stderr)
+                    diagnostics = result.stdout if command == "report" else result.stderr
+                    for field in ("tag", "definitions.secondary", "connectionsText", "provenance.sourceRow"):
+                        self.assertIn(f"terms[1].{field} must be", diagnostics)
+                    if command == "report":
+                        self.assertIn("errors", json.loads(result.stdout))
+
+    def test_bad_configuration_and_schema_metadata_are_classified(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            copy_repository(root)
+            config_path = root / "ontology.toml"
+            config = config_path.read_text(encoding="utf-8")
+            for old, new, diagnostic in (
+                ('export = "ontology.json"', "export = 42", "paths.export"),
+                ('export = "ontology.json"', 'export = "./ontology.source.json"', "refer to the same file"),
+                ('allowed_tags = [', 'allowed_tags = [1, ', "validation.allowed_tags"),
+            ):
+                config_path.write_text(config.replace(old, new), encoding="utf-8")
+                result = self.invoke(root, "validate")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+            config_path.write_text(config, encoding="utf-8")
+            schema_path = root / "schemas" / "source-v2.json"
+            schema = json.loads(schema_path.read_bytes())
+            schema["properties"] = None
+            schema_path.write_text(ontology.canonical_json(schema), encoding="utf-8")
+            result = self.invoke(root, "validate")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("schema identifier mismatch", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_nested_manifest_shapes_are_reported_without_tracebacks(self) -> None:
         original = ontology.read_json(ontology.configured_paths(self.config)["manifest"])
         for field, value in (
             ("artifacts", None), ("status", []), ("validationSummary", {"status": {}}),
             ("artifacts", [{"path": [], "kind": {}}]),
+            ("artifacts", [{"path": "ontology\u0000.json", "kind": "export"}]),
         ):
             with self.subTest(field=field):
                 manifest = json.loads(json.dumps(original))

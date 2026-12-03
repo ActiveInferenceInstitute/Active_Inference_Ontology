@@ -67,7 +67,7 @@
       },
       {
         "path": "docs/manuscript/07_reproducibility.md",
-        "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+        "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
       },
       {
         "path": "docs/manuscript/99_references.md",
@@ -83,11 +83,11 @@
       },
       {
         "path": "docs/manuscript/data/manuscript_variables.json",
-        "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+        "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
       },
       {
         "path": "docs/manuscript/output/figures/figure_registry.json",
-        "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+        "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
       },
       {
         "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -131,7 +131,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/04_results.md",
-        "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+        "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
       },
       {
         "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -143,7 +143,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-        "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+        "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
       },
       {
         "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -151,7 +151,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/combined.md",
-        "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+        "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
       },
       {
         "path": "docs/manuscript/preamble.tex",
@@ -175,7 +175,7 @@
       },
       {
         "path": "releases.json",
-        "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+        "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
       },
       {
         "path": "requirements-ci.txt",
@@ -199,11 +199,11 @@
       },
       {
         "path": "scripts/manuscript.py",
-        "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+        "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
       },
       {
         "path": "scripts/ontology.py",
-        "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+        "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
       }
     ],
     "toolchain": {
@@ -213,7 +213,7 @@
         "matplotlib": "3.11.2"
       },
       "platform": "Linux/x86_64",
-      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
       "tools": {
         "pandoc": {
           "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
@@ -224,21 +224,21 @@
           "version": "pandoc-crossref v0.3.26 git commit UNKNOWN (UNKNOWN) built with Pandoc v3.12.1, pandoc-types v1.23.1.2 and GHC 9.8.4"
         },
         "qpdf": {
-          "sha256": "10fc302c4ca9860f24b8d2cb7f8a4cc454ba59d4a91e7a8e40f6b2c229486df7",
-          "version": "qpdf version 11.9.0"
+          "sha256": "30b2389c3ed0ba73434244fff5b149d4d919279ea7a8c3b1cd9fc25f57ec1792",
+          "version": "qpdf version 12.2.0"
         },
         "xelatex": {
-          "sha256": "6cf6e1f1e70406cc61dde25fe38b5bd758324e32fe6b5e6d92e34bb6048bae04",
-          "version": "XeTeX 3.141592653-2.6-0.999995 (TeX Live 2023/Debian)"
+          "sha256": "f55d68533cce6f5d55d0e9c0158f8a2acc804d58025f0066fc774b7edb535b01",
+          "version": "XeTeX 3.141592653-2.6-0.999996 (TeX Live 2025/dev/Debian)"
         }
       }
     }
   },
   "output": {
-    "bytes": 295627,
+    "bytes": 295675,
     "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf",
-    "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
+    "sha256": "a27791ad6efe6c512fce31dae095371404596b4a678cf0c95fc1e895ac405994"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "7bdc59daec458067d9ef9d8be82e4587afadce385afa6b32ad30fdf3e151992a"
+  "sha256": "9eb5a5f940be9c91ef438f539d54f44f36ab8a9bae6d8d401c22c0728abd415f"
 }

@@ -1,10 +1,10 @@
 # Documentation index
 
-Flat index of the repository's long-lived documents. [`README.md`](README.md) is the
-hub (one row per question); this page is the complete list, and the `docs` gate arm
-(`./run.sh docs` → [`../scripts/check_docs.py`](../scripts/check_docs.py)) fails when a
-document under `docs/` is missing here or when any relative link or anchor does not
-resolve.
+This index lists the long-lived guides under `docs/` and related repository
+documentation. Start with the [documentation hub](README.md) to find a topic.
+`./run.sh docs` checks index coverage, local Markdown destinations, and heading
+anchors. The manuscript guide indexes its own editable sections and editions.
+See the [documentation checker](../scripts/check_docs.py) for the validation scope.
 
 ## Repository surfaces
 
@@ -13,6 +13,8 @@ resolve.
 - [`../README.md`](../README.md) — what the repository is, surfaces table, CLI.
 - [`../AGENTS.md`](../AGENTS.md) — orientation for AI agents and automation.
 - [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — editable surfaces, curation rules, gate arms.
+- [`../scripts/README.md`](../scripts/README.md) — CLI and tooling overview.
+- [`../tests/README.md`](../tests/README.md) — regression suite and fixture conventions.
 - [`../TO-DO.md`](../TO-DO.md) — scoped worklog of completed and deferred review items.
 - [`../SECURITY.md`](../SECURITY.md) — security scope and reporting path.
 - [`../.aii/README.md`](../.aii/README.md) — InstituteOS sidecar metadata and task map.
@@ -44,6 +46,7 @@ resolve.
 ## Integration
 
 - [`downstream-integration.md`](integration/downstream-integration.md) — importing JSON, CSV, and schemas, and the GNN vocabulary bridge contract.
+- [`../GNN/README.md`](../GNN/README.md) — GNN vocabulary projection and reviewed labels.
 - [`sumo-integration.md`](integration/sumo-integration.md) — SUMO support scope.
 - [`sumo-mapping-contract.md`](integration/sumo-mapping-contract.md) — mapping fields and review states.
 

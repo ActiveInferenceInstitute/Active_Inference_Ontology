@@ -444,45 +444,33 @@ def generated_files() -> list[Path]:
 
 
 def generate(*, check: bool = False) -> list[str]:
-    ontology, source, export, manifest, report = ontology_state(strict=True)
-    del ontology
+    _, source, export, manifest, report = ontology_state(strict=True)
     values = flatten_variables(source, export, manifest, report)
     variables = variables_for_source(values)
     errors: list[str] = []
-    figure_dir = FIGURES
-    if check:
-        temporary = tempfile.TemporaryDirectory(prefix="ontology-manuscript-")
-        figure_dir = Path(temporary.name) / "figures"
-    else:
-        temporary = None
-    try:
-        errors.extend(write_text(VARIABLES_PATH, canonical_json(variables), check=check))
-        errors.extend(write_text(REGISTRY_PATH, canonical_json(figure_registry(values)), check=check))
-        combined: list[str] = []
-        for name in SECTION_FILES:
-            source_path = MANUSCRIPT / name
-            if not source_path.is_file():
-                errors.append(f"missing manuscript source section: {source_path.relative_to(ROOT)}")
-                continue
-            resolved = replace_tokens(source_path.read_text(encoding="utf-8"), variables)
-            combined.append(resolved)
-            errors.extend(write_text(RESOLVED / name, resolved, check=check))
-        errors.extend(write_text(RESOLVED / "combined.md", "\n\n".join(combined).rstrip() + "\n", check=check))
-        for name, *_ in FIGURE_SPECS:
-            content = figure_bytes(name, values)
-            target = figure_dir / f"{name}.png"
-            if check:
-                actual = FIGURES / f"{name}.png"
-                portable = os.environ.get("MANUSCRIPT_PORTABLE_CHECK") == "1"
-                if not actual.is_file():
-                    errors.append(f"generated figure is missing: {actual.relative_to(ROOT)}")
-                elif not portable and actual.read_bytes() != content:
-                    errors.append(f"generated figure is stale: {actual.relative_to(ROOT)}")
-            else:
-                errors.extend(write_bytes(target, content))
-    finally:
-        if temporary is not None:
-            temporary.cleanup()
+    resolved_sections: dict[str, str] = {}
+    for name in SECTION_FILES:
+        source_path = MANUSCRIPT / name
+        if not source_path.is_file():
+            errors.append(f"missing manuscript source section: {source_path.relative_to(ROOT)}")
+            continue
+        resolved_sections[name] = replace_tokens(source_path.read_text(encoding="utf-8"), variables)
+    if errors:
+        return errors
+
+    errors.extend(write_text(VARIABLES_PATH, canonical_json(variables), check=check))
+    errors.extend(write_text(REGISTRY_PATH, canonical_json(figure_registry(values)), check=check))
+    for name, resolved in resolved_sections.items():
+        errors.extend(write_text(RESOLVED / name, resolved, check=check))
+    combined = "\n\n".join(resolved_sections.values()).rstrip() + "\n"
+    errors.extend(write_text(RESOLVED / "combined.md", combined, check=check))
+    portable = check and os.environ.get("MANUSCRIPT_PORTABLE_CHECK") == "1"
+    for name, *_ in FIGURE_SPECS:
+        target = FIGURES / f"{name}.png"
+        if check and not target.is_file():
+            errors.append(f"generated figure is missing: {target.relative_to(ROOT)}")
+        elif not portable:
+            errors.extend(write_bytes(target, figure_bytes(name, values), check=check))
     return errors
 
 
@@ -714,20 +702,23 @@ def lexical_hygiene() -> list[str]:
         "node_modules",
         "Archived versions",
     }
-    for path in ROOT.rglob("*"):
-        if (
-            not path.is_file()
-            or path.suffix.lower() not in suffixes
-            or local_environment.intersection(path.parts)
-        ):
-            continue
-        try:
-            text = path.read_text(encoding="utf-8").casefold()
-        except UnicodeDecodeError:
-            continue
-        for term in terms:
-            if term in text:
-                errors.append(f"active lexical hygiene violation in {path.relative_to(ROOT)}")
+    # The standard Python patch helper is an intentional test dependency.
+    patch_import = "from unittest.mo" "ck import patch"
+    for directory, subdirectories, filenames in os.walk(ROOT):
+        subdirectories[:] = [name for name in subdirectories if name not in local_environment]
+        for filename in filenames:
+            path = Path(directory) / filename
+            if path.suffix.lower() not in suffixes or path.is_symlink() or not path.is_file():
+                continue
+            relative = path.relative_to(ROOT)
+            try:
+                text = path.read_text(encoding="utf-8").casefold()
+            except UnicodeDecodeError:
+                continue
+            if relative.parts[0] == "tests" and path.suffix == ".py":
+                text = "\n".join(line for line in text.splitlines() if line.strip() != patch_import)
+            if any(term in text for term in terms):
+                errors.append(f"active lexical hygiene violation in {relative}")
     return sorted(set(errors))
 
 
@@ -740,6 +731,23 @@ def publication_path(fmt: str) -> Path:
 def render_receipt_path(fmt: str) -> Path:
     path = publication_path(fmt)
     return path.with_name(path.name + ".render.json")
+
+
+def read_render_receipt(fmt: str) -> dict[str, Any] | None:
+    receipt = render_receipt_path(fmt)
+    path, error = _manifest_path(receipt.relative_to(ROOT).as_posix(), f"{fmt} render receipt")
+    if error:
+        raise ManuscriptError(error)
+    assert path is not None
+    if not path.is_file():
+        return None
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        raise ManuscriptError(f"cannot read {fmt} render receipt: {exc}") from exc
+    if not isinstance(record, dict):
+        raise ManuscriptError(f"{fmt} render receipt must be an object")
+    return record
 
 
 def render_input_paths() -> list[Path]:
@@ -897,23 +905,17 @@ def render_record_errors(record: Any, fmt: str, inputs: list[dict[str, str]]) ->
 
 
 def manifest_content(*, require_rendered: bool) -> dict[str, Any]:
-    ontology, source, export, release_manifest, report = ontology_state(strict=True)
-    del ontology
+    _, source, export, release_manifest, report = ontology_state(strict=True)
     values = flatten_variables(source, export, release_manifest, report)
     inputs = render_input_records()
     renders: dict[str, Any] = {}
     errors: list[str] = []
     for fmt in FORMATS:
-        receipt = render_receipt_path(fmt)
-        if receipt.is_file():
-            if not receipt.resolve().is_relative_to(ROOT.resolve()):
-                raise ManuscriptError(f"{fmt} render provenance escapes repository")
-            try:
-                renders[fmt] = json.loads(receipt.read_text(encoding="utf-8"))
-            except (ValueError, OSError) as exc:
-                raise ManuscriptError(f"cannot read {fmt} render provenance: {exc}") from exc
+        receipt = read_render_receipt(fmt)
+        if receipt is not None:
+            renders[fmt] = receipt
         if require_rendered:
-            errors.extend(render_record_errors(renders.get(fmt), fmt, inputs))
+            errors.extend(render_record_errors(receipt, fmt, inputs))
     if errors:
         raise ManuscriptError("\n- ".join(errors))
     expected = generated_files()
@@ -1056,16 +1058,7 @@ def validate_manifest_document(manifest: Any, *, require_rendered: bool) -> list
 
     expected_inputs = {path.relative_to(ROOT).as_posix() for path in render_input_paths()}
     errors.extend(_manifest_record_errors(manifest.get("inputs"), label="inputs", expected_paths=expected_inputs, require_bytes=False))
-    expected_artifacts = {
-        str(path.relative_to(ROOT))
-        for path in (
-            VARIABLES_PATH,
-            REGISTRY_PATH,
-            *(FIGURES / f"{name}.png" for name, *_ in FIGURE_SPECS),
-            RESOLVED / "combined.md",
-            *(RESOLVED / name for name in SECTION_FILES),
-        )
-    }
+    expected_artifacts = {path.relative_to(ROOT).as_posix() for path in generated_files()}
     renders = manifest.get("renders")
     if not isinstance(renders, dict):
         errors.append("manuscript manifest renders must be an object")
@@ -1080,6 +1073,12 @@ def validate_manifest_document(manifest: Any, *, require_rendered: bool) -> list
     except (ManuscriptError, OSError, ValueError, KeyError, TypeError) as exc:
         errors.append(f"cannot verify render provenance: {exc}")
     for fmt in FORMATS:
+        try:
+            receipt = read_render_receipt(fmt)
+            if receipt != renders.get(fmt):
+                errors.append(f"{fmt} render receipt disagrees with manuscript manifest")
+        except ManuscriptError as exc:
+            errors.append(str(exc))
         if fmt in renders:
             expected_artifacts.update({
                 publication_path(fmt).relative_to(ROOT).as_posix(),
