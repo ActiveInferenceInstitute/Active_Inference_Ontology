@@ -1,59 +1,139 @@
-# Methods {#sec:methods}
+# From Spreadsheet Records to a Verifiable Graph {#sec:methods}
 
-## Source model
+## Release objects and persistent identity
 
-Let the ontology release be the tuple
+We model one release with an ordered sequence of term records $T$, explicit relation rows $R$, release and schema metadata $M$, and provenance records $P$.
 
 $$
-\mathcal{O} = (T, R, M, P)
+\mathcal{O}=(T,R,M,P), \qquad T=(t_1,\ldots,t_n).
 $$ {#eq:ontology-model}
 
-where $T$ is the finite set of term records, $R$ is the set of typed relation records, $M$ is release and schema metadata, and $P$ is the provenance and integrity record. A term record $t \in T$ contains an opaque identifier, a display label, aliases, status, list, nullable tag, structured definitions, structured examples, raw connection text, and outgoing relations. The source document at `ontology.source.json` is the only editable representation. The CSV, JSON export, browser, and manuscript are derived artifacts.
+In [@eq:ontology-model], each term record includes a stable identifier, a canonical label, aliases, status, curation list, nullable tag, definitions, examples, and the connection prose. The source filename and original row are part of $P$. The order in `ontology.source.json` is retained in the CSV and exported term list. The eight-column CSV carries the spreadsheet fields, and the structured JSON carries the identifiers, aliases, status, relation rows, and provenance used by software.
 
-The identity rule is explicit:
+Let $i(t)$ be the stable identifier and let $\ell_{t,j}$ denote the canonical label at index $j=0$ or an alias at index $j>0$. Define $n(s)$ to collapse and trim whitespace and then fold case. The validator enforces both uniqueness conditions in [@eq:term-identity].
 
 $$
-\operatorname{id}(t) = i_t, \qquad i_t \in \mathcal{I}, \qquad \operatorname{label}(t) \in \mathcal{L}
+\begin{aligned}
+i(t)=i(u) &\Longrightarrow t=u,\\
+n(\ell_{t,j})=n(\ell_{u,k}) &\Longrightarrow (t,j)=(u,k).
+\end{aligned}
 $$ {#eq:term-identity}
 
-where the identifier set $\mathcal{I}$ is validated independently from the label set $\mathcal{L}$. A label rename therefore preserves identity when $i_t$ is unchanged. Labels and aliases are unique case-insensitively across the release. Initial migration identifiers were derived from labels only because no earlier stable identifier field existed; subsequent curation must retain the assigned identifier.
+Migration assigned identifiers from original labels because the spreadsheet had no stable ID column. The present source stores identifiers explicitly, so a display-label edit can preserve identity.
 
-## Relation graph and migration
+::: {.definition #def:term-identity title="Stable term identity"}
+Within a release, one stable identifier denotes one term record. Across releases, a retained identifier carries the record's identity through changes to its display label or descriptive metadata. The collision checks in [@eq:term-identity] keep identity and name uniqueness separately verifiable.
+:::
 
-The graph exported to `ontology.json` is
+## Directed edges and the lexical migration rule
+
+The export projects a directed, typed graph. Write $R_t$ for the outgoing source rows of term $t$, each consisting of a relation type $r$ and a target ID $j$.
 
 $$
-G = (V, E), \qquad V = \{i_t : t \in T\}, \qquad E \subseteq V \times \mathcal{R} \times V
+\begin{aligned}
+V &= \{i(t):t\in T\},\\
+E &= \{(i(t),r,j):t\in T,\ (r,j)\in R_t\}.
+\end{aligned}
 $$ {#eq:typed-graph}
 
-where $\mathcal{R}$ is the configured relation vocabulary. The current release uses only `mentions` edges. During migration, a connection string is searched for exact case-insensitive occurrences of other display labels; each occurrence produces one explicit `mentions` edge after duplicate suppression. No stronger relation is inferred from the text. Self-relations, unknown targets, duplicate edges, invalid identifiers, and unsupported relation types fail validation.
+[@eq:typed-graph] gives each source term one node and each valid relation record one edge. The validator rejects duplicate edges, unknown targets, self-relations, and unsupported relation types. Sorting by source, target, and type gives the JSON graph a stable edge order.
 
-![Canonical source, validation, export, and publication flow.](output/figures/pipeline_provenance.png){#fig:pipeline width=92%}
-
-## Deterministic generation and validation
-
-The generator is a pure transformation of the configured source and release metadata:
+During migration, the converter searched the case-folded connection prose $c_t$ for other term labels. The pattern matches a complete case-folded canonical label and requires each adjacent character, where present, to lie outside Python's Unicode word-character class. Let $m(c_t,\ell_{u,0})$ indicate that search result, treating null prose as empty. The target set in [@eq:mention-extraction] deduplicates repeated occurrences of a label within a record.
 
 $$
-\operatorname{artifact}_k = F_k(\mathcal{O}, C), \qquad H_k = \operatorname{SHA256}(\operatorname{bytes}(\operatorname{artifact}_k))
+M_t=\{i(u): u\in T,\ u\ne t,\ m(c_t,\ell_{u,0})=1\}.
+$$ {#eq:mention-extraction}
+
+::: {.definition #def:mention-graph title="Directed lexical mention"}
+A migrated `mentions` edge runs from the term whose prose supplied the match to the term whose canonical label matched. Each source-to-target pair occurs once, as in [@eq:mention-extraction]. Overlapping labels can yield distinct targets when both pass the boundary check.
+:::
+
+We measure agreement by comparing the reconstructed and stored target sets for each source term. Incident coverage counts distinct nodes with at least one incoming or outgoing edge. An isolated record has neither. A reciprocal pair consists of two distinct records with a directed edge in each direction, counted once per unordered pair. The focal view in [@sec:results] selects every edge incident on `term-active-inference`, places each distinct neighbor once by stable ID, and excludes links between neighbors. Its location bars give the fraction of all terms incident to any graph edge and of all graph edges incident to the focal term.
+
+### Directed counts by curation list
+
+A mixing matrix tabulates directed edges by categorical attributes at their endpoints [@newman2003]. We use curation-list membership as the attribute. For each source list $A$ and target list $B$, cell $C_{AB}$ counts stored `mentions` from $A$ to $B$. Row totals count outgoing edges and column totals count incoming edges. An observed cell's row share is its count divided by the number of outgoing edges from that list. A row with no outgoing edges has an undefined share.
+
+To separate list size and source-note activity from target allocation, we hold each source's observed mention outdegree $d_s$ fixed. As a descriptive reference, consider choosing $d_s$ distinct targets uniformly from its $N-1$ other terms. Let $n_B$ be the number of terms in list $B$. Excluding the source itself gives the expectation in [@eq:mixing-reference].
+
+$$
+\operatorname{E}[C_{AB}^{\mathrm{ref}}]
+  = \sum_{s\in A} d_s\,\frac{n_B-\mathbf{1}\{s\in B\}}{N-1}.
+$$ {#eq:mixing-reference}
+
+Summing the expectation over source lists gives the reference incoming count for $B$. This comparison preserves the observed concentration of outgoing edges among sources. The uniform draw treats all remaining term IDs as equally available targets, regardless of their labels or use in prose. It defines an allocation reference on this release.
+
+### Sensitivity to nested label matches
+
+We compared the release rule with an alternative that keeps only maximal match spans in each case-folded note. Let $S_t$ contain the eligible occurrences $(j,a,b)$ for target identifier $j$ and half-open character interval $[a,b)$ after excluding the source identifier. We remove an occurrence when any other eligible interval properly contains it, then deduplicate targets. [@eq:maximal-mentions] formalizes the rule. Partially overlapping intervals can both remain, and a target can survive through an occurrence elsewhere in the same note.
+
+$$
+\begin{aligned}
+S_t^\star &= \{(j,a,b)\in S_t : \nexists(k,c,d)\in S_t,\ [a,b)\subsetneq[c,d)\},\\
+M_t^\star &= \{j : (j,a,b)\in S_t^\star\}.
+\end{aligned}
+$$ {#eq:maximal-mentions}
+
+We keep the source, canonical labels, case folding, boundaries, and deduplication rule fixed. We compare retained and removed edges, affected source records, and the number of retained edges targeting Core. The directed counts and lexical comparisons are generated by `scripts/manuscript_analysis.py` from the checked ontology source and GNN bridge.
+
+## Downstream label resolution
+
+The Generalized Notation Notation (GNN) bridge applies a separate rule. Its normalizer $g$ folds case and removes all characters outside ASCII letters and digits. For a declared label $x$, [@eq:gnn-match] describes the set of matching label or alias occurrences and the unique-match criterion.
+
+$$
+\begin{aligned}
+A_x &= \{(t,j):t\in T,\ g(\ell_{t,j})=g(x)\},\\
+\operatorname{resolved}(x)&\Longleftrightarrow \lvert A_x\rvert=1.
+\end{aligned}
+$$ {#eq:gnn-match}
+
+A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed.
+
+## Measuring coverage and checking artifacts
+
+For a curation list or the whole release $L$, let $v_f(t)$ be the value of field $f$ in term $t$. [@eq:coverage] counts populated records over the number of terms in a nonempty denominator. For text the report considers trimmed blank values absent. For tags it counts non-null values.
+
+$$
+\operatorname{coverage}(f;L)
+    = \frac{\lvert\{t\in L : v_f(t)\text{ is populated}\}\rvert}{\lvert L\rvert}.
+$$ {#eq:coverage}
+
+Core terms must have a tag, primary definition, and correct example. These requirements coexist with optional fields and explicitly recorded gaps in other lists. We report the release total and each list separately. Stratification makes the configured requirements and the different list sizes visible. Since the dataset is a complete release inventory, the counts and proportions describe it directly without a sampling model.
+
+The publication workflow in [@fig:pipeline] connects source records, validation, and downstream artifacts.
+
+![Separate verification paths for the ontology release and manuscript. Arrows trace release projections and hashes, then the four manuscript renders and their per-format receipts.](output/figures/pipeline_provenance.png){#fig:pipeline width=92% alt="The upper lane checks and projects the canonical source, then verifies release hashes. The lower lane uses checked release evidence and authored text to render and verify PDF, HTML, DOCX, and EPUB."}
+
+For artifact $k$, $D_k$ denotes the data inputs and $C_k$ the applicable configuration, templates, and toolchain. [@eq:deterministic-generation] distinguishes the generator $F_k$, the emitted byte sequence $b_k$, and its SHA-256 identity $H_k$ [@nistshs2015].
+
+$$
+b_k=F_k(D_k,C_k), \qquad H_k=\operatorname{SHA256}(b_k).
 $$ {#eq:deterministic-generation}
 
-where $C$ is `ontology.toml`, $F_k$ is the generator for artifact $k$, and $H_k$ is recorded in the release manifest. JSON keys and graph edges are sorted, CSV rows follow source order, and figures use fixed data, styles, dimensions, and metadata. Atomic writes prevent partially written text artifacts from becoming release state.
-
-Validation is expressed as a conjunction of configured predicates:
+The verification gate combines shape and value checks, identifiers and relation targets, byte freshness, manifest checks, and numeric release order. With the strict flag it also checks the source, export, and manifest against their published JSON Schemas [@jsonschema2020]. Write $\Pi_C$ for the applicable tests under configuration $C$ and include the current files in the evidence checked by [@eq:validation-predicate].
 
 $$
-\operatorname{Valid}(\mathcal{O}, C) = \bigwedge_{p \in \Pi_C} p(\mathcal{O}, C)
+\operatorname{Valid}(\mathcal{O},C)=\bigwedge_{p\in\Pi_C}p(\mathcal{O},C).
 $$ {#eq:validation-predicate}
 
-The predicate set includes JSON shape, required fields, enumerations, identifier and target validity, cross-record uniqueness, source/export equality, CSV and site freshness, manifest paths and hashes, numeric release order, and strict JSON Schema validation with the pinned `jsonschema` dependency [@jsonschema2020]. Core terms require tags, primary definitions, and correct examples; permitted gaps remain reportable for Entailed and Supplement terms.
+## Manifest identity and provenance
 
-## Release integrity
-
-For every listed artifact, the manifest must close the path and hash relation:
+For each manifest entry $a$, let $d$ be its resolved release directory, $p_a$ its resolved file path, and $h_a$ the recorded digest. [@eq:manifest-integrity] expresses the path and byte checks. The validator also checks the required configured artifact paths and their kinds for the current release.
 
 $$
-\operatorname{ManifestOK}(a) \Longleftrightarrow \operatorname{exists}(a.path) \land \operatorname{SHA256}(a.path) = a.sha256
+\begin{aligned}
+\operatorname{ManifestOK}(a)
+    &\Longleftrightarrow p_a\text{ is a file under }d\\
+    &\quad{}\land \operatorname{SHA256}(\operatorname{bytes}(p_a))=h_a .
+\end{aligned}
 $$ {#eq:manifest-integrity}
 
-The current release includes the source, CSV, JSON export, site, three schemas, and validation summary. Historical releases remain immutable archive evidence; their metadata is explicitly marked as not evaluated where the current v2 contract cannot be retroactively established.
+The release manifest binds the source, CSV, JSON export, browser, three schemas, and archived files to their recorded digests. The separate manuscript manifest binds its inputs, figures, resolved sections, and four renders. Render receipts identify the invocation, toolchain, input digests, and output digest by format. These records establish agreement with a cited version or checkout. Trust in that reference comes from its publication provenance.
+
+::: {.proposition #prop:release-integrity title="What a passing release check establishes"}
+When strict release validation passes, each edge in the checked JSON export corresponds to a valid relation row in the checked source, and each listed current or archived file matches its recorded digest. The validator reconstructs the export from the source rows in [@eq:typed-graph], compares the emitted bytes, and recomputes the file digests in [@eq:manifest-integrity].
+:::
+
+```{=latex}
+\clearpage
+```

@@ -1,25 +1,21 @@
 # Future Curation: Typed Relations and Alias-Aware Mention Extraction
 
-**Status:** Proposal for curator / domain review — NOT implemented.
+**Status** Proposed for curator and domain review.
 **Owner:** Active Inference Institute (semantic curation lead + release maintainer).
 **Last updated:** 2026-08-01
 
 ## Purpose
 
-This document is the deliberately-deferred design for raising the ontology's relation
-expressiveness. It is intentionally **not** merged as a code change: any of the options
-below changes the curated graph (edge counts and meaning), so it must be approved and
-_reviewed_ by a domain curator before it touches `ontology.source.json`. Nothing here is
-auto-applied.
+Both options change the curated graph. Adoption requires domain-curator review
+of the proposed edge counts and meanings before updating `ontology.source.json`.
 
 ## Current contract (what exists and must not regress)
 
 - `scripts/ontology.py::mention_relations` creates a `mentions` edge for every **exact,
   case-insensitive, word-boundary** occurrence of another term's canonical label in the
   owning term's `connectionsText`.
-- It infers **nothing else**: no plurals/derivatives, no aliases, no `broader` /
-  `narrower` / `causes` / `related`, etc. This is the conservative migration contract
-  documented in `docs/manuscript/05_discussion.md` and `docs/reference/source-data-contract.md`.
+- Matching uses the canonical label's exact spelling, apart from case. See the
+  [source contract](../reference/source-data-contract.md#identity-and-relation-policy).
 - Stronger relation types are already representable in the v2 schema
   (`relation_types` in `ontology.toml`) but are only added deliberately.
 
@@ -39,9 +35,9 @@ completion rather than a semantic invention.
   (dedupe to one `mentions` edge per unique target).
 - Any alias that casefolds to another term's canonical label must be skipped to avoid
   doubling.
-- This **changes edge counts** (currently 238). Requires regeneration of
-  `ontology.json`, CSV, site, manuscript variables/figures, and `releases.json` counts via
-  `sync-manifest`, plus a release-note. Must not be merged as a silent change.
+- Compare the edge-count change with the current [release manifest](../../releases.json).
+  Record the result in the release notes and regenerate the affected ontology
+  and manuscript artifacts.
 
 ## Option B — Reviewed native typed-relation curation
 
@@ -67,9 +63,7 @@ curator review. Before either lands:
 
 1. Approve this proposal (owner + curator sign-off).
 2. Implement `mention_relations` alias support with the regression tests above.
-3. `sync-manifest`; regenerate all artifacts; bump release notes; run the full gate
-   (`ontology.py validate --strict`, full test suite, manuscript `validate --strict`).
-4. Record the count change in `docs/release/version-diff.md`.
-
-The repository's current release (v5; 429 terms, 238 `mentions` edges) remains the stable
-canonical boundary until a curator-approved release is produced.
+3. Follow the [release workflow](../release/workflow.md#regenerate-and-validate)
+   to rebuild projections before synchronizing the manifest.
+4. Review the [version diff](../release/version-diff.md), record the count change
+   in the release notes, and complete [release sign-off](../release/workflow.md#final-sign-off).

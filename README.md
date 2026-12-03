@@ -12,6 +12,17 @@ and typed relation records.
 - **Institute information:** <https://www.activeinference.org/home>
 - **Citation:** [10.5281/zenodo.7430332](https://doi.org/10.5281/zenodo.7430332) (Zenodo concept DOI; see [`CITATION.cff`](CITATION.cff))
 
+## Get started
+
+- To browse terms, open [`site/index.html`](site/index.html) in a browser from a local checkout.
+- To use the data in software, download [`ontology.json`](ontology.json) and keep
+  the stable term IDs for joins and citations. See the [import examples](docs/integration/downstream-integration.md).
+- For a spreadsheet, open the [v5 CSV export](Ontology_v5_May_25_2023.csv).
+- To read or reproduce the publication, see the [manuscript guide](docs/manuscript/README.md)
+  and the [native Template render guide](docs/manuscript/TEMPLATE.md).
+- To change the ontology, start with the [curation workflow](docs/curation/workflow.md)
+  and edit [`ontology.source.json`](ontology.source.json).
+
 ## Documentation
 
 - [`docs/README.md`](docs/README.md) — index of the repository documentation (source and export contracts, curation, releases, integration).
@@ -54,20 +65,23 @@ guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation
 
 ## CLI
 
-Builds and ordinary structural checks use only Python 3.11+. The strict contract
-gate additionally uses the pinned dependency in `requirements-ci.txt`.
+Builds and ordinary structural checks use only Python 3.11+. Strict validation also
+uses the JSON Schema validator pinned in `requirements-ci.txt`.
 
-[`run.sh`](run.sh) is the gate entry point; its arms are the exact commands the public
-workflow runs, and [`docs/development/build-and-validation.md`](docs/development/build-and-validation.md)
-documents them. From the repository root:
+[`run.sh`](run.sh) runs the same checks as the public workflow. To set up a dedicated
+environment and run the fast checks, use these commands from the repository root.
 
 ```bash
-./run.sh             # no arm: the fast inner-loop selection
-./run.sh deps        # one locked install
-./run.sh all         # every arm the public workflow runs
+python3 -m venv .venv
+./run.sh deps
+./run.sh
 ```
 
-The arms call the two CLIs directly:
+Use `./run.sh all` for the full gate, including the pinned GNN integration check.
+See the [build and validation guide](docs/development/build-and-validation.md) for
+individual gates and the separate manuscript rendering toolchain.
+
+The command-line tools also support building, auditing, and rendering directly.
 
 ```bash
 python3 scripts/ontology.py build
@@ -99,14 +113,14 @@ Schemas. `report` exposes quality gaps without presenting incomplete historical
 metadata as complete. `audit-csv` reports duplicate labels, generated-ID collisions,
 and malformed rows without producing a source document.
 
-The manuscript pipeline derives all reported metrics, tables, figures, and provenance
-from the canonical source and release manifest. It renders PDF, HTML, DOCX, and EPUB
-outputs with Pandoc and records their hashes in
-[`docs/manuscript/artifact-manifest.json`](docs/manuscript/artifact-manifest.json).
-The read-only `manuscript` arm validates existing input and per-format render
-provenance; it never regenerates or backfills receipts. Rendering belongs in an
-admitted disposable copy, with publication reserved to the integration owner.
-The workflow selects `ubuntu-24.04`; local qualification is not hosted acceptance.
+The manuscript pipeline derives its cover, metrics, tables, and figures from
+the ontology release and renders PDF, HTML, DOCX, and EPUB with Pandoc.
+New renders use the current manuscript date in the publication timezone.
+Use `--date YYYY-MM-DD` for a specific edition. The read-only `manuscript` arm
+verifies existing inputs and per-format receipts against the stored edition date.
+Render in a disposable checkout.
+See the [manuscript guide](docs/manuscript/README.md#manuscript-edition-date)
+and [artifact manifest](docs/manuscript/artifact-manifest.json).
 
 ## Source model
 
@@ -126,11 +140,15 @@ Follow [`docs/curation/workflow.md`](docs/curation/workflow.md) and the
 [release sequence](docs/release/workflow.md): align approved release metadata,
 regenerate every projection, synchronize the current manifest, then validate.
 Historical files and their recorded hashes remain immutable.
+For dated manuscript editions and standalone downloads, see the
+[GitHub publication guide](docs/release/publication.md).
 
 For citation, include the Zenodo DOI (concept DOI 10.5281/zenodo.7430332),
 content release, source filename, and repository commit or tag.
 
 ## License
 
-The repository and its content releases are licensed under the
-[Creative Commons Attribution 4.0 International License](LICENSE) (CC BY 4.0).
+The ontology and manuscript are licensed under
+[Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0).
+The [upstream formalism filter](scripts/filters/README.md) carries its
+Apache 2.0 license.

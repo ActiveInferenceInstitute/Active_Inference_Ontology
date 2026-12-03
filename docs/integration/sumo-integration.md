@@ -1,53 +1,20 @@
 # SUMO Integration
 
-The `SUMO/` folder contains material for working with Sigma and the Suggested
-Upper Merged Ontology environment.
+[SUMO materials](../../SUMO/README.md) preserve the SigmaVM environment used
+for Suggested Upper Merged Ontology alignment. The directory supports alignment
+research and is separate from the generated ontology pipeline.
 
-## Files
+## SigmaVM materials
 
-| File | Role |
+| File | Use |
 | --- | --- |
-| `SUMO/READ_ME_SigmaVM.txt` | Operational notes for obtaining or creating the Sigma VM and starting Sigma services. |
-| `SUMO/SigmaVM_Full_History.txt` | Command history for building the Sigma VM environment from a base Ubuntu server. |
+| [SigmaVM notes](../../SUMO/READ_ME_SigmaVM.txt) | Find the VM setup and service details. |
+| [SigmaVM build history](../../SUMO/SigmaVM_Full_History.txt) | Understand how the Sigma environment was assembled. |
+| [Mapping template](../../SUMO/mapping-template.csv) | Record proposed and reviewed ontology-to-SUMO mappings. |
 
-## Scope
+## Mapping work
 
-The SUMO material is supporting infrastructure. It is not consumed by
-`scripts/ontology.py`, and it does not define the canonical term list used for
-`ontology.json`.
-
-Use the SUMO folder for:
-
-- ontology alignment experiments;
-- reproducing a Sigma/SUMO working environment;
-- documenting mapping decisions between Active Inference terms and upper
-  ontology concepts.
-
-Use [SUMO Mapping Contract](sumo-mapping-contract.md) and
-[`SUMO/mapping-template.csv`](../../SUMO/mapping-template.csv) for durable
-mapping work.
-
-The SUMO folder is not a substitute source of truth for term definitions.
-Promote reviewed mapping decisions only through the curation governance process
-into `ontology.source.json`; regenerate the root CSV and other projections afterward.
-
-## Handling Notes
-
-- Keep VM credentials or access instructions out of public issue threads unless
-  they are intentionally public.
-- Prefer adding mapping tables or notes as plain text, CSV, TSV, or Markdown so
-  they can be reviewed in diffs.
-- If a generated mapping artifact is added, document the source command and
-  input files beside it.
-
-## Mapping Contract
-
-A durable SUMO mapping defines:
-
-- Active Inference term id;
-- canonical term label;
-- SUMO concept id or IRI;
-- mapping relation such as exact, broad, narrow, or related;
-- reviewer;
-- review date;
-- confidence or status.
+Use the [mapping contract](sumo-mapping-contract.md) for required fields,
+relation meanings, and review status. Store mappings in a separate table keyed
+by stable ontology term IDs. If mapping review also motivates a change to the
+ontology, submit that edit through the [curation workflow](../curation/workflow.md).

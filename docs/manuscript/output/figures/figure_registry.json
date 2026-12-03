@@ -1,68 +1,119 @@
 [
   {
-    "caption": "Pipeline provenance and artifact flow.",
+    "caption": "Tagging in the ontology source. Stacked count bars show tag presence in each curation list, including 74 tagged terms among 429 records. Ranked bars give the frequencies of the 8 tag values.",
+    "figure_id": "vocabulary_portrait",
+    "filename": "vocabulary_portrait.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "8d929018133c05bd289c456ea2f5942e30b962070aae48e8f58889f86f9a4202",
+    "label": "fig:vocabulary-portrait",
+    "metadata": {
+      "alt_text": "Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."
+    },
+    "section": "00a_vocabulary.md",
+    "width": "0.96"
+  },
+  {
+    "caption": "Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.",
+    "figure_id": "term_network",
+    "filename": "term_network.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "cf00ad4a0632db23a646de0b7b60cc9d95bb71c3dfcab9ef3bef23ca66848b18",
+    "label": "fig:term-network",
+    "metadata": {
+      "alt_text": "Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."
+    },
+    "section": "00b_network.md",
+    "width": "0.96"
+  },
+  {
+    "caption": "The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.",
+    "figure_id": "reading_guide",
+    "filename": "reading_guide.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "af77a3166b860d701e11254a0e42f77f98ece7142bb47cc40ac2033f9280fdd2",
+    "label": "fig:reading-guide",
+    "metadata": {
+      "alt_text": "Accuracy is the inverse of Uncertainty is the stored note. Arrows lead to inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."
+    },
+    "section": "00c_reading_guide.md",
+    "width": "0.96"
+  },
+  {
+    "caption": "Separate verification paths for the ontology release and manuscript. Arrows trace release projections and hashes, then the four manuscript renders and their per-format receipts.",
     "figure_id": "pipeline_provenance",
     "filename": "pipeline_provenance.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "14fecd1e7aab57cf8c85c55d0f666cfc8e85099acae7a664a0350059fb0dd66d",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "aed21d3bcb33200ccbe697c42cd2a274bc2cb0515699ab37dc6ac840d1989540",
     "label": "fig:pipeline",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "The upper lane checks and projects the canonical source, then verifies release hashes. The lower lane uses checked release evidence and authored text to render and verify PDF, HTML, DOCX, and EPUB."
+    },
     "section": "03_methods.md",
     "width": "0.92"
   },
   {
-    "caption": "Terms grouped by curation list in the current release.",
+    "caption": "Each list's share of all 429 source records and of the 74 with tags. Paired marks compare the two denominators on a common percentage scale.",
     "figure_id": "term_composition",
     "filename": "term_composition.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "40d016b7b3e2f731539fed38b2c53ca543d8fceb6d14e93f3f9cbe1f7ed56cfc",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "6d45eb674c8ebb5b020bc5c0884916f1e7ad8799d0219a5e8a6113d98a280dfb",
     "label": "fig:composition",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.82"
   },
   {
-    "caption": "Distribution of explicit relation types.",
+    "caption": "The 238 stored mentions by source and target curation list. Cells report counts and shares of each source row. Tone encodes row share, and margins report exact totals. Core supplies 212 edges.",
     "figure_id": "relation_structure",
     "filename": "relation_structure.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "02dd104c45f79d456c56efab18c17778c22eb292518ef92604fcedf7f186e945",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "10f36826129a031cfcf02a19a1e23757a046ae1e0a82d04628649add8065d59f",
     "label": "fig:relations",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Core receives the largest number of mentions. Entailed receives 48 edges, and its outgoing row is empty of mentions."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.82"
   },
   {
-    "caption": "Coverage of optional and required descriptive fields.",
+    "caption": "Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for 40 of 429 terms.",
     "figure_id": "metadata_completeness",
     "filename": "metadata_completeness.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "8fdb4f4f089ca60675be984ad83a6caef819900e5984332b9cc95fc1309d9b04",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "6395e4a454d2abd431bc2b492f26416311ee049d4bb4b37b13f8638ddc1e74e9",
     "label": "fig:metadata",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Core has the highest coverage in all five fields. The last column pools all three curation lists."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.88"
   },
   {
-    "caption": "Historical release sequence and current validation boundary.",
+    "caption": "Artifact inventory by release entry in releases.json. Version order follows the manifest. Bar height counts tracked files, and labels give dates where recorded. The 4 archives list 3, 3, 5, and 2 files, and the current release lists 7.",
     "figure_id": "release_history",
     "filename": "release_history.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "b1b0d3cce87197abbabd4914d768e1fa3005cb9471909d0a7745882d7bac78cc",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "33962576e2684f50f8ccf386d8604727e192b62ad87e4d54f82602b6c748dd39",
     "label": "fig:release",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Among the archives, v3 has the most recorded files. The current structured release has the tallest bar. The first three archive dates are unrecorded."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.88"
   },
   {
-    "caption": "Validation gates applied to the current generated release.",
+    "caption": "Digest checks in releases.json, grouped by evidence type. The panel separates 7 current files from 13 historical files and reports the current manifest's validation summary.",
     "figure_id": "validation_integrity",
     "filename": "validation_integrity.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "93a5c0de999440875ffd912d557ac8c327d7698e85ba95cb6b1bd313f943587d",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "5e9c1931cc7af9cf558177f2e81270c07ca9471526c397e5a81dab7dab7cf07c",
     "label": "fig:validation",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Current digest checks are grouped into one source, three projections, and three schemas. Historical hashes have a separate check. The summary reports 429 terms, 8 tags, and 238 relations."
+    },
     "section": "07_reproducibility.md",
-    "width": "0.92"
+    "width": "0.88"
   }
 ]

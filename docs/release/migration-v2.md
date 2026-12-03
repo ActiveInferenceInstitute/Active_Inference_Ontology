@@ -1,7 +1,7 @@
 # Migration to Export Schema v2
 
-The v2 export is intentionally versioned and is not wire-compatible with the
-previous generated JSON.
+Use this guide to adapt a consumer of the older JSON export or convert a
+historical spreadsheet to a candidate v2 source.
 
 ## Changes
 
@@ -24,17 +24,36 @@ changes, metadata changes, and relation changes.
 
 ## Consumer migration
 
-1. Require `schemaVersion == "2.0"`.
+1. Require `schema == "active-inference-ontology/export/v2"` and `schemaVersion == "2.0"`.
 2. Replace top-level `termCount`, `tagCount`, and `edgeCount` reads with `counts.*`.
 3. Read definitions and examples from their nested objects.
 4. Use explicit IDs for joins and retain aliases for display/search lookup.
-5. Treat `mentions` as textual evidence, not as a semantic relation.
-6. Handle nullable tags and statuses explicitly.
+5. Read `mentions` edges as references in the source text.
+6. Allow `tag: null` and use the required `status` to select lifecycle states.
 
-The source and export contracts are machine-readable under `schemas/`.
+Use the [published JSON Schemas](../../schemas/README.md) and
+[consumer import examples](../integration/downstream-integration.md).
 
-For historical CSV diagnostics without writing a source document, run:
+## Historical CSV import
+
+From the repository root, audit a CSV that uses the
+[v5 spreadsheet layout](../../Ontology_v5_May_25_2023.csv).
 
 ```bash
 python3 scripts/ontology.py audit-csv INPUT.csv
 ```
+
+This read-only audit reports malformed data, duplicate labels, labels that
+cannot produce an ID, and generated-ID collisions. Review its diagnostics
+before migrating to a fresh candidate output path.
+
+```bash
+python3 scripts/ontology.py migrate-csv INPUT.csv --output candidate.source.json
+```
+
+The migration normalizes whitespace, records the input filename and row, and
+validates the candidate. By default it uses release metadata in
+[`ontology.toml`](../../ontology.toml). Set `--version`, `--label`, and
+`--date` when the candidate should represent another release.
+Use the [curation workflow](../curation/workflow.md) to review candidate IDs and
+content before incorporating changes in the canonical source.

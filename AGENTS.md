@@ -19,11 +19,11 @@ Orientation for AI agents and automation working in this repository.
 ## Reading order
 
 1. `README.md` — surfaces, CLI, source model.
-2. `docs/README.md` — the documentation hub (one row per topic); `docs/documentation-index.md`
-   is the flat index of every long-lived document.
+2. `docs/README.md` routes readers by task. `docs/documentation-index.md` lists the
+   guides by topic.
 3. `.aii/README.md` and `.aii/AGENTS.md` — InstituteOS sidecar metadata.
-4. `docs/manuscript/README.md` + `docs/manuscript/SYNTAX.md` — manuscript
-   conventions (plus `docs/manuscript/AGENTS.md`).
+4. `docs/manuscript/README.md` and `docs/manuscript/SYNTAX.md` cover manuscript
+   conventions. `docs/manuscript/TEMPLATE.md` runs the pinned upstream renderer.
 
 ## Commands (from the repository root)
 
@@ -32,7 +32,7 @@ same arms.
 
 ```bash
 ./run.sh             # default: the fast inner-loop selection
-./run.sh deps        # one locked install
+./run.sh deps        # install pinned dependencies
 ./run.sh all         # every arm the public workflow runs
 ./run.sh docs        # documentation links, anchors, index, generated numbers
 ```
@@ -52,11 +52,12 @@ The full acceptance gate is documented in `CONTRIBUTING.md` and
 `docs/development/build-and-validation.md`; measured arm wall time is generated into
 `docs/_generated/gate.md` by its owning producer. The `manuscript` arm is read-only:
 it checks existing generated freshness and per-format render provenance.
-On hosts whose rasterization differs, `MANUSCRIPT_PORTABLE_CHECK=1` affects only
-PNG-byte comparison; all other integrity checks remain enforced. Use an admitted
-disposable copy for rendering, preserve pre-existing artifact edits, and leave
-publication to the integration owner. The workflow selects `ubuntu-24.04`;
-local proof is not hosted acceptance.
+On hosts whose rasterization differs, `MANUSCRIPT_PORTABLE_CHECK=1` skips
+fresh render comparisons for generated figures and cover assets. The check
+still verifies their recorded hashes and render provenance. Render in an
+admitted disposable copy, preserve pre-existing artifact edits, and leave
+publication to the integration owner. The hosted workflow selects
+`ubuntu-24.04`.
 
 ## Conventions
 

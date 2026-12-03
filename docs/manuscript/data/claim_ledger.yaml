@@ -1,7 +1,7 @@
 schema_version: 1
 claims:
   - id: claim-source-model
-    claim: The release has one structured source and deterministic generated artifacts.
+    claim: Generated projections are checked against one curated source and the applicable generation inputs.
     evidence:
       - ontology.source.json
       - scripts/ontology.py
@@ -22,11 +22,64 @@ claims:
     citations:
       - friston2010
       - parr2022
+      - dacosta2020
+      - blei2017
+  - id: claim-lexical-graph
+    claim: The current graph records directed canonical-label matches reconstructed from preserved connection prose.
+    evidence:
+      - ontology.source.json
+      - scripts/ontology.py
+      - docs/manuscript/03_methods.md
+      - docs/manuscript/04_results.md
+    citations:
+      - gruber1993
+      - skos2009
+  - id: claim-nested-span-sensitivity
+    claim: Proper span containment changes distinct directed mention pairs under a one-rule comparison on the released notes.
+    evidence:
+      - ontology.source.json
+      - scripts/manuscript_analysis.py
+      - docs/manuscript/03_methods.md
+      - docs/manuscript/04_results.md
+    citations:
+      - skos2009
+  - id: claim-directed-curation-mixing
+    claim: Incoming and outgoing mentions are asymmetrically distributed across curation lists, including more incoming Core edges than an outdegree-fixed uniform-target reference would allocate.
+    evidence:
+      - ontology.source.json
+      - scripts/manuscript_analysis.py
+      - docs/manuscript/03_methods.md
+      - docs/manuscript/04_results.md
+    citations:
+      - newman2003
+  - id: claim-downstream-label-resolution
+    claim: The downstream bridge resolves declared GNN labels only where normalization gives a unique matching label or alias.
+    evidence:
+      - GNN/declared-labels.json
+      - GNN/act_inf_ontology_terms.json
+      - scripts/ontology.py
+      - scripts/manuscript_analysis.py
+      - docs/manuscript/03_methods.md
+    citations:
+      - gruber1993
+      - matentzoglu2022
+  - id: claim-vocabulary-shape-and-reasoning
+    claim: Shape validation, concept-scheme mappings, and axiom-based entailment answer different questions.
+    evidence:
+      - schemas/source-v2.json
+      - docs/manuscript/02_related_work.md
+    citations:
+      - jsonschema2020
+      - skos2009
+      - shacl2017
+      - owl2semantics2012
   - id: claim-provenance
-    claim: Hashes and explicit release metadata provide a reproducible artifact boundary.
+    claim: Release and manuscript manifests verify artifact byte agreement with a recorded reference.
     evidence:
       - releases.json
       - docs/manuscript/artifact-manifest.json
     citations:
       - prov2013
       - wilkinson2016
+      - nistshs2015
+      - nasem2019

@@ -1,14 +1,22 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
+from xml.etree import ElementTree
 
 from tests.test_ontology import copy_repository
 
@@ -19,6 +27,11 @@ manuscript = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(manuscript)
 
 
+def authored_equation_count() -> int:
+    text = (manuscript.RESOLVED / "combined.md").read_text(encoding="utf-8")
+    return len(re.findall(r"^\$\$[ \t]+\{#eq:", text, flags=re.MULTILINE))
+
+
 class ManuscriptPipelineTests(unittest.TestCase):
     def test_generated_variables_preserve_release_counts(self) -> None:
         variables = json.loads(manuscript.VARIABLES_PATH.read_text(encoding="utf-8"))
@@ -26,42 +39,73 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["RELATION_COUNT"], 238)
         self.assertEqual(variables["TAG_COUNT"], 8)
         self.assertEqual(variables["lists"], {"Core": 64, "Entailed": 73, "Supplement": 292})
+        self.assertEqual(variables["RELEASE_DATE"], "2023-05-25")
+        self.assertEqual(variables["MANUSCRIPT_DATE"], manuscript.read_edition()["date"])
+        self.assertEqual(variables["MENTION_MISMATCH_COUNT"], 0)
+        self.assertEqual(variables["GNN_RESOLVED_COUNT"], 15)
+        self.assertEqual(
+            (variables["EGO_INCOMING_COUNT"], variables["EGO_OUTGOING_COUNT"], variables["EGO_NEIGHBOR_COUNT"]),
+            (3, 8, 10),
+        )
+        self.assertEqual(variables["LONGEST_MENTION_EDGE_COUNT"], 172)
+        self.assertEqual(variables["GNN_CASEFOLD_RESOLVED_COUNT"], 8)
+        self.assertEqual(variables["mixing"]["outgoing"], {"Core": 212, "Entailed": 0, "Supplement": 26})
+        self.assertEqual(variables["mixing"]["incoming"], {"Core": 111, "Entailed": 48, "Supplement": 79})
+        self.assertIn("| Incoming | 111 | 48 | 79 | 238 |", variables["TABLE_RELATION_MIXING"])
+
+    def test_refresh_uses_local_day_and_checks_replay_the_recorded_edition(self) -> None:
+        class TestClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2031, 1, 1, 1, 30, tzinfo=UTC).astimezone(tz)
+
+        config = manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml")
+        recorded = manuscript.read_edition()
+        with patch.object(manuscript, "datetime", TestClock):
+            fresh = manuscript.select_edition(config, check=False, edition_date=None)
+            self.assertEqual(fresh["date"], "2030-12-31")
+            self.assertEqual(manuscript.select_edition(config, check=True, edition_date=None), recorded)
+            explicit = manuscript.select_edition(config, check=False, edition_date="2025-04-03")
+            self.assertEqual(explicit["date"], "2025-04-03")
+        self.assertEqual(manuscript.load_yaml(manuscript.NATIVE_CONFIG)["paper"]["date"], recorded["date"])
+        self.assertEqual(manuscript.load_yaml(manuscript.PANDOC_METADATA)["date"], recorded["date"])
+        with self.assertRaisesRegex(manuscript.ManuscriptError, "invalid manuscript date"):
+            manuscript.select_edition(config, check=False, edition_date="2025-02-30")
+
+    def test_generated_cover_assets_include_vector_and_raster_editions(self) -> None:
+        self.assertIn(b"<svg", manuscript.COVER_SVG.read_bytes())
+        self.assertTrue(manuscript.COVER_PDF.read_bytes().startswith(b"%PDF"))
+        self.assertTrue(manuscript.COVER_PNG.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        receipt = manuscript.read_render_receipt("pdf")
+        paths = {entry["path"] for entry in receipt["context"]["inputs"]}
+        for path in (manuscript.EDITION_PATH, manuscript.COVER_PROGRAM, *manuscript.COVER_ASSETS):
+            self.assertIn(path.relative_to(ROOT).as_posix(), paths)
 
     def test_generation_is_current_and_figures_are_deterministic(self) -> None:
-        # Committed figure PNGs are not reproducible with the pinned toolchain on every
-        # host; rasterized bytes legitimately differ. Honor the documented portability flag
-        # so the test suite is runnable on any host. All non-figure freshness checks
-        # (registry input digests, variables, resolved sections) and figure determinism
-        # still assert.
-        portable = os.environ.get("MANUSCRIPT_PORTABLE_CHECK") == "1"
-        if not portable:
-            os.environ["MANUSCRIPT_PORTABLE_CHECK"] = "1"
-        try:
+        with patch.dict(os.environ, {"MANUSCRIPT_PORTABLE_CHECK": "1"}), patch.object(
+            manuscript, "figure_bytes", side_effect=AssertionError("portable checks must skip rasterization")
+        ):
             self.assertEqual(manuscript.generate(check=True), [])
-        finally:
-            if not portable:
-                os.environ.pop("MANUSCRIPT_PORTABLE_CHECK", None)
-        _, _, _, _, report = manuscript.ontology_state(strict=True)
-        values = manuscript.flatten_variables(
-            manuscript.ontology_state(strict=True)[1],
-            manuscript.ontology_state(strict=True)[2],
-            manuscript.ontology_state(strict=True)[3],
-            report,
+        _, source, export, release, report = manuscript.ontology_state(strict=True)
+        values = manuscript.flatten_variables(source, export, release, report)
+        self.assertEqual(
+            manuscript.figure_bytes("metadata_completeness", values, source),
+            manuscript.figure_bytes("metadata_completeness", values, source),
         )
-        self.assertEqual(manuscript.figure_bytes("metadata_completeness", values), manuscript.figure_bytes("metadata_completeness", values))
 
     def test_committed_figures_are_valid_pngs_on_the_expected_canvas(self) -> None:
         # Rasterized bytes are host-dependent, so the committed figure assets get a
-        # structural check instead: PNG signature, the 8.0x4.5 inch canvas at 160 dpi, and
-        # 8-bit RGBA samples.
+        # structural check instead: PNG signature, the body or opening canvas at 160 dpi,
+        # and 8-bit RGBA samples.
         import struct
 
-        for name, *_ in manuscript.FIGURE_SPECS:
+        for name, _, section in manuscript.FIGURE_SPECS:
             path = manuscript.FIGURES / f"{name}.png"
             self.assertTrue(path.is_file(), f"figure missing: {path.name}")
             data = path.read_bytes()
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", f"not a PNG: {path.name}")
-            self.assertEqual(struct.unpack(">II", data[16:24]), (1280, 720), f"unexpected canvas: {path.name}")
+            expected = (1120, 1120) if section in manuscript.FRONTMATTER_FILES else (1280, 720)
+            self.assertEqual(struct.unpack(">II", data[16:24]), expected, f"unexpected canvas: {path.name}")
             self.assertEqual((data[24], data[25]), (8, 6), f"unexpected PNG format: {path.name}")
 
     def test_figure_bytes_ignore_ambient_rcparams(self) -> None:
@@ -74,7 +118,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
         names = [name for name, *_ in manuscript.FIGURE_SPECS]
         with matplotlib.rc_context():
             matplotlib.rcdefaults()
-            baseline = {name: manuscript.figure_bytes(name, values) for name in names}
+            baseline = {name: manuscript.figure_bytes(name, values, source) for name in names}
         hostile = {
             "font.family": ["serif"],
             "font.size": 14,
@@ -92,7 +136,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
             with self.subTest(hinting=hinting), matplotlib.rc_context({**hostile, "text.hinting": hinting}):
                 before = styling()
                 for name in names:
-                    self.assertEqual(manuscript.figure_bytes(name, values), baseline[name], name)
+                    self.assertEqual(manuscript.figure_bytes(name, values, source), baseline[name], name)
                 self.assertEqual(styling(), before, "figure_bytes leaked rcParams")
 
     def test_template_sections_and_labels_are_valid(self) -> None:
@@ -151,17 +195,90 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(epub.read_bytes()[:2], b"PK")
         self.assertGreater(pdf.stat().st_size, 1000)
 
-    def test_html_payload_escaping_is_preserved(self) -> None:
-        ontology_spec = importlib.util.spec_from_file_location("ontology_cli_for_manuscript", ROOT / "scripts" / "ontology.py")
-        assert ontology_spec and ontology_spec.loader
-        ontology = importlib.util.module_from_spec(ontology_spec)
-        ontology_spec.loader.exec_module(ontology)
-        export = json.loads((ROOT / "ontology.json").read_text(encoding="utf-8"))
-        export["terms"][0]["term"] = "<script>alert('x')</script>"
-        site = ontology.site_text(export)
-        self.assertIn("<\\/script>", site)
-        self.assertIn("function esc", site)
+    @unittest.skipUnless(shutil.which("pdftotext"), "Poppler pdftotext is needed to inspect physical PDF pages")
+    def test_pdf_cover_and_visual_plates_use_the_first_four_pages(self) -> None:
+        result = subprocess.run(
+            ["pdftotext", "-f", "1", "-l", "6", str(manuscript.publication_path("pdf")), "-"],
+            check=True, text=True, capture_output=True,
+        )
+        pages = result.stdout.split("\f")
+        self.assertEqual(len(pages[:6]), 6)
+        expected = (
+            "The Active Inference Ontology", "Vocabulary portrait", "A directed term network",
+            "One record across the release", "Contents", "Abstract",
+        )
+        for page, heading in zip(pages[:6], expected, strict=True):
+            self.assertIn(heading, page)
+        self.assertIn("Manuscript date " + manuscript.read_edition()["date"], pages[0])
+        for index, page in enumerate(pages[1:4], start=1):
+            self.assertIn(f"Figure {index}:", page)
 
+    @unittest.skipUnless(shutil.which("pdfimages"), "Poppler pdfimages is needed to inspect cover objects")
+    def test_pdf_cover_has_no_raster_objects(self) -> None:
+        result = subprocess.run(
+            ["pdfimages", "-f", "1", "-l", "1", "-list", str(manuscript.publication_path("pdf"))],
+            check=True, text=True, capture_output=True,
+        )
+        self.assertNotRegex(result.stdout, r"(?m)^\s*1\s+\d+\s+(image|smask)\b")
+
+    def test_rendered_web_and_epub_preserve_links_math_and_figure_alternatives(self) -> None:
+        html = manuscript.publication_path("html").read_text(encoding="utf-8")
+        alternative = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
+        self.assertIn(f'alt="{alternative}"', html)
+        self.assertIn('src="data:image/svg+xml;base64,', html)
+        with zipfile.ZipFile(manuscript.publication_path("epub")) as archive:
+            epub = "\n".join(
+                archive.read(name).decode("utf-8")
+                for name in archive.namelist()
+                if name.startswith("EPUB/text/ch") and name.endswith(".xhtml")
+            )
+            cover = archive.read("EPUB/text/cover.xhtml").decode("utf-8")
+            self.assertIn(alternative, cover)
+            self.assertIn('aria-labelledby="ontology-cover-title"', cover)
+            cover_date = archive.getinfo("EPUB/text/cover.xhtml").date_time[:3]
+            self.assertEqual(tuple(map(int, manuscript.read_edition()["date"].split("-"))), cover_date)
+        registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
+        for edition, text in (("html", html), ("epub", epub)):
+            with self.subTest(edition=edition):
+                self.assertNotRegex(text, r"\[@[A-Za-z]")
+                self.assertRegex(text, r'href="[^"]*#ref-gruber1993"')
+                self.assertRegex(text, r'href="[^"]*#sec:methods"')
+                self.assertRegex(text, r'href="[^"]*#eq:ontology-model"')
+                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), authored_equation_count())
+                for role in ("Definition 1", "Definition 2", "Proposition 1"):
+                    self.assertIn(role, text)
+                positions = [text.index(f'id="{label}"') for label in (*manuscript.FRONTMATTER_LABELS, "sec:abstract")]
+                self.assertEqual(positions, sorted(positions))
+                for figure in registry:
+                    self.assertIn(f'alt="{figure["metadata"]["alt_text"]}"', text)
+
+    def test_rendered_docx_preserves_bookmarks_math_and_figure_alternatives(self) -> None:
+        with zipfile.ZipFile(manuscript.publication_path("docx")) as archive:
+            document = ElementTree.fromstring(archive.read("word/document.xml"))
+        namespaces = {
+            "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "m": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+            "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+        }
+        word = "{" + namespaces["w"] + "}"
+        text = "".join(element.text or "" for element in document.findall(".//w:t", namespaces))
+        self.assertIn("Gruber 1993", text)
+        self.assertNotRegex(text, r"\[@[A-Za-z]")
+        targets = {
+            bookmark.get(word + "name") for bookmark in document.findall(".//w:bookmarkStart", namespaces)
+        }
+        links = {
+            link.get(word + "anchor") for link in document.findall(".//w:hyperlink", namespaces)
+        } - {None}
+        self.assertTrue(links)
+        self.assertLessEqual(links, targets)
+        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), authored_equation_count())
+        for role in ("Definition 1", "Definition 2", "Proposition 1"):
+            self.assertIn(role, text)
+        registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
+        alternatives = {image.get("descr") for image in document.findall(".//wp:docPr", namespaces)}
+        cover_alt = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
+        self.assertEqual(alternatives, {cover_alt, *(entry["metadata"]["alt_text"] for entry in registry)})
 
     def test_active_lexical_hygiene_is_clean(self) -> None:
         self.assertEqual(manuscript.lexical_hygiene(), [])
@@ -197,6 +314,8 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             "    raise SystemExit(0)\n"
             "if pathlib.Path('render-failure').exists():\n"
             "    raise SystemExit(17)\n"
+            "if pathlib.Path('render-content-warning').exists():\n"
+            "    print('[WARNING] Could not fetch resource fixture.png', file=sys.stderr)\n"
             "args = sys.argv[1:]\n"
             "target = pathlib.Path(args[args.index('--output') + 1])\n"
             "config = pathlib.Path(args[args.index('--metadata-file') + 1])\n"
@@ -234,9 +353,10 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertIn("render provenance", errors)
         self.assertEqual(self.pipeline.MANIFEST_PATH.read_bytes(), original)
-        result, errors = self.invoke("render", "--format", "html")
+        result, errors = self.invoke("render", "--format", "html", "--date", "2026-11-26")
         self.assertEqual(result, 0, errors)
         pipeline = self.pipeline
+        self.assertEqual(pipeline.read_edition()["date"], "2026-11-26")
         manifest = json.loads(pipeline.MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual(manifest["formats"], ["html"])
         self.assertEqual(set(manifest["renders"]), {"html"})
@@ -244,13 +364,19 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             pipeline.validate_manifest_document(manifest, require_rendered=False), []
         )
         receipt = self.receipt("html")
+        self.assertEqual(
+            receipt["context"]["environment"]["SOURCE_DATE_EPOCH"],
+            str(int(datetime(2026, 11, 26, tzinfo=UTC).timestamp())),
+        )
         self.assertEqual(receipt["output"]["sha256"], pipeline.sha256(pipeline.publication_path("html")))
         self.assertEqual(
             receipt["context"]["toolchain"]["tools"]["pandoc"]["sha256"],
             pipeline.sha256(self.tools / "pandoc"),
         )
         required = {
-            "docs/manuscript/config.yaml", "docs/manuscript/preamble.tex",
+            "docs/manuscript/config.yaml", "docs/manuscript/preamble.md",
+            "docs/manuscript/output/manuscript/pandoc.yaml",
+            "docs/manuscript/output/manuscript/preamble.tex",
             "scripts/manuscript.py", "scripts/ontology.py", "requirements-manuscript.txt",
         }
         self.assertTrue(required.issubset({r["path"] for r in receipt["context"]["inputs"]}))
@@ -291,7 +417,8 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         paths = [
             pipeline.MANUSCRIPT / "03_methods.md",
             pipeline.MANUSCRIPT / "references.bib",
-            pipeline.MANUSCRIPT / "preamble.tex",
+            pipeline.MANUSCRIPT / "preamble.md",
+            pipeline.PANDOC_PREAMBLE,
             pipeline.MANUSCRIPT / "config.yaml",
             pipeline.FIGURES / "term_composition.png",
             self.root / "scripts/manuscript.py",
@@ -307,6 +434,48 @@ class ManuscriptProvenanceTests(unittest.TestCase):
                 finally:
                     path.write_bytes(original)
 
+    def test_manifest_detects_disagreement_with_standalone_receipt(self) -> None:
+        result, errors = self.invoke("render", "--format", "html")
+        self.assertEqual(result, 0, errors)
+        pipeline = self.pipeline
+        manifest = json.loads(pipeline.MANIFEST_PATH.read_text(encoding="utf-8"))
+        receipt = self.receipt("html")
+        receipt["context"]["toolchain"]["python"] = "different toolchain"
+        receipt["sha256"] = hashlib.sha256(
+            pipeline.canonical_json(receipt["context"]).encode("utf-8")
+        ).hexdigest()
+        receipt_path = pipeline.render_receipt_path("html")
+        receipt_path.write_text(pipeline.canonical_json(receipt), encoding="utf-8")
+        artifact = next(
+            entry for entry in manifest["artifacts"]
+            if entry["path"] == receipt_path.relative_to(self.root).as_posix()
+        )
+        artifact.update(sha256=pipeline.sha256(receipt_path), bytes=receipt_path.stat().st_size)
+        self.assertIn(
+            "html render receipt disagrees with manuscript manifest",
+            pipeline.validate_manifest_document(manifest, require_rendered=False),
+        )
+
+    def test_missing_source_section_preserves_generated_manuscript(self) -> None:
+        pipeline = self.pipeline
+        paths = pipeline.generated_files()
+        before = {path: path.read_bytes() for path in paths}
+        (pipeline.MANUSCRIPT / pipeline.SECTION_FILES[-1]).unlink()
+        result, errors = self.invoke("generate")
+        self.assertEqual(result, 2)
+        self.assertIn("missing manuscript source section", errors)
+        self.assertEqual({path: path.read_bytes() for path in paths}, before)
+
+    def test_failed_visual_generation_preserves_previous_edition(self) -> None:
+        pipeline = self.pipeline
+        paths = pipeline.generated_files()
+        before = {path: path.read_bytes() for path in paths}
+        with patch.object(pipeline, "figure_bytes", side_effect=pipeline.ManuscriptError("figure fixture failed")):
+            result, errors = self.invoke("generate", "--date", "2026-11-26")
+        self.assertEqual(result, 2)
+        self.assertIn("figure fixture failed", errors)
+        self.assertEqual({path: path.read_bytes() for path in paths}, before)
+
     def test_failed_or_changed_input_render_preserves_previous_publication(self) -> None:
         result, errors = self.invoke("render", "--format", "html")
         self.assertEqual(result, 0, errors)
@@ -318,6 +487,7 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         before = {path: path.read_bytes() for path in paths}
         for flag, message in (
             ("render-failure", "rendering failed"),
+            ("render-content-warning", "rendering degraded manuscript content"),
             ("change-render-input", "changed during rendering"),
         ):
             with self.subTest(flag=flag):

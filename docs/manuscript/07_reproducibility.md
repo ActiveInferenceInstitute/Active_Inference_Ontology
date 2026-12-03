@@ -1,31 +1,39 @@
-# Reproducibility {#sec:reproducibility}
+# Regenerating and Verifying the Publication {#sec:reproducibility}
 
-The complete release can be regenerated from a clean checkout with Python 3.11 or later, the pinned dependencies in `requirements-ci.txt` and `requirements-manuscript.txt`, Pandoc, `pandoc-crossref`, and XeLaTeX. The ontology command is the source gate:
+## Verify the data and its projections
 
-```text
-python3 scripts/ontology.py validate --strict
-python3 scripts/ontology.py build --check
-python3 scripts/ontology.py export-csv --check
-python3 scripts/ontology.py site --check
-```
-
-The manuscript commands then generate and render the publication layer:
+This manuscript edition is dated {{MANUSCRIPT_DATE}} and describes the ontology content release {{RELEASE_VERSION}}, dated {{RELEASE_DATE}}. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
-python3 scripts/manuscript.py generate
-python3 scripts/manuscript.py validate --strict
-python3 scripts/manuscript.py render --format all
-python3 scripts/manuscript.py check
+./run.sh deps
+./run.sh ontology
 ```
 
-The freshness condition for a generated artifact is
+The ontology gate strictly validates the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. `./run.sh gnn` checks conformance against the pinned downstream parser.
+
+![Digest checks in releases.json, grouped by evidence type. The panel separates {{CURRENT_ARTIFACT_COUNT}} current files from {{ARCHIVED_ARTIFACT_COUNT}} historical files and reports the current manifest's validation summary.](output/figures/validation_integrity.png){#fig:validation width=88% alt="Current digest checks are grouped into one source, three projections, and three schemas. Historical hashes have a separate check. The summary reports {{TERM_COUNT}} terms, {{TAG_COUNT}} tags, and {{RELATION_COUNT}} relations."}
+
+## Rebuild all four editions
+
+The manuscript render regenerates the resolved Markdown and figures, produces PDF, HTML, DOCX, and EPUB, and then verifies the results.
+
+```text
+./run.sh render
+```
+
+The byte comparison in [@eq:freshness] uses the same data and generation inputs as [@eq:deterministic-generation]. Let $p_k$ be the path where artifact $k$ was written.
 
 $$
-\operatorname{Fresh}(a) \Longleftrightarrow a_{generated} = F_a(\operatorname{source}, \operatorname{configuration}, \operatorname{toolchain})
+\operatorname{Fresh}(k) \Longleftrightarrow
+ \operatorname{bytes}(p_k)=F_k(D_k,C_k).
 $$ {#eq:freshness}
 
-The manuscript manifest records the source hash, export and release-manifest input hashes, every generated figure and resolved section hash, and the four rendered publication hashes. `check` recomputes those values and fails if a path is missing or a byte sequence differs. The release manifest independently checks the ontology artifacts described in [@sec:methods].
+Use `./run.sh manuscript` to verify the stored publication. The read-only check uses the edition date in the generated `edition.json`. A deliberate rebuild uses the current publication date unless given `render --format all --date YYYY-MM-DD`. Pass the recorded date when attempting to reproduce a particular edition. The ontology source release date stays part of the data provenance.
 
-The regression suite exercises source migration, stable identity, duplicate detection, malformed data, relation targets, schema rejection, release ordering, case-only changes, CSV diagnostics, external migration output, sidecar invocation, and generated-artifact freshness. The manuscript suite adds deterministic figure bytes, source-variable accuracy, label/reference resolution, bibliography completeness, image existence, output smoke checks, manifest tampering, and active lexical hygiene.
+The manuscript manifest records input hashes, generated figure and resolved section digests, and the output digest and receipt for each format. A local replay may differ in rasterizer, fonts, or Pandoc or TeX version. These inputs can change image bytes, layout, or the output package even when the source measurements agree. With `MANUSCRIPT_PORTABLE_CHECK=1` verification checks stored figure and cover hashes and figure-input fingerprints while omitting byte comparisons against newly generated images. That mode supports integrity checks across hosts. Comparison against a particular render requires the recorded edition date and toolchain [@nasem2019; @sandve2013].
 
-The browser artifact at `site/index.html` is dependency-free and includes source provenance, aliases, definitions, examples, status, tags, and incoming and outgoing relation neighborhoods. It is generated from `ontology.json`; the manuscript is generated from the same source and manifest, providing two independent human-facing views of one release boundary. The repository itself is a citable software and data artifact [@activeinferenceontology2023].
+## Inspect and cite the release
+
+[@fig:reading-guide] traces `term-accuracy` from the source note and row to its two exported links and browser record. The browser at `site/index.html` embeds the projection computed from `ontology.source.json`. The same ID locates the full record in `ontology.json`. The CSV provides the original eight-column spreadsheet projection. To audit a cell in [@tbl:relation-mixing], resolve both IDs for each `mentions` edge and count their ordered pair of curation lists, using the checked source as in `scripts/manuscript_analysis.py`.
+
+Cite the archived content release with its version-specific DOI [@activeinferenceontology2023]. When relying on a generated v2 artifact, include its repository revision and recorded digest. The contents of `releases.json` identify release filenames and full digests. Give the stable ID and the release version when a reader needs to recover a particular term.

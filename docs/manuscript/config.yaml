@@ -1,11 +1,46 @@
-title: "The Active Inference Ontology: A Reproducible Publication Pipeline and Schema v2"
-subtitle: "Ontology data descriptor, release contract, and executable provenance"
-author:
-  - "Active Inference Institute"
-date: "2026-07-17"
-lang: "en-US"
-abstract: "A reproducible data and software pipeline for publishing the Active Inference Ontology."
-link-citations: true
-toc: true
-number-sections: true
-colorlinks: true
+paper:
+  title: "The Active Inference Ontology"
+  subtitle: "A versioned vocabulary and reproducible release pipeline"
+  description: "The ontology data model, deterministic exports, release integrity, and reproduction procedure."
+  cover:
+    image: "assets/cover.png"
+    alt: "A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions."
+  frontmatter:
+    - "00a_vocabulary.md"
+    - "00b_network.md"
+    - "00c_reading_guide.md"
+
+authors:
+  - name: "Active Inference Institute"
+
+publication:
+  repository_url: "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology"
+  timezone: "America/Los_Angeles"
+
+metadata:
+  language: "en-US"
+  license: "CC-BY-4.0"
+  geometry: "margin=0.68in"
+
+rendering:
+  cover_height_fraction: 0.70
+  front_matter_figure_height_fraction: 0.76
+
+keywords:
+  - active inference
+  - ontology engineering
+  - knowledge representation
+  - reproducible data
+  - provenance
+  - JSON Schema
+  - software publication
+
+manuscript_dir: "docs/manuscript"
+
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: true
+    epub: true
