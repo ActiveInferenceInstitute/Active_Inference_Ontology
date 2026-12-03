@@ -1,8 +1,15 @@
 paper:
-  title: "The Active Inference Ontology: A Reproducible Publication Pipeline and Schema v2"
-  subtitle: "Ontology data descriptor, release contract, and executable provenance"
+  title: "The Active Inference Ontology"
+  subtitle: "A versioned vocabulary and reproducible release pipeline"
   description: "The ontology data model, deterministic exports, release integrity, and reproduction procedure."
   date: "2026-07-17"
+  cover:
+    image: "assets/cover.jpg"
+    alt: "A navy wireframe surface folds above etched contours, with teal and copper nodes on ivory paper."
+  frontmatter:
+    - "00a_vocabulary.md"
+    - "00b_network.md"
+    - "00c_reading_guide.md"
 
 authors:
   - name: "Active Inference Institute"
@@ -13,7 +20,11 @@ publication:
 metadata:
   language: "en-US"
   license: "CC-BY-4.0"
-  geometry: "margin=1in"
+  geometry: "margin=0.68in"
+
+rendering:
+  cover_height_fraction: 0.70
+  front_matter_figure_height_fraction: 0.76
 
 keywords:
   - active inference

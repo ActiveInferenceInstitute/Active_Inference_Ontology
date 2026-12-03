@@ -26,7 +26,7 @@ records the digest of the generated export.
 
 Each term has one graph node, including lifecycle states such as `deprecated`
 and `retired`. Nodes contain `id`, `label`, nullable `tag`, and `status`. A
-directed edge has `source`, `target`, and `type`. Both endpoints identify nodes.
+directed edge has `source`, `target`, and `relation`. Both endpoints identify nodes.
 `mentions` records a canonical-label reference in source prose.
 
 Join term records to related data by `id`, display the term record's `term`, and

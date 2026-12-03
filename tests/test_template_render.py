@@ -8,24 +8,29 @@ from scripts import manuscript, render_template
 
 
 class NativeTemplateStagingTests(unittest.TestCase):
-    def test_stage_uses_numbered_resolved_sections_and_the_figure_registry(self) -> None:
+    def test_stage_uses_resolved_sections_frontmatter_cover_and_figure_registry(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / "project"
             output = render_template.stage_project(project)
             source = project / "docs" / "manuscript"
+            names = set(manuscript.SECTION_FILES) | set(manuscript.FRONTMATTER_FILES)
+            cover = manuscript.COVER_PATH.relative_to(manuscript.MANUSCRIPT)
+            resolved = output / "manuscript"
             self.assertEqual(
                 {path.name for path in source.iterdir()},
-                set(manuscript.SECTION_FILES) | set(render_template.AUXILIARY),
+                names | set(render_template.AUXILIARY) | {cover.parts[0]},
             )
             self.assertEqual(
-                {path.name for path in (output / "manuscript").iterdir()},
-                set(manuscript.SECTION_FILES),
+                {path.name for path in resolved.iterdir()},
+                names | {cover.parts[0]},
             )
-            for name in manuscript.SECTION_FILES:
+            for name in names:
                 self.assertEqual(
-                    (output / "manuscript" / name).read_bytes(),
+                    (resolved / name).read_bytes(),
                     (manuscript.RESOLVED / name).read_bytes(),
                 )
+            for directory in (source, resolved):
+                self.assertEqual((directory / cover).read_bytes(), manuscript.COVER_PATH.read_bytes())
             self.assertEqual(
                 {path.name for path in (output / "figures").iterdir()},
                 {"figure_registry.json", *(f"{spec[0]}.png" for spec in manuscript.FIGURE_SPECS)},

@@ -28,6 +28,17 @@ PUBLICATIONS = (
     f"docx/{PROJECT}_combined.docx",
     f"epub/{PROJECT}_combined.epub",
 )
+PDF_VALIDATION = """\
+import json
+import sys
+from pathlib import Path
+
+from infrastructure.validation.content.pdf_validator import validate_pdf_rendering
+
+report = validate_pdf_rendering(Path(sys.argv[1]), n_words=0)
+print(json.dumps(report, indent=2))
+raise SystemExit(1 if report["summary"]["has_issues"] else 0)
+"""
 
 
 def stage_project(project: Path) -> Path:
@@ -37,11 +48,16 @@ def stage_project(project: Path) -> Path:
     resolved = output / "manuscript"
     source.mkdir(parents=True)
     resolved.mkdir(parents=True)
-    for name in manuscript.SECTION_FILES:
+    for name in (*manuscript.FRONTMATTER_FILES, *manuscript.SECTION_FILES):
         shutil.copyfile(manuscript.MANUSCRIPT / name, source / name)
         shutil.copyfile(manuscript.RESOLVED / name, resolved / name)
     for name in AUXILIARY:
         shutil.copyfile(manuscript.MANUSCRIPT / name, source / name)
+    cover = manuscript.COVER_PATH.relative_to(manuscript.MANUSCRIPT)
+    for directory in (source, resolved):
+        asset = directory / cover
+        asset.parent.mkdir(parents=True)
+        shutil.copyfile(manuscript.COVER_PATH, asset)
     figures = output / "figures"
     figures.mkdir()
     for name in ("figure_registry.json", *(f"{spec[0]}.png" for spec in manuscript.FIGURE_SPECS)):
@@ -105,7 +121,7 @@ def render(template: Path, template_python: Path, destination: Path) -> None:
         pdf = staged_output / PUBLICATIONS[0]
         validation_log = run_template(
             template_python,
-            ["-m", "infrastructure.validation.cli", "pdf", str(pdf), "--preview-words", "1", "--verbose"],
+            ["-c", PDF_VALIDATION, str(pdf)],
             root, environment, "Template PDF validation",
         )
         (staged_output / "template-stage-03.log").write_text(render_log, encoding="utf-8")

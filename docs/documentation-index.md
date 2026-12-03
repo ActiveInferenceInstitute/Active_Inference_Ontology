@@ -43,8 +43,8 @@ This index lists the topic pages and related repository references. The
 
 ## Manuscript
 
-- [Manuscript guide](manuscript/README.md) for publication editions, commands, and verification.
-- [Manuscript syntax](manuscript/SYNTAX.md) for sections, equations, figures, and citations.
+- [Manuscript guide](manuscript/README.md) for the publication editions, opening figures, commands, and verification.
+- [Manuscript syntax](manuscript/SYNTAX.md) for equations, numbered formalisms, figures, and citations.
 - [Upstream Template rendering](manuscript/TEMPLATE.md) for Stage 03 interoperability.
 
 ## Repository guidance

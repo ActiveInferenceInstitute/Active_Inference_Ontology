@@ -1,6 +1,19 @@
 {
+  "CONNECTION_TEXT_COUNT": 40,
+  "EGO_INCOMING_COUNT": 3,
+  "EGO_INCOMING_LABELS": "Policy, Preference, Prior",
+  "EGO_NEIGHBOR_COUNT": 10,
+  "EGO_OUTGOING_COUNT": 8,
+  "EGO_OUTGOING_LABELS": "active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth",
   "FIGURE_ROOT": "../figures",
+  "GNN_DECLARED_COUNT": 64,
+  "GNN_RESOLVED_COUNT": 15,
+  "GNN_UNRESOLVED_COUNT": 49,
+  "GRAPH_SOURCE_COUNT": 40,
+  "GRAPH_TARGET_COUNT": 116,
+  "GRAPH_TERM_COUNT": 128,
   "LIST_COUNTS": "Core=64, Entailed=73, Supplement=292",
+  "MENTION_MISMATCH_COUNT": 0,
   "MISSING_CONNECTIONS": 389,
   "MISSING_CORRECT_EXAMPLE": 359,
   "MISSING_INCORRECT_EXAMPLE": 359,
@@ -67,6 +80,34 @@
     "date": "2023-05-25",
     "label": "May 25, 2023",
     "version": "v5"
+  },
+  "gnn": {
+    "declaredLabels": 64,
+    "resolvedDeclaredLabels": 15,
+    "terms": 429,
+    "unresolvedDeclaredLabels": 49
+  },
+  "graph": {
+    "focalNeighbors": 10,
+    "incidentTerms": 128,
+    "incomingFocalLabels": [
+      "Policy",
+      "Preference",
+      "Prior"
+    ],
+    "mentionMismatches": 0,
+    "outgoingFocalLabels": [
+      "active",
+      "Agent",
+      "Generative Model",
+      "Hypothesis",
+      "Inference",
+      "Model",
+      "Policy",
+      "Temporal Depth"
+    ],
+    "sources": 40,
+    "targets": 116
   },
   "historicalReleases": [
     {

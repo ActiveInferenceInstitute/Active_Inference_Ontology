@@ -1,7 +1,7 @@
 schema_version: 1
 claims:
   - id: claim-source-model
-    claim: The release has one structured source and deterministic generated artifacts.
+    claim: Generated projections are checked against one curated source and the applicable generation inputs.
     evidence:
       - ontology.source.json
       - scripts/ontology.py
@@ -22,11 +22,33 @@ claims:
     citations:
       - friston2010
       - parr2022
+      - dacosta2020
+      - blei2017
+  - id: claim-lexical-graph
+    claim: The current graph records directed canonical-label matches reconstructed from preserved connection prose.
+    evidence:
+      - ontology.source.json
+      - scripts/ontology.py
+      - docs/manuscript/03_methods.md
+      - docs/manuscript/04_results.md
+    citations:
+      - gruber1993
+      - skos2009
+  - id: claim-downstream-label-resolution
+    claim: The downstream bridge resolves declared GNN labels only where normalization gives a unique matching label or alias.
+    evidence:
+      - GNN/declared-labels.json
+      - GNN/act_inf_ontology_terms.json
+      - scripts/ontology.py
+      - docs/manuscript/03_methods.md
+    citations:
+      - gruber1993
   - id: claim-provenance
-    claim: Hashes and explicit release metadata provide a reproducible artifact boundary.
+    claim: Release and manuscript manifests verify artifact byte agreement with a recorded reference.
     evidence:
       - releases.json
       - docs/manuscript/artifact-manifest.json
     citations:
       - prov2013
       - wilkinson2016
+      - nistshs2015

@@ -1,7 +1,5 @@
-# Conclusion {#sec:conclusion}
+# A Baseline for Auditable Ontology Curation {#sec:conclusion}
 
-This work turns a historical active-inference terms list into a reproducible publication artifact. The release has one canonical structured source, stable term identities, explicit metadata, a conservative typed graph, generated exports, a dependency-free browser, release hashes, and strict executable validation. The manuscript is generated from the same release boundary, so the reported metrics, tables, figures, and provenance can be regenerated rather than copied by hand.
+The current release gives the Active Inference community a versioned vocabulary with stable identities, traceable descriptive records, a directed lexical graph, and verified publication artifacts. Coverage is uneven across lists and connection prose is concentrated in a small fraction of records. These are measured properties of the snapshot and provide a baseline for future curation.
 
-The immediate value is operational: researchers and software can cite a stable release, inspect its source, distinguish explicit relations from later interpretation, and detect stale or tampered artifacts. The longer-term value is curatorial: future revisions can add aliases, statuses, stronger reviewed relations, mappings, and richer provenance while retaining the identity and validation contracts established here.
-
-The current release should therefore be used as a documented baseline for community review. Its measured gaps and conservative relation policy are part of the artifact’s meaning. They define where future scholarship and curation can contribute without obscuring the provenance of the current vocabulary.
+Downstream consumers can pin the publication, join records by identifier, and inspect the prose behind individual graph edges. Curators can use the same evidence to prioritize missing documentation and review proposed semantic relations. Both uses benefit from keeping the cited vocabulary, its graph projection, and the checks that establish their byte identity available together.
