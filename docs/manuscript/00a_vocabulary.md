@@ -1,3 +1,3 @@
 # Vocabulary portrait {#sec:vocabulary-portrait .unnumbered .unlisted}
 
-![The {{TERM_COUNT}} records in the {{RELEASE_VERSION}} vocabulary, grouped by curation list and by whether a tag is recorded.](output/figures/vocabulary_portrait.png){#fig:vocabulary-portrait width=96% alt="Three bars split Core, Entailed, and Supplement records into tagged and untagged segments, each with the source count."}
+![Tagging in the ontology source. Stacked count bars show tag presence in each curation list, including {{TAGGED_TERM_COUNT}} tagged terms among {{TERM_COUNT}} records. Ranked bars give the frequencies of the {{TAG_COUNT}} tag values.](output/figures/vocabulary_portrait.png){#fig:vocabulary-portrait width=96% alt="Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."}

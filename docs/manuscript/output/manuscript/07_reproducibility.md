@@ -2,7 +2,7 @@
 
 ## Verify the data and its projections
 
-Use a disposable checkout from the repository root with Python 3.11 or later, Pandoc and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
+This manuscript edition is dated 2026-12-03 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
 ./run.sh deps
@@ -11,7 +11,7 @@ Use a disposable checkout from the repository root with Python 3.11 or later, Pa
 
 The ontology gate strictly validates the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. `./run.sh gnn` checks conformance against the pinned downstream parser.
 
-![Source and manifest evidence for the current release.](../figures/validation_integrity.png){#fig:validation width=88% alt="An evidence panel lists the source schema, 429 terms, 8 tags, 238 directed edges, the source digest prefix, and the number of current artifact digests."}
+![The 7 current artifact entries in releases.json. Each row gives the artifact kind, path, and first 12 hexadecimal characters of its SHA-256 digest. The manifest supplies full digests for verification.](../figures/validation_integrity.png){#fig:validation width=88% alt="The digest inventory lists the canonical source, JSON and CSV exports, browser, and three schema files. The footer reports 429 terms, 8 tags, and 238 relations."}
 
 ## Rebuild all four editions
 
@@ -28,7 +28,9 @@ $$
  \operatorname{bytes}(p_k)=F_k(D_k,C_k).
 $$ {#eq:freshness}
 
-Use `./run.sh manuscript` to verify the stored publication. The manuscript manifest records input hashes, every generated figure and resolved section digest, and the output digests and receipts for each of the four formats. With `MANUSCRIPT_PORTABLE_CHECK=1` the check verifies stored PNG hashes and figure-input fingerprints while omitting a comparison with newly rasterized PNGs. The receipts document the particular render environment and the bytes it produced.
+Use `./run.sh manuscript` to verify the stored publication. The read-only check uses the edition date in the generated `edition.json`. A deliberate rebuild uses the current publication date unless given `render --format all --date YYYY-MM-DD`. Pass the recorded date when attempting to reproduce a particular edition. The ontology source release date stays part of the data provenance.
+
+The manuscript manifest records input hashes, generated figure and resolved section digests, and the output digest and receipt for each format. A local replay may differ in rasterizer, fonts, or Pandoc or TeX version. These inputs can change image bytes, layout, or the output package even when the source measurements agree. With `MANUSCRIPT_PORTABLE_CHECK=1` verification checks stored figure and cover hashes and figure-input fingerprints while omitting byte comparisons against newly generated images. That mode supports integrity checks across hosts. Comparison against a particular render requires the recorded edition date and toolchain [@nasem2019; @sandve2013].
 
 ## Inspect and cite the release
 

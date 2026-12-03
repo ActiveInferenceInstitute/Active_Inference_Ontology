@@ -53,11 +53,11 @@ def stage_project(project: Path) -> Path:
         shutil.copyfile(manuscript.RESOLVED / name, resolved / name)
     for name in AUXILIARY:
         shutil.copyfile(manuscript.MANUSCRIPT / name, source / name)
-    cover = manuscript.COVER_PATH.relative_to(manuscript.MANUSCRIPT)
+    shutil.copyfile(manuscript.NATIVE_CONFIG, resolved / "config.yaml")
     for directory in (source, resolved):
-        asset = directory / cover
+        asset = directory / "assets" / manuscript.COVER_PNG.name
         asset.parent.mkdir(parents=True)
-        shutil.copyfile(manuscript.COVER_PATH, asset)
+        shutil.copyfile(manuscript.COVER_PNG, asset)
     figures = output / "figures"
     figures.mkdir()
     for name in ("figure_registry.json", *(f"{spec[0]}.png" for spec in manuscript.FIGURE_SPECS)):

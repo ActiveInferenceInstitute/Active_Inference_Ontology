@@ -1,0 +1,55 @@
+# Project-resolved config
+{
+  "authors": [
+    {
+      "name": "Active Inference Institute"
+    }
+  ],
+  "keywords": [
+    "active inference",
+    "ontology engineering",
+    "knowledge representation",
+    "reproducible data",
+    "provenance",
+    "JSON Schema",
+    "software publication"
+  ],
+  "manuscript_dir": "docs/manuscript",
+  "metadata": {
+    "geometry": "margin=0.68in",
+    "language": "en-US",
+    "license": "CC-BY-4.0"
+  },
+  "paper": {
+    "cover": {
+      "alt": "A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions.",
+      "image": "assets/cover.png"
+    },
+    "date": "2026-12-03",
+    "description": "The ontology data model, deterministic exports, release integrity, and reproduction procedure.",
+    "frontmatter": [
+      "00a_vocabulary.md",
+      "00b_network.md",
+      "00c_reading_guide.md"
+    ],
+    "subtitle": "A versioned vocabulary and reproducible release pipeline",
+    "title": "The Active Inference Ontology"
+  },
+  "publication": {
+    "repository_url": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology",
+    "timezone": "America/Los_Angeles"
+  },
+  "render": {
+    "formats": {
+      "docx": true,
+      "epub": true,
+      "html": true,
+      "pdf": true,
+      "slides": false
+    }
+  },
+  "rendering": {
+    "cover_height_fraction": 0.7,
+    "front_matter_figure_height_fraction": 0.76
+  }
+}

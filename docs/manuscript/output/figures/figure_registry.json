@@ -1,117 +1,117 @@
 [
   {
-    "caption": "The 429 records in the v5 vocabulary, grouped by curation list and by whether a tag is recorded.",
+    "caption": "Tagging in the ontology source. Stacked count bars show tag presence in each curation list, including 74 tagged terms among 429 records. Ranked bars give the frequencies of the 8 tag values.",
     "figure_id": "vocabulary_portrait",
     "filename": "vocabulary_portrait.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "134c8ceb19924c2b69054406835b512c50bd9bd834779229666d986bfb0b5b86",
+    "input_sha256": "8895f8aa16377fc6aefb465aba2df8cda10c34ae0e0912cf5cc510545e91ed54",
     "label": "fig:vocabulary-portrait",
     "metadata": {
-      "alt_text": "Three bars split Core, Entailed, and Supplement records into tagged and untagged segments, each with the source count."
+      "alt_text": "Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."
     },
     "section": "00a_vocabulary.md",
     "width": "0.96"
   },
   {
-    "caption": "Every recorded edge meeting Active Inference in the release graph. Arrowheads point to the term mentioned. Policy connects in both directions in this neighborhood.",
+    "caption": "Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.",
     "figure_id": "term_network",
     "filename": "term_network.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "c9c69400d25c8a5d6e42d860fa650b4ece373da4c69fff04bdcde556217881f1",
+    "input_sha256": "a4d281611b392a3714e79e1c8bb0280acc753dafe770872bd37baada43a1b1d6",
     "label": "fig:term-network",
     "metadata": {
-      "alt_text": "Active Inference has 3 incoming mentions from Policy, Preference, Prior and 8 outgoing mentions to active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth."
+      "alt_text": "Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."
     },
     "section": "00b_network.md",
     "width": "0.96"
   },
   {
-    "caption": "Presence of five stored fields across all 429 records. The bottom key distinguishes canonical JSON from the export and browser.",
+    "caption": "Five source fields by curation list and overall. Cell bars show the populated proportion, including 40 of 429 records with connection prose. The footer identifies where to look up the same term by stable ID.",
     "figure_id": "reading_guide",
     "filename": "reading_guide.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "41041b76f14f5a9d170a5a394c4804ad01feb076112e8e762b8aca98b10152ea",
+    "input_sha256": "2d956cd70b88c74d2995a3196578f7a338c0daa13a7793cf13167fbeb8a61821",
     "label": "fig:reading-guide",
     "metadata": {
-      "alt_text": "Five horizontal rows contrast populated and empty values for tags, primary definitions, correct examples, incorrect examples, and connection prose. The guide below distinguishes the editable source from reader exports."
+      "alt_text": "A coverage matrix compares tags, definitions, examples, and connection notes. The footer identifies the canonical source, structured export, and offline browser as three ways to find the same term."
     },
     "section": "00c_reading_guide.md",
     "width": "0.96"
   },
   {
-    "caption": "Canonical source, validation, export, and publication flow.",
+    "caption": "Release and manuscript build steps in two lanes. Arrows trace dependencies from the ontology source through validation. The release lane records 7 current artifact digests in releases.json. The manuscript lane uses the verified release inputs and records four format receipts.",
     "figure_id": "pipeline_provenance",
     "filename": "pipeline_provenance.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "0c01186d4f6d24004b8a4eabb8ba8d1d1b5c8fddf7d8d63e77583d900dc13d12",
+    "input_sha256": "c909442cfcc26154fbbbd771987ef109493d3236ee7b7c317cd950ac43e64943",
     "label": "fig:pipeline",
     "metadata": {
-      "alt_text": "Flowchart from source JSON through strict validation and deterministic generation to exports, the graph, the browser, and the manuscript."
+      "alt_text": "The upper lane builds the data release and checks its manifest. The lower lane renders four formats and records a receipt for each. An arrow carries verified release evidence to the lower lane."
     },
     "section": "03_methods.md",
     "width": "0.92"
   },
   {
-    "caption": "Curation-list sizes and tag coverage in the current release.",
+    "caption": "Tag coverage among the 429 source records. One bar per curation list encodes total records and the tagged share. Direct labels show tagged counts, per-list denominators, and percentages. Core is 64 of 64, Entailed 0 of 73, and Supplement 10 of 292.",
     "figure_id": "term_composition",
     "filename": "term_composition.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "71b509df2650b8c1911de77ce3740c6b8090880f0ff5b460997ed52c3c58ff20",
+    "input_sha256": "5a3ea82003c99025bf770fc472c0e3beec1517cd9977f7d451783260e6ba4ef1",
     "label": "fig:composition",
     "metadata": {
-      "alt_text": "Bars split each curation list into tagged and untagged records. Core is fully tagged, Entailed has no tagged records, and most Supplement records are untagged."
+      "alt_text": "Supplement is the largest list and nearly all its records lack a tag. Every Core term is tagged, while no Entailed term is tagged."
     },
     "section": "04_results.md",
     "width": "0.82"
   },
   {
-    "caption": "Directed one-hop neighborhood of Active Inference.",
+    "caption": "One-hop neighborhood of Active Inference in the released JSON graph. Arrows run from each connection note's owner to the mentioned term. Locator bars compare 128 connected terms with 429 total terms and 11 focal edges with 238 total edges.",
     "figure_id": "relation_structure",
     "filename": "relation_structure.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "44eddaafc68a96ad7f84513b4d955cd25e3937968dbf7274b62213730e8cb110",
+    "input_sha256": "db0a681cdf1dba22173410491cea835ce63a362dd352197f19e55e246625aca7",
     "label": "fig:relations",
     "metadata": {
-      "alt_text": "Active Inference has 3 incoming and 8 outgoing directed mentions linking 10 distinct neighbors."
+      "alt_text": "Active Inference sits between 3 sources and 8 targets. The two groups share Policy, giving 10 distinct neighbors."
     },
     "section": "04_results.md",
     "width": "0.82"
   },
   {
-    "caption": "Counts and coverage of five descriptive fields across all terms.",
+    "caption": "Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for 40 of 429 terms.",
     "figure_id": "metadata_completeness",
     "filename": "metadata_completeness.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "4e11756111250cba2b7476ca4197fcc14245f5b6c5bc3559949c727d02050484",
+    "input_sha256": "0f4ba17ffd1b89286357c0d03e2182146d43a095959ae53c865c07985bd26448",
     "label": "fig:metadata",
     "metadata": {
-      "alt_text": "Bars show populated counts and percentages over 429 records for tag, primary definition, correct example, incorrect example, and connection prose."
+      "alt_text": "Core has the highest coverage in all five fields. The last column pools all three curation lists."
     },
     "section": "04_results.md",
     "width": "0.88"
   },
   {
-    "caption": "Historical evidence and the current structured release in manifest order.",
+    "caption": "Artifact inventory by release entry in releases.json. Version order follows the manifest. Bar height counts tracked files, and labels give dates where recorded. The 4 archives list 3, 3, 5, and 2 files, and the current release lists 7.",
     "figure_id": "release_history",
     "filename": "release_history.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "f4e3c881807c4a53e4c542018d2dcc1b3c5e63ce679c2ee0bd57533b16dcf4e6",
+    "input_sha256": "ab3c41ab5bb98c1eaeb8911a0fcfe4ce37de92256792937faade874d935ab343",
     "label": "fig:release",
     "metadata": {
-      "alt_text": "A publication sequence shows four archived historical entries followed by the current structured release v5. The manifest records dates where available."
+      "alt_text": "Among the archives, v3 has the most recorded files. The current structured release has the tallest bar. The first three archive dates are unrecorded."
     },
     "section": "04_results.md",
     "width": "0.88"
   },
   {
-    "caption": "Source and manifest evidence for the current release.",
+    "caption": "The 7 current artifact entries in releases.json. Each row gives the artifact kind, path, and first 12 hexadecimal characters of its SHA-256 digest. The manifest supplies full digests for verification.",
     "figure_id": "validation_integrity",
     "filename": "validation_integrity.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "a60ea46d4102761a6fc021c55c87d96298759e552dad70552523aec8c760b9f3",
+    "input_sha256": "e950d1cbaf4f03c650d2f6cc72d4bb14e4fb0e214610d1bc6cebeada43550e16",
     "label": "fig:validation",
     "metadata": {
-      "alt_text": "An evidence panel lists the source schema, 429 terms, 8 tags, 238 directed edges, the source digest prefix, and the number of current artifact digests."
+      "alt_text": "The digest inventory lists the canonical source, JSON and CSV exports, browser, and three schema files. The footer reports 429 terms, 8 tags, and 238 relations."
     },
     "section": "07_reproducibility.md",
     "width": "0.88"

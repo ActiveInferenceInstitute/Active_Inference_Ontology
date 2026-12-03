@@ -1,18 +1,28 @@
 {
   "CONNECTION_TEXT_COUNT": 40,
+  "CURRENT_ARTIFACT_COUNT": 7,
+  "EGO_EDGE_COUNT": 11,
   "EGO_INCOMING_COUNT": 3,
   "EGO_INCOMING_LABELS": "Policy, Preference, Prior",
   "EGO_NEIGHBOR_COUNT": 10,
   "EGO_OUTGOING_COUNT": 8,
   "EGO_OUTGOING_LABELS": "active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth",
   "FIGURE_ROOT": "../figures",
+  "GNN_CASEFOLD_RESOLVED_COUNT": 8,
   "GNN_DECLARED_COUNT": 64,
   "GNN_RESOLVED_COUNT": 15,
   "GNN_UNRESOLVED_COUNT": 49,
+  "GRAPH_ISOLATED_COUNT": 301,
+  "GRAPH_RECIPROCAL_PAIR_COUNT": 5,
   "GRAPH_SOURCE_COUNT": 40,
   "GRAPH_TARGET_COUNT": 116,
   "GRAPH_TERM_COUNT": 128,
+  "HISTORICAL_RELEASE_COUNT": 4,
   "LIST_COUNTS": "Core=64, Entailed=73, Supplement=292",
+  "LONGEST_MENTION_CHANGED_TERM_COUNT": 24,
+  "LONGEST_MENTION_EDGE_COUNT": 172,
+  "LONGEST_MENTION_REMOVED_COUNT": 66,
+  "MANUSCRIPT_DATE": "2026-12-03",
   "MENTION_MISMATCH_COUNT": 0,
   "MISSING_CONNECTIONS": 389,
   "MISSING_CORRECT_EXAMPLE": 359,
@@ -28,16 +38,50 @@
   "STATUS_COUNTS": "published=429",
   "TABLE_ARTIFACTS": "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n| source | `ontology.source.json` | `5ce48583956e…` |\n| spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |\n| export | `ontology.json` | `7d1ef87d4f26…` |\n| site | `site/index.html` | `206efc2fb627…` |\n| schema | `schemas/source-v2.json` | `6c6bf6235c49…` |\n| schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |\n| schema | `schemas/manifest-v2.json` | `5797225849a5…` |\n\n: Current-release artifact closure. {#tbl:artifacts}\n",
   "TABLE_COMPLETENESS": "| Field | Present | Missing | Coverage |\n|---|---:|---:|---:|\n| Tag | 74 | 355 | 17.2% |\n| Primary definition | 104 | 325 | 24.2% |\n| Correct example | 70 | 359 | 16.3% |\n| Incorrect example | 70 | 359 | 16.3% |\n| Connection text | 40 | 389 | 9.3% |\n\n: Field coverage in the source record model. {#tbl:completeness}\n",
+  "TABLE_COVERAGE_BY_LIST": "| List | Terms | Tag | Primary def. | Correct ex. | Incorrect ex. | Connection text |\n|---|---:|---:|---:|---:|---:|---:|\n| Core | 64 | 64 | 64 | 64 | 64 | 36 |\n| Entailed | 73 | 0 | 6 | 0 | 0 | 0 |\n| Supplement | 292 | 10 | 34 | 6 | 6 | 4 |\n\n: Populated fields by curation list. {#tbl:coverage-by-list}\n",
   "TABLE_PROFILE": "| Measure | Value |\n|---|---:|\n| Terms | 429 |\n| Explicit relations | 238 |\n| Distinct tags | 8 |\n| Core terms | 64 |\n| Entailed terms | 73 |\n| Supplement terms | 292 |\n| Published terms | 429 |\n\n: Profile of the current ontology release. {#tbl:profile}\n",
   "TABLE_RELATIONS": "| Relation type | Edges |\n|---|---:|\n| mentions | 238 |\n\n: Explicit relation types in the current graph. {#tbl:relations}\n",
   "TABLE_RELEASES": "| Release | Label | Date | State |\n|---|---|---|---|\n| v1 | Terms list candidate | not recorded | archived |\n| v2 | T2.D1.L1.E1 | not recorded | archived |\n| v3 | Version 3 | not recorded | archived |\n| v4 | 12-12-2022 snapshot | 2022-12-12 | archived |\n| v5 | May 25, 2023 | 2023-05-25 | current |\n\n: Release lineage recorded by the manifest. {#tbl:releases}\n",
+  "TAGGED_TERM_COUNT": 74,
   "TAG_COUNT": 8,
   "TERM_COUNT": 429,
+  "analysis": {
+    "GNN_CASEFOLD_RESOLVED_COUNT": 8,
+    "LONGEST_MENTION_CHANGED_TERM_COUNT": 24,
+    "LONGEST_MENTION_EDGE_COUNT": 172,
+    "LONGEST_MENTION_REMOVED_COUNT": 66
+  },
   "counts": {
     "edges": 238,
     "relations": 238,
     "tags": 8,
     "terms": 429
+  },
+  "coverageByList": {
+    "Core": {
+      "connectionsText": 36,
+      "correctExample": 64,
+      "incorrectExample": 64,
+      "primaryDefinition": 64,
+      "tag": 64,
+      "terms": 64
+    },
+    "Entailed": {
+      "connectionsText": 0,
+      "correctExample": 0,
+      "incorrectExample": 0,
+      "primaryDefinition": 6,
+      "tag": 0,
+      "terms": 73
+    },
+    "Supplement": {
+      "connectionsText": 4,
+      "correctExample": 6,
+      "incorrectExample": 6,
+      "primaryDefinition": 34,
+      "tag": 10,
+      "terms": 292
+    }
   },
   "currentRelease": {
     "artifacts": [
@@ -79,6 +123,12 @@
     ],
     "date": "2023-05-25",
     "label": "May 25, 2023",
+    "validationSummary": {
+      "relationCount": 238,
+      "status": "passed",
+      "tagCount": 8,
+      "termCount": 429
+    },
     "version": "v5"
   },
   "gnn": {
@@ -95,6 +145,7 @@
       "Preference",
       "Prior"
     ],
+    "isolatedTerms": 301,
     "mentionMismatches": 0,
     "outgoingFocalLabels": [
       "active",
@@ -106,35 +157,41 @@
       "Policy",
       "Temporal Depth"
     ],
+    "reciprocalPairs": 5,
     "sources": 40,
     "targets": 116
   },
   "historicalReleases": [
     {
+      "artifactCount": 3,
       "date": null,
       "label": "Terms list candidate",
       "status": "archived",
       "version": "v1"
     },
     {
+      "artifactCount": 3,
       "date": null,
       "label": "T2.D1.L1.E1",
       "status": "archived",
       "version": "v2"
     },
     {
+      "artifactCount": 5,
       "date": null,
       "label": "Version 3",
       "status": "archived",
       "version": "v3"
     },
     {
+      "artifactCount": 2,
       "date": "2022-12-12",
       "label": "12-12-2022 snapshot",
       "status": "archived",
       "version": "v4"
     },
     {
+      "artifactCount": 7,
       "date": "2023-05-25",
       "label": "May 25, 2023",
       "status": "current",

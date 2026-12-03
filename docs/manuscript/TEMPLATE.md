@@ -33,9 +33,11 @@ python3 -m venv .venv
 ./run.sh deps
 ```
 
-When changing manuscript inputs, first run
+For a new native edition, run
 `.venv/bin/python scripts/manuscript.py generate` in a disposable ontology
-checkout to update the resolved Markdown and figures.
+checkout. It chooses the manuscript date and generates the resolved Markdown,
+cover, figures, and native configuration. Use `generate --date YYYY-MM-DD`
+to select a specific date. [Manuscript edition date](README.md#manuscript-edition-date)
 
 ```bash
 native_output="$(mktemp -d)/ontology-template"
@@ -44,14 +46,16 @@ native_output="$(mktemp -d)/ontology-template"
   --output "$native_output"
 ```
 
-The adapter checks the generated inputs and stages the numbered sections,
-`config.yaml`, `preamble.md`, bibliography, cover, and figures in a temporary
-Template project. It runs
+The adapter checks the stored generated inputs and stages the numbered
+sections, preamble, bibliography, generated PNG cover, and figures in a
+temporary Template project. It stages `output/manuscript/template.yaml` as
+`config.yaml`, so the native editions use the recorded manuscript date. It runs
 [`scripts/pipeline/stage_03_render.py`](https://github.com/docxology/template/blob/3f9062541a2c3f10b65ac1cf55ee80c2efaf169d/scripts/pipeline/stage_03_render.py)
 with `--skip-manuscript-hydration` because the ontology generator has already
 resolved the source variables. The manuscript's `render.formats` config
 selects the four publications. Template reads the cover and the ordered opening
-figures from `paper.cover` and `paper.frontmatter`. It processes the
+figures from `paper.cover` and `paper.frontmatter` in the staged configuration.
+It processes the
 [fenced formalism blocks](SYNTAX.md#definitions-propositions-and-theorems)
 with its built-in filter before equation cross-references and bibliography citations.
 

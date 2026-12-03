@@ -99,8 +99,10 @@ place. For re-rendering, follow the
 ### Figure byte checks and host portability
 
 On a host with different figure rasterization, use
-`MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript` to skip only raw PNG-byte
-comparison. The same setting applies to figure tests in `./run.sh full`.
+`MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript` to skip rerendering the
+stored figures and cover assets during the check. The stored hashes and
+render receipts are still verified. Portable figure tests in `./run.sh full`
+use the same setting.
 See the [manuscript guide](../manuscript/README.md) for figure fingerprints, hashes,
 and receipts.
 
