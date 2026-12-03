@@ -1,62 +1,58 @@
 # Documentation index
 
-Flat index of the repository's long-lived documents. [`README.md`](README.md) is the
-hub (one row per question); this page is the complete list, and the `docs` gate arm
-(`./run.sh docs` → [`../scripts/check_docs.py`](../scripts/check_docs.py)) fails when a
-document under `docs/` is missing here or when any relative link or anchor does not
-resolve.
-
-## Repository surfaces
-
-- [`README.md`](README.md) — documentation hub: one row per question.
-- [`documentation-index.md`](documentation-index.md) — this flat index.
-- [`../README.md`](../README.md) — what the repository is, surfaces table, CLI.
-- [`../AGENTS.md`](../AGENTS.md) — orientation for AI agents and automation.
-- [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — editable surfaces, curation rules, gate arms.
-- [`../TO-DO.md`](../TO-DO.md) — scoped worklog of completed and deferred review items.
-- [`../SECURITY.md`](../SECURITY.md) — security scope and reporting path.
-- [`../.aii/README.md`](../.aii/README.md) — InstituteOS sidecar metadata and task map.
-- [`../.github/GNN.md`](../.github/GNN.md) — the GNN conformance job, its pin, and what it parses.
-- [`../run.sh`](../run.sh) — the gate entry point (arms documented in [`build-and-validation.md`](development/build-and-validation.md)).
-- [`../LICENSE`](../LICENSE) — CC BY 4.0.
-- [`../CITATION.cff`](../CITATION.cff) — machine-readable citation metadata.
-
-## Contracts and data model
-
-- [`source-data-contract.md`](reference/source-data-contract.md) — structured source fields and validation policy.
-- [`json-export-contract.md`](reference/json-export-contract.md) — version 2 export and graph shape.
-- [`migration-v2.md`](release/migration-v2.md) — breaking changes and consumer migration.
-- [`version-diff.md`](release/version-diff.md) — comparing structured source releases by stable ID.
-
-## Gates, releases, and provenance
-
-- [`build-and-validation.md`](development/build-and-validation.md) — CLI, gate arms, artifact checks, manuscript gate, private checks.
-- [`release-workflow.md`](release/workflow.md) — publishing a content release.
-- [`archive-and-provenance.md`](release/archive-and-provenance.md) — immutable historical material and hashes.
-- [`_generated/gate.md`](_generated/gate.md) — generated: measured arm wall time, test and term counts.
+Use the [documentation home](README.md) to choose a guide by task.
+This index lists the topic pages and related repository references. The
+[manuscript guide](manuscript/README.md) indexes its editable sections and editions.
 
 ## Curation
 
-- [`curation-workflow.md`](curation/workflow.md) — editing source terms and relations.
-- [`curation-governance.md`](curation/governance.md) — review roles and release sign-off.
-- [`future-curation-relations.md`](curation/future-curation-relations.md) — typed-relation and alias-aware mention proposal (not implemented).
+- [Curation index](curation/README.md)
+- [Curation workflow](curation/workflow.md) for adding, editing, renaming, and retiring terms.
+- [Curation governance](curation/governance.md) for review and sign-off.
+- [Future relation proposals](curation/future-curation-relations.md) for curator discussion.
+
+## Development
+
+- [Development index](development/README.md)
+- [Build and validation](development/build-and-validation.md) for setup, `run.sh` checks, and troubleshooting.
+- [Scripts and CLIs](../scripts/README.md) and [regression suite](../tests/README.md).
+- [Gate report](_generated/gate.md) for measured runs, test count, and source-term count.
+- [Generated-document instructions](_generated/README.md) for refreshing the report.
 
 ## Integration
 
-- [`downstream-integration.md`](integration/downstream-integration.md) — importing JSON, CSV, and schemas, and the GNN vocabulary bridge contract.
-- [`sumo-integration.md`](integration/sumo-integration.md) — SUMO support scope.
-- [`sumo-mapping-contract.md`](integration/sumo-mapping-contract.md) — mapping fields and review states.
+- [Integration index](integration/README.md)
+- [Downstream integration](integration/downstream-integration.md) for JSON import, the offline browser, and the GNN bridge contract.
+- [GNN bridge](../GNN/README.md) and [parser conformance](../.github/GNN.md).
+- [SUMO integration](integration/sumo-integration.md) and [mapping contract](integration/sumo-mapping-contract.md).
 
-## Publication
+## Data reference
 
-- [`manuscript/README.md`](manuscript/README.md) — manuscript source, generation, rendering, and integrity checks (entry point for the ordered section set below `manuscript/`).
+- [Data reference index](reference/README.md)
+- [Source contract](reference/source-data-contract.md) for canonical records and validation policy.
+- [JSON export contract](reference/json-export-contract.md) for consumers and graph fields.
+- [Published JSON Schemas](../schemas/README.md) for the source, export, and release manifest.
 
-## Agent and generated documentation
+## Releases
 
-- [`AGENTS.md`](AGENTS.md) — reading order, concept graph, and conventions for this directory.
-- [`_generated/README.md`](_generated/README.md) — folder policy for generated documents.
-- [curation/README.md](curation/README.md)
-- [development/README.md](development/README.md)
-- [release/README.md](release/README.md)
-- [reference/README.md](reference/README.md)
-- [integration/README.md](integration/README.md)
+- [Release index](release/README.md)
+- [Release workflow](release/workflow.md) for artifact regeneration and publication.
+- [Manuscript publications](release/publication.md) for GitHub edition tags, assets, and verification.
+- [Version diff](release/version-diff.md) for comparing structured sources by ID.
+- [Archive and provenance](release/archive-and-provenance.md) for historical snapshots and digests.
+- [Migration to export v2](release/migration-v2.md) for consumer changes and historical CSV import.
+
+## Manuscript
+
+- [Manuscript guide](manuscript/README.md) for the publication editions, opening figures, commands, and verification.
+- [Manuscript syntax](manuscript/SYNTAX.md) for equations, numbered formalisms, figures, and citations.
+- [Upstream Template rendering](manuscript/TEMPLATE.md) for Stage 03 interoperability.
+
+## Repository guidance
+
+- [Project overview](../README.md), [contributing guide](../CONTRIBUTING.md), and [security reporting](../SECURITY.md).
+- [Repository agent guide](../AGENTS.md) and [documentation maintenance](AGENTS.md).
+- [Documentation index](documentation-index.md) lists the guides checked by the documentation gate.
+- [InstituteOS sidecar](../.aii/README.md)
+- [Scoped worklog](../TO-DO.md)
+- [Citation metadata](../CITATION.cff) and [CC BY 4.0 license](../LICENSE).

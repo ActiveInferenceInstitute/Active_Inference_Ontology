@@ -1,0 +1,3 @@
+# A directed term network {#sec:term-network .unnumbered .unlisted}
+
+![Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show {{EGO_EDGE_COUNT}} focal edges among {{RELATION_COUNT}} graph edges and {{GRAPH_TERM_COUNT}} connected terms among {{TERM_COUNT}} source records.](output/figures/term_network.png){#fig:term-network width=96% alt="Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports {{GRAPH_SOURCE_COUNT}} distinct sources, {{GRAPH_TARGET_COUNT}} targets, and {{GRAPH_RECIPROCAL_PAIR_COUNT}} reciprocal pairs in the full graph."}

@@ -1,8 +1,8 @@
-# Results {#sec:results}
+# Coverage, Connectivity, and Release Integrity {#sec:results}
 
-## Release profile
+## Vocabulary composition and documentation coverage
 
-The generated profile is shown in [@tbl:profile]. The source contains 429 terms, distributed as Core=64, Entailed=73, Supplement=292. All current terms have status `published`; the status field remains explicit so later releases can record draft, deprecated, merged, or retired records without changing the export shape.
+The source contains 429 terms distributed across three lists (Core=64, Entailed=73, Supplement=292), all with status `published`. The status field supports future draft, deprecated, merged, and retired records under the same export contract. [@tbl:profile] reports the release totals. [@fig:composition] shows list size and distinguishes tagged from untagged records within each list. The lists describe how the vocabulary was curated.
 
 | Measure | Value |
 |---|---:|
@@ -17,26 +17,9 @@ The generated profile is shown in [@tbl:profile]. The source contains 429 terms,
 : Profile of the current ontology release. {#tbl:profile}
 
 
-[@fig:composition] visualizes the list distribution. The largest list is Supplement, while Core and Entailed provide smaller curated subsets. The distribution is descriptive of this release and should not be interpreted as a ranking of scientific importance.
+![Each list's share of all 429 source records and of the 74 with tags. Paired marks compare the two denominators on a common percentage scale.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
-![Terms grouped by curation list in the current release.](../figures/term_composition.png){#fig:composition width=82%}
-
-## Graph structure
-
-The graph contains 238 edges. [@tbl:relations] and [@fig:relations] show that every current edge has type `mentions`. This result is expected from the conservative migration rule: free-text connections are preserved as auditable references without automatic semantic strengthening.
-
-| Relation type | Edges |
-|---|---:|
-| mentions | 238 |
-
-: Explicit relation types in the current graph. {#tbl:relations}
-
-
-![Distribution of explicit relation types.](../figures/relation_structure.png){#fig:relations width=82%}
-
-## Metadata coverage
-
-The source preserves historical sparsity rather than fabricating values. [@tbl:completeness] reports populated and missing fields. Core terms satisfy the configured required metadata contract, while blank optional metadata in Entailed and Supplement records remains visible in the report. This distinction prevents structural completeness from being confused with content completeness.
+[@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
 | Field | Present | Missing | Coverage |
 |---|---:|---:|---:|
@@ -49,11 +32,61 @@ The source preserves historical sparsity rather than fabricating values. [@tbl:c
 : Field coverage in the source record model. {#tbl:completeness}
 
 
-![Coverage of optional and required descriptive fields.](../figures/metadata_completeness.png){#fig:metadata width=88%}
+| List | Terms | Tag | Primary def. | Correct ex. | Incorrect ex. | Connection text |
+|---|---:|---:|---:|---:|---:|---:|
+| Core | 64 | 64 | 64 | 64 | 64 | 36 |
+| Entailed | 73 | 0 | 6 | 0 | 0 | 0 |
+| Supplement | 292 | 10 | 34 | 6 | 6 | 4 |
 
-## Release and artifact integrity
+: Populated fields by curation list. {#tbl:coverage-by-list}
 
-The manifest records the release lineage in [@tbl:releases] and current artifact paths and hashes in [@tbl:artifacts]. The historical sequence is retained as v1 through v5, with v5 as the current structured release. [@fig:release] shows the sequence; [@fig:validation] summarizes the current release gates.
+
+![Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for 40 of 429 terms.](../figures/metadata_completeness.png){#fig:metadata width=88% alt="Core has the highest coverage in all five fields. The last column pools all three curation lists."}
+
+```{=latex}
+\clearpage
+```
+
+## Lexical evidence and graph reach
+
+The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapplying [@def:mention-graph] to all 429 records produced 0 records with a stored target set different from the reconstructed set. 40 records contain connection prose. In the graph, 40 nodes have outgoing edges, 116 have incoming edges, and the union contains 128 distinct nodes. There are 301 isolated records and 5 reciprocally connected pairs. The measurements describe recorded prose and lexical matches at different grains.
+
+| Relation type | Edges |
+|---|---:|
+| mentions | 238 |
+
+: Explicit relation types in the current graph. {#tbl:relations}
+
+
+[@fig:term-network] shows the one-hop neighborhood of `term-active-inference`. It has 3 incoming edges and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth.
+
+## Directional structure across curation lists
+
+[@tbl:relation-mixing] and [@fig:relations] show both endpoints of every mention. Core supplies 212 outgoing edges and receives 111 incoming edges. Given each source's observed outdegree and the list sizes, the uniform-target reference would allocate 35.1 incoming edges to Core. Entailed receives 48 edges despite supplying none. Overall, 131 of 238 edges connect different lists.
+
+| Source list | Core | Entailed | Supplement | Outgoing |
+|---|---:|---:|---:|---:|
+| Core | 99 | 42 | 71 | 212 |
+| Entailed | 0 | 0 | 0 | 0 |
+| Supplement | 12 | 6 | 8 | 26 |
+| Incoming | 111 | 48 | 79 | 238 |
+
+: Directed mention counts by source and target curation list. {#tbl:relation-mixing}
+
+
+![The 238 stored mentions by source and target curation list. Cells report counts and shares of each source row. Tone encodes row share, and margins report exact totals. Core supplies 212 edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Core receives the largest number of mentions. Entailed receives 48 edges, and its outgoing row is empty of mentions."}
+
+## Sensitivity to lexical choices
+
+Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
+
+The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
+
+## Archived releases and current integrity
+
+The historical entries in [@tbl:releases] and [@fig:release] identify earlier spreadsheets and other archived materials. The current entry identifies the structured release v5. [@tbl:artifacts] shows filenames and SHA-256 prefixes. The release manifest stores the full digests evaluated by the check in [@prop:release-integrity]. [@fig:validation] shows the source contract, release counts, and digest evidence.
+
+![Artifact inventory by release entry in releases.json. Version order follows the manifest. Bar height counts tracked files, and labels give dates where recorded. The 4 archives list 3, 3, 5, and 2 files, and the current release lists 7.](../figures/release_history.png){#fig:release width=88% alt="Among the archives, v3 has the most recorded files. The current structured release has the tallest bar. The first three archive dates are unrecorded."}
 
 | Release | Label | Date | State |
 |---|---|---|---|
@@ -71,14 +104,9 @@ The manifest records the release lineage in [@tbl:releases] and current artifact
 | source | `ontology.source.json` | `5ce48583956e…` |
 | spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |
 | export | `ontology.json` | `7d1ef87d4f26…` |
-| site | `site/index.html` | `e1146170827d…` |
+| site | `site/index.html` | `206efc2fb627…` |
 | schema | `schemas/source-v2.json` | `6c6bf6235c49…` |
 | schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |
 | schema | `schemas/manifest-v2.json` | `5797225849a5…` |
 
 : Current-release artifact closure. {#tbl:artifacts}
-
-
-![Historical release sequence and current validation boundary.](../figures/release_history.png){#fig:release width=88%}
-
-![Validation gates applied to the current generated release.](../figures/validation_integrity.png){#fig:validation width=88%}

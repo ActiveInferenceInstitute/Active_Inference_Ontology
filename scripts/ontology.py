@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import html
 import json
 import re
 import sys
@@ -54,6 +53,23 @@ ARTIFACT_KINDS = {
     "site",
     "schema",
 }
+CURRENT_ARTIFACT_KINDS = {
+    "source": "source",
+    "export": "export",
+    "csv_export": "spreadsheet-export",
+    "site": "site",
+    "source_schema": "schema",
+    "export_schema": "schema",
+    "manifest_schema": "schema",
+}
+VALIDATION_LISTS = (
+    "allowed_lists",
+    "allowed_tags",
+    "required_tag_lists",
+    "required_definition_lists",
+    "statuses",
+    "relation_types",
+)
 
 
 class OntologyError(Exception):
@@ -103,17 +119,24 @@ def display_path(path: Path) -> str:
 def safe_relative_path(value: Any, label: str) -> Path:
     """Resolve a manifest path while preventing traversal outside the repository."""
 
-    if not isinstance(value, str) or not value.strip():
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
         raise OntologyError(f"{label} must be a non-empty relative path")
     path = Path(value)
     if path.is_absolute() or ".." in path.parts:
         raise OntologyError(f"{label} must stay within the repository: {value!r}")
-    resolved = (ROOT / path).resolve()
+    resolved = resolve_path(ROOT / path)
     try:
         resolved.relative_to(ROOT.resolve())
     except ValueError as exc:
         raise OntologyError(f"{label} must stay within the repository: {value!r}") from exc
     return resolved
+
+
+def resolve_path(path: Path) -> Path:
+    try:
+        return path.resolve()
+    except (OSError, RuntimeError) as exc:
+        raise OntologyError(f"cannot resolve path {path}: {exc}") from exc
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
@@ -122,10 +145,10 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
             config = tomllib.load(handle)
     except FileNotFoundError as exc:
         raise OntologyError(f"missing configuration: {path}") from exc
-    except tomllib.TOMLDecodeError as exc:
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         raise OntologyError(f"invalid TOML configuration {path}: {exc}") from exc
 
-    if config.get("schema_version") != 2:
+    if type(config.get("schema_version")) is not int or config["schema_version"] != 2:
         raise OntologyError("ontology.toml must declare schema_version = 2")
     for section in ("paths", "release", "validation"):
         if not isinstance(config.get(section), dict):
@@ -134,33 +157,70 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         value = config["release"].get(field)
         if not isinstance(value, str) or not value.strip():
             raise OntologyError(f"ontology.toml release.{field} must be a non-empty string")
+    if not RELEASE_PATTERN.fullmatch(config["release"]["version"]):
+        raise OntologyError("ontology.toml release.version must match v<integer>")
+    if not is_iso_date(config["release"]["date"]):
+        raise OntologyError("ontology.toml release.date must be YYYY-MM-DD")
+    policy = config["validation"]
+    for field in VALIDATION_LISTS:
+        values = policy.get(field)
+        if not isinstance(values, list) or not all(isinstance(value, str) and value.strip() for value in values):
+            raise OntologyError(f"ontology.toml validation.{field} must be an array of non-empty strings")
+        if len(set(values)) != len(values):
+            raise OntologyError(f"ontology.toml validation.{field} contains duplicate entries")
+    for field in ("required_tag_lists", "required_definition_lists"):
+        if not set(policy[field]).issubset(policy["allowed_lists"]):
+            raise OntologyError(f"ontology.toml validation.{field} must be a subset of allowed_lists")
+    configured_paths(config)
     return config
 
 
 def configured_paths(config: dict[str, Any]) -> dict[str, Path]:
     paths = config["paths"]
     required = (
-        "source",
-        "export",
-        "csv_export",
+        *CURRENT_ARTIFACT_KINDS,
         "manifest",
-        "site",
-        "source_schema",
-        "export_schema",
-        "manifest_schema",
         "gnn_terms",
         "gnn_declared_labels",
     )
     missing = [key for key in required if not paths.get(key)]
     if missing:
         raise OntologyError("missing configured paths: " + ", ".join(missing))
-    return {key: root_path(paths[key]) for key in required}
+    for key in required:
+        if not isinstance(paths[key], str) or not paths[key].strip() or "\x00" in paths[key]:
+            raise OntologyError(f"ontology.toml paths.{key} must be a non-empty path string")
+    configured = {key: root_path(paths[key]) for key in required}
+    seen: dict[Path, str] = {}
+    for key, path in configured.items():
+        resolved = resolve_path(path)
+        if resolved in seen:
+            raise OntologyError(f"ontology.toml paths.{key} and paths.{seen[resolved]} refer to the same file")
+        seen[resolved] = key
+    return configured
+
+
+def is_iso_date(value: str) -> bool:
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
 
 
 def read_json(path: Path) -> dict[str, Any]:
+    def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise OntologyError(f"invalid JSON in {path}: duplicate object key {key!r}")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> Any:
+        raise OntologyError(f"invalid JSON in {path}: {value} is not a JSON value")
+
     try:
         with path.open(encoding="utf-8") as handle:
-            value = json.load(handle)
+            value = json.load(handle, object_pairs_hook=unique_object, parse_constant=reject_constant)
     except FileNotFoundError as exc:
         raise OntologyError(f"missing JSON file: {path}") from exc
     except json.JSONDecodeError as exc:
@@ -174,19 +234,15 @@ def read_json(path: Path) -> dict[str, Any]:
 
 def write_atomic(path: Path, content: str, *, check: bool = False) -> bool:
     if check:
-        try:
-            current = path.read_text(encoding="utf-8") if path.exists() else None
-        except UnicodeDecodeError as exc:
-            raise OntologyError(f"generated artifact is not valid UTF-8: {path}") from exc
-        return current == content
+        return artifact_matches(path, content)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
-            "w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False
+            "w", encoding="utf-8", newline="\n", dir=path.parent, prefix=f".{path.name}.", delete=False
         ) as handle:
-            handle.write(content)
             temporary = Path(handle.name)
+            handle.write(content)
         temporary.replace(path)
     finally:
         if temporary and temporary.exists():
@@ -194,10 +250,18 @@ def write_atomic(path: Path, content: str, *, check: bool = False) -> bool:
     return True
 
 
+def artifact_matches(path: Path, content: str) -> bool:
+    try:
+        return path.read_bytes() == content.encode("utf-8")
+    except FileNotFoundError:
+        return False
+
+
 def read_csv(path: Path) -> list[dict[str, str]]:
+    reader = None
     try:
         with path.open(newline="", encoding="utf-8-sig") as handle:
-            reader = csv.DictReader(handle)
+            reader = csv.DictReader(handle, strict=True)
             fieldnames = reader.fieldnames or []
             if fieldnames != SOURCE_COLUMNS:
                 raise OntologyError(
@@ -211,8 +275,13 @@ def read_csv(path: Path) -> list[dict[str, str]]:
                     raise OntologyError(f"{path}:{line}: missing column value")
                 rows.append({key: row.get(key, "") for key in SOURCE_COLUMNS})
             return rows
+    except csv.Error as exc:
+        line = reader.reader.line_num if reader is not None else 1
+        raise OntologyError(f"{path}:{line}: malformed CSV: {exc}") from exc
     except UnicodeDecodeError as exc:
         raise OntologyError(f"{path} is not valid UTF-8: {exc}") from exc
+    except OSError as exc:
+        raise OntologyError(f"cannot read CSV file {path}: {exc.strerror or exc}") from exc
 
 
 def mention_relations(text: str, self_id: str, terms: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -246,6 +315,8 @@ def source_from_csv(
             raise OntologyError(f"{csv_path}:{line}: empty Term")
         key = label.casefold()
         term_id = "term-" + slugify(label)
+        if not ID_PATTERN.fullmatch(term_id):
+            raise OntologyError(f"{csv_path}:{line}: cannot generate a stable ID from Term {label!r}")
         if key in seen_labels:
             raise OntologyError(f"{csv_path}:{line}: duplicate term label {label!r}")
         if term_id in seen_ids:
@@ -325,6 +396,9 @@ def audit_csv(csv_path: Path) -> dict[str, Any]:
         label_record = {"row": line, "label": label}
         labels.setdefault(label.casefold(), []).append(label_record)
         generated_id = "term-" + slugify(label)
+        if not ID_PATTERN.fullmatch(generated_id):
+            report["errors"].append(f"{csv_path}:{line}: cannot generate a stable ID from Term {label!r}")
+            continue
         ids.setdefault(generated_id, []).append(label_record)
 
     report["duplicateLabels"] = [
@@ -361,11 +435,8 @@ def validate_source(
                 errors.append(f"source.release.{field} must be a non-empty string")
         if isinstance(release.get("version"), str) and not RELEASE_PATTERN.fullmatch(release["version"]):
             errors.append("source.release.version must match v<integer>")
-        if isinstance(release.get("date"), str):
-            try:
-                date.fromisoformat(release["date"])
-            except ValueError:
-                errors.append("source.release.date must be an ISO date")
+        if isinstance(release.get("date"), str) and not is_iso_date(release["date"]):
+            errors.append("source.release.date must be YYYY-MM-DD")
         if check_release:
             for field in ("version", "label", "date"):
                 if release.get(field) != config["release"][field]:
@@ -383,52 +454,32 @@ def validate_source(
     allowed_relations = set(validation["relation_types"])
     required_tag_lists = set(validation["required_tag_lists"])
     required_definition_lists = set(validation["required_definition_lists"])
-    id_set: set[str] = set()
-    for index, term in enumerate(terms, start=1):
-        if isinstance(term, dict):
-            term_id = term.get("id")
-            if isinstance(term_id, str):
-                if term_id in ids:
-                    errors.append(f"terms[{index}].id duplicates terms[{ids[term_id]}]")
-                else:
-                    ids[term_id] = index
-                    id_set.add(term_id)
-    for index, term in enumerate(terms, start=1):
-        if isinstance(term, dict):
-            label = normalize(term.get("term"))
-            if label:
-                key = label.casefold()
-                if key in labels:
-                    errors.append(f"terms[{index}].term duplicates terms[{labels[key]}]")
-                else:
-                    labels[key] = index
-    for index, term in enumerate(terms, start=1):
-        if isinstance(term, dict) and isinstance(term.get("aliases"), list):
-            for alias in term["aliases"]:
-                if isinstance(alias, str) and normalize(alias):
-                    key = normalize(alias).casefold()
-                    if key in labels or key in aliases:
-                        errors.append(f"terms[{index}].aliases contains a duplicate label/alias")
-                    else:
-                        aliases[key] = index
     for index, term in enumerate(terms, start=1):
         prefix = f"terms[{index}]"
         if not isinstance(term, dict):
             errors.append(f"{prefix} must be an object")
             continue
         term_id = term.get("id")
-        label = normalize(term.get("term"))
         if not isinstance(term_id, str) or not ID_PATTERN.fullmatch(term_id):
             errors.append(f"{prefix}.id is invalid")
-        elif term_id not in ids:
-            ids[term_id] = index
-            id_set.add(term_id)
-        if not isinstance(term.get("term"), str) or not label:
-            errors.append(f"{prefix}.term must be a non-empty string")
+        elif term_id in ids:
+            errors.append(f"{prefix}.id duplicates terms[{ids[term_id]}]")
         else:
-            key = label.casefold()
-            if key not in labels:
-                labels[key] = index
+            ids[term_id] = index
+        label = term.get("term")
+        if not isinstance(label, str) or not normalize(label):
+            errors.append(f"{prefix}.term must be a non-empty string")
+            continue
+        key = normalize(label).casefold()
+        if key in labels:
+            errors.append(f"{prefix}.term duplicates terms[{labels[key]}]")
+        else:
+            labels[key] = index
+    for index, term in enumerate(terms, start=1):
+        prefix = f"terms[{index}]"
+        if not isinstance(term, dict):
+            continue
+        term_id = term.get("id")
         aliases_value = term.get("aliases")
         if not isinstance(aliases_value, list) or not all(
             isinstance(alias, str) and normalize(alias) for alias in aliases_value
@@ -437,7 +488,9 @@ def validate_source(
         else:
             for alias in aliases_value:
                 key = normalize(alias).casefold()
-                if key not in labels and key not in aliases:
+                if key in labels or key in aliases:
+                    errors.append(f"{prefix}.aliases contains a duplicate label/alias")
+                else:
                     aliases[key] = index
         status = term.get("status")
         if not isinstance(status, str) or status not in allowed_statuses:
@@ -446,27 +499,48 @@ def validate_source(
         if not isinstance(list_name, str) or list_name not in allowed_lists:
             errors.append(f"{prefix}.list is not allowed: {list_name!r}")
         tag = term.get("tag")
-        if tag is not None and (not isinstance(tag, str) or tag not in allowed_tags):
+        if "tag" not in term:
+            errors.append(f"{prefix}.tag must be present (use null if unknown)")
+        elif tag is not None and (not isinstance(tag, str) or tag not in allowed_tags):
             errors.append(f"{prefix}.tag is not allowed: {tag!r}")
         if isinstance(list_name, str) and list_name in required_tag_lists and not tag:
             errors.append(f"{prefix}.tag is required for list {list_name!r}")
         definitions = term.get("definitions")
         examples = term.get("examples")
-        if not isinstance(definitions, dict) or not isinstance(examples, dict):
-            errors.append(f"{prefix}.definitions and .examples must be objects")
-        else:
-            if isinstance(list_name, str) and list_name in required_definition_lists:
-                if not normalize(definitions.get("primary")):
-                    errors.append(f"{prefix}.definitions.primary is required")
-                if not normalize(examples.get("correct")):
-                    errors.append(f"{prefix}.examples.correct is required")
-            for section, value in (("definitions", definitions), ("examples", examples)):
-                for field in ("primary", "secondary") if section == "definitions" else ("correct", "incorrect"):
-                    if value.get(field) is not None and not isinstance(value.get(field), str):
-                        errors.append(f"{prefix}.{section}.{field} must be a string or null")
+        for section, values, fields in (
+            ("definitions", definitions, ("primary", "secondary")),
+            ("examples", examples, ("correct", "incorrect")),
+        ):
+            if not isinstance(values, dict):
+                errors.append(f"{prefix}.{section} must be an object")
+                continue
+            for field in fields:
+                value = values.get(field)
+                location = f"{prefix}.{section}.{field}"
+                if field not in values:
+                    errors.append(f"{location} must be present (use null if unknown)")
+                elif value is not None and not isinstance(value, str):
+                    errors.append(f"{location} must be a string or null")
+                elif (
+                    field == fields[0] and isinstance(list_name, str)
+                    and list_name in required_definition_lists and not normalize(value)
+                ):
+                    errors.append(f"{location} is required")
         connections = term.get("connectionsText")
-        if connections is not None and not isinstance(connections, str):
+        if "connectionsText" not in term:
+            errors.append(f"{prefix}.connectionsText must be present (use null if unknown)")
+        elif connections is not None and not isinstance(connections, str):
             errors.append(f"{prefix}.connectionsText must be a string or null")
+        provenance = term.get("provenance")
+        if not isinstance(provenance, dict):
+            errors.append(f"{prefix}.provenance must be an object")
+        else:
+            filename = provenance.get("sourceFile")
+            row = provenance.get("sourceRow")
+            if not isinstance(filename, str) or not filename.strip():
+                errors.append(f"{prefix}.provenance.sourceFile must be a non-empty string")
+            if type(row) is not int or row < 2:
+                errors.append(f"{prefix}.provenance.sourceRow must be an integer of at least 2")
         relations = term.get("relations")
         if not isinstance(relations, list):
             errors.append(f"{prefix}.relations must be an array")
@@ -483,7 +557,7 @@ def validate_source(
                 errors.append(f"{rel_prefix} cannot target its own term")
             if not isinstance(target, str) or not ID_PATTERN.fullmatch(target):
                 errors.append(f"{rel_prefix}.target is invalid: {target!r}")
-            elif target not in id_set:
+            elif target not in ids:
                 errors.append(f"{rel_prefix}.target is unknown: {target!r}")
             if not isinstance(relation_type, str) or relation_type not in allowed_relations:
                 errors.append(f"{rel_prefix}.type is not allowed: {relation_type!r}")
@@ -676,13 +750,7 @@ def gnn_terms_document(
     """
 
     expected_export = canonical_json(build_export(source, config, paths["source"]))
-    try:
-        current_export = paths["export"].read_text(encoding="utf-8")
-    except FileNotFoundError:
-        current_export = None
-    except UnicodeDecodeError as exc:
-        raise OntologyError(f"generated artifact is not valid UTF-8: {paths['export']}") from exc
-    if current_export != expected_export:
+    if not artifact_matches(paths["export"], expected_export):
         raise OntologyError(f"generated export is stale: {paths['export']}")
 
     declared_input = load_gnn_declared_labels(paths["gnn_declared_labels"])
@@ -767,81 +835,13 @@ def gnn_terms_text(
 
 
 def site_text(export: dict[str, Any]) -> str:
+    template = Path(__file__).with_name("ontology_site.html").read_text(encoding="utf-8")
+    marker = "@@ONTOLOGY_DATA@@"
+    if template.count(marker) != 1:
+        raise OntologyError(f"ontology_site.html must contain exactly one {marker} marker")
     payload = json.dumps(export, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-    payload = payload.replace("</", "<\\/")
-    title = html.escape("Active Inference Ontology")
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
-<style>
-body {{ font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #17202a; background: #f6f8fa; }}
-header {{ background: #12304a; color: white; padding: 2rem max(1rem, 5vw); }}
-main {{ max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }}
-label {{ display: inline-block; margin-right: .75rem; }}
-input, select {{ font: inherit; padding: .55rem; margin: .2rem .5rem .8rem 0; }}
-.grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }}
-article {{ background: white; border: 1px solid #d8dee4; border-radius: .5rem; padding: 1rem; }}
-small, .muted {{ color: #57606a; }}
-header .muted {{ color: #d7e4ee; }}
-code {{ background: #eef1f4; padding: .1rem .25rem; border-radius: .2rem; }}
-details {{ margin-top: .75rem; }}
-</style>
-</head>
-<body>
-<header>
-<h1>{title}</h1>
-<p id="summary"></p>
-<p id="provenance" class="muted"></p>
-</header>
-<main>
-<div class="filters">
-<label for="search">Search <input id="search" type="search" placeholder="term, definition, alias, or example"></label>
-<label for="tag">Tag <select id="tag"><option value="">All tags</option></select></label>
-<label for="status">Status <select id="status"><option value="">All statuses</option></select></label>
-</div>
-<section id="terms" class="grid" aria-live="polite"></section>
-</main>
-<script>
-const data = {payload};
-const byId = new Map(data.terms.map(term => [term.id, term]));
-const incoming = new Map(data.terms.map(term => [term.id, []]));
-for (const term of data.terms) for (const relation of term.relations) {{
-  if (incoming.has(relation.target)) incoming.get(relation.target).push({{ source: term.id, type: relation.type }});
-}}
-const search = document.querySelector('#search');
-const tag = document.querySelector('#tag');
-const status = document.querySelector('#status');
-const terms = document.querySelector('#terms');
-document.querySelector('#summary').textContent = `${{data.counts.terms}} terms · ${{data.counts.tags}} tags · ${{data.counts.edges}} relations · release ${{data.release.version}}`;
-document.querySelector('#provenance').textContent = `Source: ${{data.source.path}} · SHA-256: ${{data.source.sha256}} · schema: ${{data.source.schema}}`;
-for (const value of data.tags) tag.add(new Option(value, value));
-for (const value of [...new Set(data.terms.map(term => term.status))].sort()) status.add(new Option(value, value));
-function esc(value) {{ return String(value ?? '').replace(/[&<>"']/g, char => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[char])); }}
-function field(label, value) {{
-  return value ? `<p><strong>${{esc(label)}}:</strong> ${{esc(value)}}</p>` : '';
-}}
-function render() {{
-  const query = search.value.trim().toLowerCase();
-  const filtered = data.terms.filter(term => {{
-    const haystack = JSON.stringify(term).toLowerCase();
-    return (!query || haystack.includes(query)) && (!tag.value || term.tag === tag.value) && (!status.value || term.status === status.value);
-  }});
-  terms.innerHTML = filtered.map(term => {{
-    const aliases = term.aliases.length ? `<p><strong>Aliases:</strong> ${{term.aliases.map(esc).join(', ')}}</p>` : '';
-    const outgoing = term.relations.map(rel => `${{rel.type}} → ${{byId.get(rel.target)?.term ?? rel.target}}`);
-    const inbound = (incoming.get(term.id) ?? []).map(rel => `${{rel.type}} ← ${{byId.get(rel.source)?.term ?? rel.source}}`);
-    const relations = [...outgoing, ...inbound].map(esc).join('<br>');
-    return `<article data-term-id="${{esc(term.id)}}"><h2>${{esc(term.term)}}</h2><small>${{esc(term.id)}} · ${{esc(term.status)}} · ${{esc(term.tag ?? 'untagged')}}</small>${{aliases}}${{field('Definition', term.definitions.primary)}}${{field('Additional definition', term.definitions.secondary)}}${{field('Correct example', term.examples.correct)}}${{field('Incorrect example', term.examples.incorrect)}}<details><summary>Relation neighborhood (${{outgoing.length + inbound.length}})</summary><p class="muted">${{relations || 'No explicit relations.'}}</p></details></article>`;
-  }}).join('') || '<p>No matching terms.</p>';
-}}
-search.addEventListener('input', render); tag.addEventListener('change', render); status.addEventListener('change', render); render();
-</script>
-</body>
-</html>
-'''
+    # Keep HTML parser control sequences out of the embedded JSON script.
+    return template.replace(marker, payload.replace("<", r"\u003c"))
 
 
 def validate_manifest(
@@ -852,16 +852,28 @@ def validate_manifest(
         manifest = read_json(manifest_path)
     except OntologyError as exc:
         return [str(exc)]
+    return validate_manifest_document(
+        manifest, config, verify_hashes=verify_hashes, verify_current_hashes=verify_current_hashes
+    )
+
+
+def validate_manifest_document(
+    manifest: dict[str, Any], config: dict[str, Any], *, verify_hashes: bool = True,
+    verify_current_hashes: bool = True,
+) -> list[str]:
     errors: list[str] = []
     if manifest.get("schema") != MANIFEST_SCHEMA:
         errors.append(f"release manifest schema must be {MANIFEST_SCHEMA}")
-    if not isinstance(manifest.get("currentRelease"), str):
-        errors.append("release manifest currentRelease must be a string")
+    description = manifest.get("description")
+    if not isinstance(description, str) or not description.strip():
+        errors.append("release manifest description must be a non-empty string")
+    current = manifest.get("currentRelease")
+    if not isinstance(current, str) or not RELEASE_PATTERN.fullmatch(current):
+        errors.append("release manifest currentRelease must match v<integer>")
     releases = manifest.get("releases")
     if not isinstance(releases, list) or not releases:
         return errors + ["release manifest releases must be a non-empty array"]
-    current = manifest.get("currentRelease")
-    versions: list[int] = []
+    versions: list[tuple[int, str]] = []
     seen_versions: set[str] = set()
     matches = [
         release for release in releases
@@ -870,6 +882,7 @@ def validate_manifest(
     if len(matches) != 1:
         errors.append("currentRelease must identify exactly one release")
     current_statuses = 0
+    current_artifacts: dict[Path, str] = {}
     for index, release in enumerate(releases, start=1):
         if not isinstance(release, dict):
             errors.append(f"releases[{index}] must be an object")
@@ -879,8 +892,7 @@ def validate_manifest(
         if not isinstance(version, str) or not RELEASE_PATTERN.fullmatch(version):
             errors.append(f"{prefix}: version must match v<integer>")
         else:
-            number = int(version[1:])
-            versions.append(number)
+            versions.append((len(version), version))
             if version in seen_versions:
                 errors.append(f"{prefix}: duplicate release version")
             seen_versions.add(version)
@@ -889,13 +901,8 @@ def validate_manifest(
                 errors.append(f"{prefix}: {field} is required")
         release_date = release.get("date")
         if release_date is not None:
-            if not isinstance(release_date, str):
-                errors.append(f"{prefix}: date must be an ISO date or null")
-            else:
-                try:
-                    date.fromisoformat(release_date)
-                except ValueError:
-                    errors.append(f"{prefix}: date must be an ISO date or null")
+            if not isinstance(release_date, str) or not is_iso_date(release_date):
+                errors.append(f"{prefix}: date must be YYYY-MM-DD or null")
         status = release.get("status")
         if not isinstance(status, str) or status not in {"current", "archived"}:
             errors.append(f"{prefix}: status must be current or archived")
@@ -919,7 +926,7 @@ def validate_manifest(
                 errors.append(f"{prefix}: validationSummary.status is invalid")
             for field in ("termCount", "tagCount", "relationCount"):
                 value = summary.get(field)
-                if status == "current" and (not isinstance(value, int) or value < 0):
+                if status == "current" and (type(value) is not int or value < 0):
                     errors.append(f"{prefix}: validationSummary.{field} must be a non-negative integer")
                 elif status == "archived" and value is not None:
                     errors.append(f"{prefix}: archived validationSummary.{field} must be null")
@@ -940,7 +947,7 @@ def validate_manifest(
             continue
         if not artifacts:
             errors.append(f"{prefix}: artifacts must not be empty")
-        artifact_paths: set[str] = set()
+        artifact_paths: set[Path] = set()
         for artifact in artifacts:
             if not isinstance(artifact, dict):
                 errors.append(f"{prefix}: artifact must be an object")
@@ -949,26 +956,32 @@ def validate_manifest(
             kind = artifact.get("kind")
             if not isinstance(kind, str) or kind not in ARTIFACT_KINDS:
                 errors.append(f"{prefix}: invalid artifact kind for {relative!r}")
-            if not isinstance(relative, str) or not relative:
-                errors.append(f"{prefix}: artifact path is missing")
+            if not isinstance(relative, str) or not relative.strip() or "\x00" in relative:
+                errors.append(f"{prefix}: artifact path is missing or invalid")
                 continue
             relative_path = Path(relative)
             if relative_path.is_absolute() or ".." in relative_path.parts:
                 errors.append(f"{prefix}: artifact path escapes release directory: {relative}")
                 continue
-            if relative in artifact_paths:
-                errors.append(f"{prefix}: duplicate artifact path {relative}")
-            artifact_paths.add(relative)
-            artifact_path = (base / relative).resolve() if base is not None else None
+            try:
+                artifact_path = resolve_path(base / relative) if base is not None else None
+            except OntologyError as exc:
+                errors.append(str(exc))
+                continue
             if artifact_path is not None and base is not None:
                 try:
-                    artifact_path.relative_to(base.resolve())
+                    artifact_path.relative_to(base)
                 except ValueError:
                     errors.append(f"{prefix}: artifact path escapes release directory: {relative}")
                     continue
             if artifact_path is None or not artifact_path.is_file():
                 errors.append(f"{prefix}: missing artifact {relative}")
                 continue
+            if artifact_path in artifact_paths:
+                errors.append(f"{prefix}: duplicate artifact path {relative}")
+            artifact_paths.add(artifact_path)
+            if version == current and isinstance(kind, str):
+                current_artifacts[artifact_path] = kind
             expected = artifact.get("sha256")
             if not isinstance(expected, str) or not HASH_PATTERN.fullmatch(expected):
                 errors.append(f"{prefix}: invalid hash for {relative}")
@@ -989,19 +1002,14 @@ def validate_manifest(
         for field in ("version", "label", "date"):
             if current_entry.get(field) != config["release"][field]:
                 errors.append(f"current release {field} does not match ontology.toml")
-        expected_paths = {
-            Path(config["paths"][key]).as_posix()
-            for key in ("source", "export", "csv_export", "site", "source_schema", "export_schema", "manifest_schema")
-        }
-        current_artifacts = current_entry.get("artifacts")
-        current_paths = {
-            artifact.get("path")
-            for artifact in (current_artifacts if isinstance(current_artifacts, list) else [])
-            if isinstance(artifact, dict) and isinstance(artifact.get("path"), str)
-        }
-        missing_paths = sorted(expected_paths - current_paths)
-        if missing_paths:
-            errors.append("current release is missing artifacts: " + ", ".join(missing_paths))
+        paths = configured_paths(config)
+        for key, kind in CURRENT_ARTIFACT_KINDS.items():
+            path = paths[key]
+            actual_kind = current_artifacts.get(resolve_path(path))
+            if actual_kind is None:
+                errors.append(f"current release is missing configured artifact {display_path(path)}")
+            elif actual_kind != kind:
+                errors.append(f"current release artifact {display_path(path)} must have kind {kind}")
     return errors
 
 
@@ -1013,10 +1021,10 @@ def quality_report(source: dict[str, Any], config: dict[str, Any]) -> dict[str, 
     terms = [term for term in terms_value if isinstance(term, dict)] if isinstance(terms_value, list) else []
     missing = {
         "tag": sum(term.get("tag") is None for term in terms),
-        "primaryDefinition": sum(not (term.get("definitions") or {}).get("primary") for term in terms),
-        "correctExample": sum(not (term.get("examples") or {}).get("correct") for term in terms),
-        "incorrectExample": sum(not (term.get("examples") or {}).get("incorrect") for term in terms),
-        "connectionsText": sum(not term.get("connectionsText") for term in terms),
+        "primaryDefinition": sum(not normalize(term["definitions"]["primary"]) for term in terms),
+        "correctExample": sum(not normalize(term["examples"]["correct"]) for term in terms),
+        "incorrectExample": sum(not normalize(term["examples"]["incorrect"]) for term in terms),
+        "connectionsText": sum(not normalize(term["connectionsText"]) for term in terms),
     }
     relation_count = sum(len(term.get("relations", [])) for term in terms)
     return {
@@ -1035,13 +1043,8 @@ def quality_report(source: dict[str, Any], config: dict[str, Any]) -> dict[str, 
     }
 
 
-def load_and_validate(
-    config: dict[str, Any], *, strict: bool = False
-) -> tuple[dict[str, Any], dict[str, Path], list[str]]:
-    paths = configured_paths(config)
-    source = read_json(paths["source"])
-    source_errors = validate_source(source, config)
-    source_is_valid = not source_errors
+def schema_metadata_errors(paths: dict[str, Path]) -> list[str]:
+    errors: list[str] = []
     for schema_key, schema_id in (
         ("source_schema", SOURCE_SCHEMA),
         ("export_schema", EXPORT_SCHEMA),
@@ -1051,42 +1054,55 @@ def load_and_validate(
         try:
             schema = read_json(schema_path)
             if not schema.get("$id") or schema.get("title") is None:
-                source_errors.append(f"schema metadata is incomplete: {schema_path}")
-            if schema.get("properties", {}).get("schema", {}).get("const") != schema_id:
-                source_errors.append(f"schema identifier mismatch: {schema_path}")
+                errors.append(f"schema metadata is incomplete: {schema_path}")
+            properties = schema.get("properties")
+            marker = properties.get("schema") if isinstance(properties, dict) else None
+            if not isinstance(marker, dict) or marker.get("const") != schema_id:
+                errors.append(f"schema identifier mismatch: {schema_path}")
         except OntologyError as exc:
-            source_errors.append(str(exc))
-    export = None
-    try:
-        export = read_json(paths["export"])
-    except OntologyError as exc:
-        source_errors.append(str(exc))
-    expected_export = build_export(source, config, paths["source"]) if source_is_valid else None
-    export_is_current = expected_export is not None and export == expected_export
-    if source_is_valid and not export_is_current:
-        source_errors.append(f"generated export is stale: {paths['export']}")
+            errors.append(str(exc))
+    return errors
+
+
+def generated_artifact_errors(
+    source: dict[str, Any], config: dict[str, Any], paths: dict[str, Path]
+) -> list[str]:
+    expected_export = build_export(source, config, paths["source"])
+    export_is_current = artifact_matches(paths["export"], canonical_json(expected_export))
+    errors = [] if export_is_current else [f"generated export is stale: {paths['export']}"]
+    errors.extend(
+        f"generated {name} is stale: {paths[key]}"
+        for key, name, content in (
+            ("csv_export", "CSV", csv_text(source)),
+            ("site", "site", site_text(expected_export)),
+        )
+        if not artifact_matches(paths[key], content)
+    )
+    if export_is_current:
+        try:
+            expected_gnn = gnn_terms_text(source, config, paths)
+        except OntologyError as exc:
+            errors.append(str(exc))
+        else:
+            if not artifact_matches(paths["gnn_terms"], expected_gnn):
+                errors.append(f"generated GNN terms are stale: {paths['gnn_terms']}")
+    return errors
+
+
+def load_and_validate(
+    config: dict[str, Any], *, strict: bool = False
+) -> tuple[dict[str, Any], dict[str, Path], list[str]]:
+    paths = configured_paths(config)
+    source = read_json(paths["source"])
+    source_errors = validate_source(source, config)
+    source_is_valid = not source_errors
+    source_errors.extend(schema_metadata_errors(paths))
     if source_is_valid:
-        expected_csv = csv_text(source)
-        if not paths["csv_export"].exists() or paths["csv_export"].read_text(encoding="utf-8") != expected_csv:
-            source_errors.append(f"generated CSV is stale: {paths['csv_export']}")
-        expected_site = site_text(expected_export)
-        if not paths["site"].exists() or paths["site"].read_text(encoding="utf-8") != expected_site:
-            source_errors.append(f"generated site is stale: {paths['site']}")
-        if export_is_current:
-            try:
-                expected_gnn = gnn_terms_text(source, config, paths)
-            except OntologyError as exc:
-                source_errors.append(str(exc))
-            else:
-                if (
-                    not paths["gnn_terms"].exists()
-                    or paths["gnn_terms"].read_text(encoding="utf-8") != expected_gnn
-                ):
-                    source_errors.append(f"generated GNN terms are stale: {paths['gnn_terms']}")
-    source_errors.extend(validate_manifest(paths["manifest"], config))
+        source_errors.extend(generated_artifact_errors(source, config, paths))
     manifest = None
     try:
         manifest = read_json(paths["manifest"])
+        source_errors.extend(validate_manifest_document(manifest, config))
         releases = manifest.get("releases")
         if not isinstance(releases, list):
             raise OntologyError("release manifest releases must be an array")
@@ -1112,13 +1128,18 @@ def load_and_validate(
                     summary.get(field),
                 ),
             ):
-                if actual != expected:
+                if type(actual) is not int or actual != expected:
                     source_errors.append(
                         f"{location} does not match source: {actual!r} != {expected!r}"
                     )
     except (OntologyError, KeyError, StopIteration) as exc:
         source_errors.append(f"cannot verify current release counts: {exc}")
     if strict:
+        export = None
+        try:
+            export = read_json(paths["export"])
+        except OntologyError as exc:
+            source_errors.append(str(exc))
         source_errors.extend(validate_json_schemas(source, export, manifest, paths))
     return source, paths, source_errors
 
@@ -1149,7 +1170,7 @@ def build_command(config: dict[str, Any], *, check: bool = False) -> int:
     export = canonical_json(build_export(source, config, paths["source"]))
     if not write_atomic(paths["export"], export, check=check):
         raise OntologyError(f"generated export is stale: {paths['export']}")
-    print(f"{'Checked' if check else 'Wrote'} {paths['export'].relative_to(ROOT)}")
+    print(f"{'Checked' if check else 'Wrote'} {display_path(paths['export'])}")
     return 0
 
 
@@ -1161,7 +1182,7 @@ def export_csv_command(config: dict[str, Any], *, check: bool = False) -> int:
         raise OntologyError("source validation failed:\n- " + "\n- ".join(errors))
     if not write_atomic(paths["csv_export"], csv_text(source), check=check):
         raise OntologyError(f"generated CSV is stale: {paths['csv_export']}")
-    print(f"{'Checked' if check else 'Wrote'} {paths['csv_export'].relative_to(ROOT)}")
+    print(f"{'Checked' if check else 'Wrote'} {display_path(paths['csv_export'])}")
     return 0
 
 
@@ -1174,7 +1195,7 @@ def site_command(config: dict[str, Any], *, check: bool = False) -> int:
     export = build_export(source, config, paths["source"])
     if not write_atomic(paths["site"], site_text(export), check=check):
         raise OntologyError(f"generated site is stale: {paths['site']}")
-    print(f"{'Checked' if check else 'Wrote'} {paths['site'].relative_to(ROOT)}")
+    print(f"{'Checked' if check else 'Wrote'} {display_path(paths['site'])}")
     return 0
 
 
@@ -1186,18 +1207,18 @@ def gnn_terms_command(config: dict[str, Any], *, check: bool = False) -> int:
         raise OntologyError("source validation failed:\n- " + "\n- ".join(errors))
     if not write_atomic(paths["gnn_terms"], gnn_terms_text(source, config, paths), check=check):
         raise OntologyError(f"generated GNN terms are stale: {paths['gnn_terms']}")
-    print(f"{'Checked' if check else 'Wrote'} {paths['gnn_terms'].relative_to(ROOT)}")
+    print(f"{'Checked' if check else 'Wrote'} {display_path(paths['gnn_terms'])}")
     return 0
 
 
 def validate_command(config: dict[str, Any], *, strict: bool = False) -> int:
     source, _, errors = load_and_validate(config, strict=strict)
-    report = quality_report(source, config)
     if errors:
         print("Ontology validation failed:", file=sys.stderr)
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
+    report = quality_report(source, config)
     print(
         f"Ontology validation passed: {report['termCount']} terms, "
         f"{report['relationCount']} relations, {report['tagCount']} tags."
@@ -1228,7 +1249,10 @@ def audit_csv_command(csv_path: Path) -> int:
 
 def report_command(config: dict[str, Any]) -> int:
     source, _, errors = load_and_validate(config)
-    report = quality_report(source, config)
+    try:
+        report = quality_report(source, config)
+    except OntologyError:
+        report = {}
     report["schema"] = SOURCE_SCHEMA
     report["release"] = source.get("release")
     report["errors"] = errors
@@ -1324,9 +1348,13 @@ def sync_manifest(config: dict[str, Any]) -> int:
     paths = configured_paths(config)
     manifest = read_json(paths["manifest"])
     # Current artifacts may have just been regenerated. Archived evidence may not.
-    errors = validate_manifest(paths["manifest"], config, verify_current_hashes=False)
+    errors = validate_manifest_document(manifest, config, verify_current_hashes=False)
     source = read_json(paths["source"])
-    errors.extend(validate_source(source, config))
+    source_errors = validate_source(source, config)
+    errors.extend(source_errors)
+    errors.extend(schema_metadata_errors(paths))
+    if not source_errors:
+        errors.extend(generated_artifact_errors(source, config, paths))
     if errors:
         raise OntologyError("manifest synchronization rejected:\n- " + "\n- ".join(errors))
     current = next(
@@ -1351,28 +1379,33 @@ def sync_manifest(config: dict[str, Any]) -> int:
 
 def make_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("build").add_argument("--check", action="store_true")
-    validate = sub.add_parser("validate")
-    validate.add_argument("--strict", action="store_true")
-    sub.add_parser("report")
-    sub.add_parser("schema-check")
-    sub.add_parser("export-csv").add_argument("--check", action="store_true")
-    sub.add_parser("site").add_argument("--check", action="store_true")
-    sub.add_parser("gnn-terms").add_argument("--check", action="store_true")
-    migrate = sub.add_parser("migrate-csv")
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="configuration file (default: ontology.toml)")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    for command, description in (
+        ("build", "generate the machine-readable JSON export"),
+        ("export-csv", "generate the spreadsheet export"),
+        ("site", "generate the standalone HTML browser"),
+        ("gnn-terms", "generate the GNN vocabulary bridge"),
+    ):
+        sub.add_parser(command, help=description, description=description.capitalize() + ".").add_argument(
+            "--check", action="store_true", help="check for byte-for-byte freshness without writing"
+        )
+    validate = sub.add_parser("validate", help="check source, generated artifacts, and release integrity")
+    validate.add_argument("--strict", action="store_true", help="also check the published JSON Schemas")
+    sub.add_parser("report", help="report quality metrics and integrity errors as JSON")
+    sub.add_parser("schema-check", help="check the source, export, and manifest against their JSON Schemas")
+    migrate = sub.add_parser("migrate-csv", help="convert a historical CSV to a structured source")
     migrate.add_argument("csv", type=Path)
     migrate.add_argument("--output", type=Path, required=True)
     migrate.add_argument("--version")
     migrate.add_argument("--label")
     migrate.add_argument("--date")
-    audit = sub.add_parser("audit-csv")
+    audit = sub.add_parser("audit-csv", help="diagnose a historical CSV without writing source")
     audit.add_argument("csv", type=Path)
-    diff = sub.add_parser("diff")
+    diff = sub.add_parser("diff", help="compare two structured sources by stable term ID")
     diff.add_argument("old_source", type=Path)
     diff.add_argument("new_source", type=Path)
-    sub.add_parser("sync-manifest")
+    sub.add_parser("sync-manifest", help="verify artifacts and update current release digests")
     return parser
 
 
@@ -1404,7 +1437,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         if args.command == "sync-manifest":
             return sync_manifest(config)
         parser.error(f"unknown command: {args.command}")
-    except OntologyError as exc:
+    except (OntologyError, OSError, UnicodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

@@ -1,3 +1,3 @@
-# References {#sec:references}
+# References {#sec:references .unnumbered}
 
-The bibliography is stored in [`references.bib`](../../references.bib) and is processed by Pandoc during rendering. The release validator checks that every cited key exists, that every entry has the required author, title, and year fields, and that type-specific metadata is present for articles, books, datasets, software, and proceedings.
+The bibliography includes the persistent identifier for the ontology content release, the scientific literature that defines its scope, and the standards used to interpret the publication contract.

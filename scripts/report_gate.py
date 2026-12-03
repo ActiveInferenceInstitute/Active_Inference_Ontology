@@ -2,7 +2,7 @@
 """Measure the gate arms and regenerate ``docs/_generated/gate.md``.
 
 The generated page is the only place that records measured gate numbers (arm wall
-time, regression-test count, documentation link count, source term count). Run
+time, regression-test count, source term count). Run
 ``./run.sh bench`` after changing an arm; ``--check`` fails when the recorded arm
 list or the cheap-to-recompute counts no longer match the repository, so the page
 cannot drift.
@@ -10,11 +10,13 @@ cannot drift.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import platform
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "_generated" / "gate.md"
 SCHEMA = "active-inference-ontology/gate-report/v1"
 MARKER = "<!-- gate-report"
+CANDIDATE_ENV = "ONTOLOGY_GATE_REPORT_CANDIDATE"
 
 # Measured by `bench`. Composite/manual arms are excluded and documented below.
 EXCLUDED = {
@@ -33,7 +36,7 @@ EXCLUDED = {
 }
 
 DESCRIPTIONS = {
-    "deps": "one locked install of `requirements-manuscript.txt` (warm re-run)",
+    "deps": "install the pinned dependencies in `requirements-manuscript.txt`",
     "lint": "`ruff check`, policy in `ruff.toml`",
     "ontology": "`validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff`",
     "fast": "regression subset without the publication layer (`test_ontology`, `test_sidecar`)",
@@ -43,25 +46,8 @@ DESCRIPTIONS = {
     "gnn": "pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check`",
 }
 
-# An arm that installs something is measured against a cold installation, so the
-# recorded number includes the acquisition the arm performs.
-def prepare(name: str) -> list[list[str]]:
-    if name == "gnn":
-        return [
-            [
-                python_bin(),
-                "-m",
-                "pip",
-                "uninstall",
-                "-y",
-                "--quiet",
-                "generalized-notation-notation",
-            ]
-        ]
-    return []
-
-
 JOBS = {
+    "deps": "gate",
     "lint": "gate",
     "ontology": "gate",
     "full": "gate",
@@ -72,10 +58,13 @@ JOBS = {
 
 # `python -m unittest` has no list-only mode, so discovery runs in a child
 # interpreter that imports the modules and counts cases without executing one.
-DISCOVERY = """
+DISCOVERY = r"""
 import unittest
 
-suite = unittest.TestLoader().discover("tests")
+loader = unittest.TestLoader()
+suite = loader.discover("tests")
+if loader.errors:
+    raise SystemExit("\n".join(loader.errors))
 
 
 def walk(test):
@@ -97,23 +86,16 @@ def arms() -> list[str]:
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
-def python_bin() -> str:
-    if os.environ.get("PYTHON"):
-        return os.environ["PYTHON"]
-    candidate = ROOT / ".venv" / "bin" / "python"
-    return str(candidate) if candidate.is_file() else sys.executable
-
-
 def counts() -> dict[str, int]:
-    python = python_bin()
     discovery = subprocess.run(
-        [python, "-c", DISCOVERY],
+        [sys.executable, "-c", DISCOVERY],
         cwd=ROOT,
         capture_output=True,
         text=True,
-        check=True,
     )
-    tests = int(discovery.stdout.strip() or 0)
+    if discovery.returncode:
+        raise SystemExit(f"Regression test discovery failed:\n{discovery.stderr.rstrip()}")
+    tests = int(discovery.stdout.strip())
     source = json.loads((ROOT / "ontology.source.json").read_text(encoding="utf-8"))
     return {
         "regression_tests": tests,
@@ -121,11 +103,11 @@ def counts() -> dict[str, int]:
     }
 
 
-def measure(name: str) -> dict[str, Any]:
-    for command in prepare(name):
-        subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+def measure(name: str, environment: dict[str, str]) -> dict[str, Any]:
     started = time.monotonic()
-    result = subprocess.run(["./run.sh", name], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(
+        ["./run.sh", name], cwd=ROOT, env=environment, capture_output=True, text=True
+    )
     elapsed = time.monotonic() - started
     status = "pass" if result.returncode == 0 else f"fail ({result.returncode})"
     if result.returncode:
@@ -184,9 +166,8 @@ def render(measured: list[dict[str, Any]], measured_counts: dict[str, int]) -> s
             "",
             "Wall time is one run per arm on the host above, including the interpreter",
             "startup of each command in the arm. It is a measurement, not a budget.",
-            "`deps` is a warm re-run of a satisfied install; arms that acquire a package",
-            "(`gnn`) are measured after that package is removed but keep the host's pip",
-            "cache, so a first run on a new machine also pays the download.",
+            "`deps` and `gnn` use the active environment and its package cache. A cold",
+            "environment also pays the cost of downloading and installing dependencies.",
             "",
             "## Counts",
             "",
@@ -206,38 +187,37 @@ def render(measured: list[dict[str, Any]], measured_counts: dict[str, int]) -> s
     return "\n".join(lines)
 
 
-def check() -> int:
-    if not DOC.is_file():
-        print(f"missing generated gate report: {DOC.relative_to(ROOT)}; run ./run.sh bench")
+def check(path: Path = DOC) -> int:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        print(f"cannot read generated gate report {path.name}: {exc}; run ./run.sh bench")
         return 1
-    text = DOC.read_text(encoding="utf-8")
     start = text.find(MARKER)
     end = text.find("-->", start)
     if start < 0 or end < 0:
-        print(f"{DOC.relative_to(ROOT)} is missing its generated metadata block")
+        print(f"{path.name} is missing its generated metadata block")
         return 1
     try:
         payload = json.loads(text[start + len(MARKER) : end])
     except json.JSONDecodeError as exc:
-        print(f"{DOC.relative_to(ROOT)} metadata block is not valid JSON: {exc}")
+        print(f"{path.name} metadata block is not valid JSON: {exc}")
+        return 1
+    if not isinstance(payload, dict):
+        print(f"{path.name} metadata block must be a JSON object")
         return 1
     problems = []
     if payload.get("schema") != SCHEMA:
         problems.append(f"unexpected schema {payload.get('schema')!r}, expected {SCHEMA!r}")
-    known = set(arms())
-    measured = set(payload.get("measured_arms") or [])
-    excluded = set(payload.get("excluded_arms") or {})
-    unlisted = known - measured - excluded
-    stale = (measured | excluded) - known
-    if unlisted:
-        problems.append(f"arms missing from the report: {sorted(unlisted)}")
-    if stale:
-        problems.append(f"reported arms no longer exist: {sorted(stale)}")
+    measured = measured_arms()
+    if payload.get("measured_arms") != measured or payload.get("excluded_arms") != EXCLUDED:
+        problems.append("reported arms differ from the current benchmark selection")
     current = counts()
-    recorded = payload.get("counts") or {}
+    recorded = payload.get("counts")
     for key, value in current.items():
-        if recorded.get(key) != value:
-            problems.append(f"recorded {key}={recorded.get(key)!r} but measured {value!r}")
+        previous_value = recorded.get(key) if isinstance(recorded, dict) else None
+        if type(previous_value) is not int or previous_value != value:
+            problems.append(f"recorded {key}={previous_value!r} but measured {value!r}")
     for problem in problems:
         print(f"ERROR {problem}")
     if problems:
@@ -250,15 +230,43 @@ def check() -> int:
     return 0
 
 
-def main() -> int:
-    if "--check" in sys.argv[1:]:
-        return check()
-    measured = [measure(name) for name in arms() if name not in EXCLUDED]
+def measured_arms() -> list[str]:
+    return [name for name in arms() if name not in EXCLUDED]
+
+
+def benchmark() -> int:
     measured_counts = counts()
+    selection = measured_arms()
+    environment = {**os.environ, "PYTHON": sys.executable}
+    environment.pop(CANDIDATE_ENV, None)
+    with tempfile.TemporaryDirectory() as directory:
+        # The docs arm checks the report's inventory. During regeneration it
+        # checks the new inventory without depending on the old on-disk copy.
+        candidate = Path(directory) / DOC.name
+        inventory = [
+            {"arm": name, "wall_seconds": 0, "status": "pending"} for name in selection
+        ]
+        candidate.write_text(render(inventory, measured_counts), encoding="utf-8")
+        docs_environment = {**environment, CANDIDATE_ENV: str(candidate)}
+        measured = [
+            measure(name, docs_environment if name == "docs" else environment)
+            for name in selection
+        ]
     DOC.parent.mkdir(parents=True, exist_ok=True)
-    DOC.write_text(render(measured, measured_counts), encoding="utf-8")
+    with tempfile.TemporaryDirectory(dir=DOC.parent) as directory:
+        output = Path(directory) / DOC.name
+        output.write_text(render(measured, measured_counts), encoding="utf-8")
+        output.replace(DOC)
     print(f"wrote {DOC.relative_to(ROOT)}")
     return 0 if all(entry["status"] == "pass" for entry in measured) else 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the recorded inventory")
+    if parser.parse_args().check:
+        return check(Path(os.environ.get(CANDIDATE_ENV, DOC)))
+    return benchmark()
 
 
 if __name__ == "__main__":

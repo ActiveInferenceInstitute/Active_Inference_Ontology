@@ -1,15 +1,20 @@
 # Release Workflow
 
-The content release remains v5 until domain curators approve new ontology content.
-Schema and artifact changes are released through the versioned v2 contracts.
+Use this workflow after changes to the ontology source, configured paths, schemas,
+or ontology projections. Advance the content version when curators approve a
+new release. Use [manuscript publication tags](publication.md) for dated
+manuscript and tooling editions.
 
 ## Prepare and validate
 
-1. Edit `ontology.source.json` using stable IDs and approved metadata.
-2. Before generation, make `release.version`, `release.label`, and `release.date`
-   agree in `ontology.toml`, the source, and the current `releases.json` entry.
-3. In an already prepared environment, regenerate the complete release closure,
-   then validate it:
+1. Prepare approved ontology changes using the [curation workflow](../curation/workflow.md).
+2. Set up the local Python environment using the [development guide](../development/build-and-validation.md#local-setup).
+3. For a new content release, [update the release metadata](#update-release-metadata)
+   before regenerating the artifacts.
+
+### Regenerate and validate
+
+Run from the repository root in this order.
 
 ```bash
 python3 scripts/ontology.py build
@@ -17,36 +22,42 @@ python3 scripts/ontology.py export-csv
 python3 scripts/ontology.py site
 python3 scripts/ontology.py gnn-terms
 python3 scripts/ontology.py sync-manifest
-python3 scripts/ontology.py validate --strict
-python3 scripts/ontology.py schema-check
+./run.sh ontology
 ```
 
-4. Review the quality report and source diff:
+The bridge records the generated JSON's digest. `sync-manifest` verifies the four
+projections against their build inputs and checks recorded archive digests before
+updating the current release's hashes, counts, and validation summary.
+`./run.sh ontology` checks source integrity, generated freshness, schemas, and the
+complete release manifest.
+
+Review the quality report for gaps and compare the candidate source against the
+approved baseline. Use the baseline's complete v2 source file for `OLD_SOURCE.json`.
 
 ```bash
-python3 scripts/ontology.py report > /tmp/ontology-validation-report.json
-python3 scripts/ontology.py diff OLD_SOURCE.json ontology.source.json > /tmp/ontology-release-diff.json
+python3 scripts/ontology.py report
+python3 scripts/ontology.py diff OLD_SOURCE.json ontology.source.json
 ```
+
+See [Version Diff](version-diff.md) to interpret additions, renames, and relations.
 
 ## Update release metadata
 
-Update release metadata together before the generation sequence above.
-`sync-manifest` verifies every archived artifact against its existing digest
-and updates only current-release hashes and counts, including the published
-source, export, and schemas. It never rebaselines altered archived evidence.
-Historical files and their recorded hashes remain immutable; an approved new
-content release needs its own release entry and archive folder.
+The source and [`ontology.toml`](../../ontology.toml) must share the same release
+version, label, and date as the current entry in [`releases.json`](../../releases.json).
+Point `currentRelease` to that entry and list the configured source, JSON, CSV, site,
+and schemas under the appropriate artifact kinds. Artifact paths are relative to the
+entry's `path`.
+
+Preserve established archive files and digests. Register new historical snapshots
+and their digests explicitly before running `sync-manifest`, which updates the
+current entry only. Follow the [archive guide](archive-and-provenance.md).
 
 ## Final sign-off
 
-```bash
-python3 -m unittest discover -s tests -v
-python3 scripts/ontology.py build --check
-python3 scripts/ontology.py export-csv --check
-python3 scripts/ontology.py site --check
-python3 scripts/ontology.py gnn-terms --check
-python3 scripts/ontology.py validate --strict
-```
-
-Review the source, generated artifacts, manifest, archive additions, report, and
-release diff before tagging the content release.
+If the release changes manuscript inputs, use the
+[manuscript publication workflow](../manuscript/README.md#rendering-from-a-disposable-checkout)
+to prepare reviewed outputs first. Run `./run.sh all` and follow
+[curation governance](../curation/governance.md) for approval. Review the source,
+projections, manifest, archives, report, and structured diff before tagging the
+content release.

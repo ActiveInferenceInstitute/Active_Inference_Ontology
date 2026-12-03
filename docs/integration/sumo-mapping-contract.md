@@ -32,15 +32,15 @@ and Suggested Upper Merged Ontology concepts.
 
 ## Template
 
-Use [`../SUMO/mapping-template.csv`](../../SUMO/mapping-template.csv) for new
-mapping work.
+Start a mapping table from [`mapping-template.csv`](../../SUMO/mapping-template.csv).
+The template lists the fields for mapping work.
 
 ## Review Rules
 
-- Map against stable ontology term ids from `ontology.json`.
+- Map against stable term IDs from the [JSON export](../../ontology.json).
 - Keep rejected mappings when they prevent repeated false-positive proposals.
 - Update `review_status`, `reviewer`, and `review_date` whenever a mapping is
   promoted or rejected.
-- Promote reviewed SUMO mappings only through the curation governance process
-  into `ontology.source.json`. The canonical spreadsheet CSV is a generated
-  projection, not an editable promotion target.
+- Preserve external SUMO IDs and review evidence in the mapping table. Propose
+  changes to ontology labels, definitions, or internal relations through
+  [curation governance](../curation/governance.md).

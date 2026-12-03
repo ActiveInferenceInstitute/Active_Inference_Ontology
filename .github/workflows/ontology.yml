@@ -10,13 +10,12 @@ name: Ontology
 #
 # `.aii/` is validated by the InstituteOS sidecar validator, which lives in a private
 # kernel package and therefore cannot be installed here without credentials. This workflow
-# runs only dependency-free gates; the regression suite carries a structural check of
-# `.aii/`, and the authoritative validator is a documented private step (see "Private and
-# manual checks" in docs/development/build-and-validation.md).
+# uses publicly available pinned dependencies and runs a structural regression check
+# of `.aii/`. The authoritative validator is a documented private step (see "Private
+# and manual checks" in docs/development/build-and-validation.md).
 #
-# Figure PNG bytes are rasterized per host, so the committed figures are not reproducible
-# on the runner. The `manuscript` arm checks existing artifacts and per-format
-# render provenance without regenerating or recertifying published outputs.
+# The manuscript arm checks the existing figures and per-format render provenance.
+# The development guide describes the optional cross-host PNG comparison setting.
 
 on:
   pull_request:

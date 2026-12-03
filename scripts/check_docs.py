@@ -5,10 +5,11 @@ The repository has no third-party documentation linter, so this script is the
 documentation gate. It enforces three things that a reviewer cannot cheaply check
 by hand:
 
-* every relative link and image target in tracked Markdown resolves, with exact
+* local destinations in single-line Markdown links, images, and reference
+  definitions resolve, with exact
   filename case so a tree that passes on a case-insensitive host still passes on
   Linux CI;
-* every in-repository fragment (``path#anchor``) matches a heading slug or an
+* Markdown fragments (``path#anchor``) match an ATX heading slug or an
   explicit ``{#id}``/``<a id=...>`` anchor in the target file;
 * ``docs/documentation-index.md`` lists every long-lived document under ``docs/``.
 
@@ -23,6 +24,7 @@ import os
 import re
 import sys
 import unicodedata
+from html import unescape
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -37,14 +39,25 @@ SKIP_DIRS = {
 }
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-INLINE_CODE = re.compile(r"`[^`\n]*`")
-LINK = re.compile(r"!?\[[^\]\n]*\]\(\s*(<[^>\n]*>|[^)\s]+)(?:\s+(?:\"[^\"\n]*\"|'[^'\n]*'))?\s*\)")
-DEFINITION = re.compile(r"^\s{0,3}\[[^\]\n]+\]:\s*(\S+)")
-HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*$")
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)([^\n]*?)(?<!`)\1(?!`)")
+LABEL_CHAR = r"(?:\\.|[^\\\]\n])"
+DESTINATION_CHAR = r"(?:\\[^\n]|[^\\\s()<>])"
+BALANCED_DESTINATION_CHAR = DESTINATION_CHAR
+# CommonMark requires at least three levels of nested parentheses in destinations.
+for _ in range(3):
+    BALANCED_DESTINATION_CHAR = rf"(?:{DESTINATION_CHAR}|\({BALANCED_DESTINATION_CHAR}*\))"
+DESTINATION = rf"(?:<(?:\\.|[^<>\\\n])*>|{BALANCED_DESTINATION_CHAR}+)"
+TITLE = r"""(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\((?:\\.|[^()\\\n])*\))"""
+LINK = re.compile(rf"(?<!\\)!?\[{LABEL_CHAR}*\]\([ \t]*({DESTINATION})(?:[ \t]+{TITLE})?[ \t]*\)")
+DEFINITION = re.compile(rf"^ {{0,3}}\[{LABEL_CHAR}+\]:[ \t]*({DESTINATION})(?:[ \t]+{TITLE})?[ \t]*$")
+HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 EXPLICIT_ID = re.compile(r"\{#([^}\s]+)\}")
-HTML_ANCHOR = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"")
+HTML_ANCHOR = re.compile(r"<a\s[^>]*?(?<!\S)(?:id|name)\s*=\s*(['\"])(.*?)\1", re.IGNORECASE)
+INLINE_TOKEN = re.compile(rf"{INLINE_CODE.pattern}|<!--.*?(?:-->|$)")
+ESCAPED_PUNCTUATION = re.compile(r"\\([!-/:-@\[-`{-~])")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 SLUG_DROP = re.compile(r"[^\w\- ]", re.UNICODE)
+UNDERSCORE_EMPHASIS = re.compile(r"(?<!\w)(_{1,3})(?=\S)(.*?)(?<=\S)\1(?!\w)")
 
 
 def normalize(text: str) -> str:
@@ -53,13 +66,19 @@ def normalize(text: str) -> str:
 
 def slugify(heading: str) -> str:
     text = EXPLICIT_ID.sub("", heading)
-    text = "".join(
-        part[1:-1] if part.startswith("`") and part.endswith("`")
-        else re.sub(r"[*_]", "", part)
-        for part in re.split(r"(`[^`\n]*`)", text)
-    )
-    text = normalize(text).strip().casefold()
+    parts = []
+    start = 0
+    for code in INLINE_CODE.finditer(text):
+        parts.extend((unformat_heading(text[start:code.start()]), code[2]))
+        start = code.end()
+    parts.append(unformat_heading(text[start:]))
+    text = "".join(parts)
+    text = normalize(unescape(text)).strip().lower()
     return SLUG_DROP.sub("", text).replace(" ", "-")
+
+
+def unformat_heading(text: str) -> str:
+    return UNDERSCORE_EMPHASIS.sub(r"\2", text).replace("*", "")
 
 
 def markdown_files() -> list[Path]:
@@ -72,17 +91,21 @@ def markdown_files() -> list[Path]:
             and not (current == ROOT and name == ARCHIVE)
             and not (current / name).is_symlink()
         )
-        files.extend(current / name for name in sorted(filenames) if name.endswith(".md"))
+        files.extend(
+            current / name for name in sorted(filenames)
+            if name.endswith(".md") and not (current / name).is_symlink()
+        )
     return sorted(files)
 
 
 def strip_code(text: str, *, inline: bool = True) -> str:
-    """Blank fenced content; optionally hide code spans when finding links."""
+    """Blank fences and comments, and optionally hide inline code spans."""
 
     lines = []
     fence = ""
+    in_comment = False
     for line in text.splitlines():
-        match = FENCE.match(line)
+        match = FENCE.match(line) if not in_comment else None
         if fence:
             if (
                 match and match[1][0] == fence[0]
@@ -94,7 +117,21 @@ def strip_code(text: str, *, inline: bool = True) -> str:
             fence = match[1]
             lines.append("")
         else:
-            lines.append(INLINE_CODE.sub("", line) if inline else line)
+            if in_comment:
+                _, closing, line = line.partition("-->")
+                in_comment = not closing
+            parts = []
+            start = 0
+            for token in INLINE_TOKEN.finditer(line):
+                parts.append(line[start:token.start()])
+                if token[1]:
+                    if not inline:
+                        parts.append(token[0])
+                else:
+                    in_comment = not token[0].endswith("-->")
+                start = token.end()
+            parts.append(line[start:])
+            lines.append("".join(parts))
     return "\n".join(lines)
 
 
@@ -107,7 +144,7 @@ def anchors(path: Path) -> set[str]:
     for line in text.splitlines():
         anchor_text = INLINE_CODE.sub("", line)
         found.update(EXPLICIT_ID.findall(anchor_text))
-        found.update(HTML_ANCHOR.findall(anchor_text))
+        found.update(match[2] for match in HTML_ANCHOR.finditer(anchor_text))
         match = HEADING.match(line)
         if match:
             slug = slugify(match.group(1))
@@ -121,52 +158,62 @@ def anchors(path: Path) -> set[str]:
     return found
 
 
-def exact_exists(path: Path) -> bool:
-    """Resolve a path component by component, comparing names byte for byte."""
+def link_path(path: Path, raw_path: str) -> Path | None:
+    """Resolve a local Markdown destination with exact filename case."""
 
-    try:
-        relative = path.relative_to(ROOT)
-    except ValueError:
-        return path.exists()
+    decoded = unquote(raw_path)
+    if decoded.startswith("/"):
+        relative = Path(decoded.lstrip("/"))
+    else:
+        relative = path.parent.relative_to(ROOT) / decoded
     current = ROOT
     for part in relative.parts:
         if part in ("", "."):
             continue
         if part == "..":
+            if current == ROOT:
+                return None
             current = current.parent
             continue
         try:
-            entries = {normalize(entry.name): entry for entry in current.iterdir()}
-        except (FileNotFoundError, NotADirectoryError, PermissionError):
-            return False
-        entry = entries.get(normalize(part))
+            entries = {entry.name: entry for entry in current.iterdir()}
+        except OSError:
+            return None
+        entry = entries.get(part)
         if entry is None:
-            return False
+            canonical = normalize(part)
+            entry = next((item for name, item in entries.items() if normalize(name) == canonical), None)
+        if entry is None:
+            return None
         current = entry
-    return current.exists()
+    try:
+        destination = current.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return destination if destination.is_relative_to(ROOT) else None
 
 
 def targets(text: str) -> list[tuple[int, str]]:
     found = []
     for number, line in enumerate(text.splitlines(), start=1):
-        for match in LINK.finditer(line):
-            target = match.group(1).strip()
-            if target.startswith("<") and target.endswith(">"):
-                target = target[1:-1].strip()
-            found.append((number, target))
         definition = DEFINITION.match(line)
         if definition:
-            found.append((number, definition.group(1).strip("<>")))
-    return found
+            found.append((number, definition[1]))
+            continue
+        found.extend((number, match[1]) for match in LINK.finditer(line))
+    return [
+        (number, unescape(ESCAPED_PUNCTUATION.sub(r"\1", target.removeprefix("<").removesuffix(">"))))
+        for number, target in found
+    ]
 
 
-def check(path: Path, cache: dict[Path, set[str]]) -> list[str]:
+def check(path: Path, cache: dict[Path, set[str]]) -> tuple[list[tuple[int, str]], list[str]]:
     problems = []
     try:
-        text = strip_code(path.read_text(encoding="utf-8"))
+        links = targets(strip_code(path.read_text(encoding="utf-8")))
     except (OSError, UnicodeDecodeError) as exc:
-        return [f"{path.relative_to(ROOT)}: unreadable: {exc}"]
-    for number, target in targets(text):
+        return [], [f"{path.relative_to(ROOT)}: unreadable: {exc}"]
+    for number, target in links:
         if not target or SCHEME.match(target):
             continue
         location = f"{path.relative_to(ROOT)}:{number}"
@@ -177,11 +224,10 @@ def check(path: Path, cache: dict[Path, set[str]]) -> list[str]:
         if not raw_path:
             destination = path
         else:
-            destination = path.parent / unquote(raw_path)
-            if not exact_exists(destination):
+            destination = link_path(path, raw_path)
+            if destination is None:
                 problems.append(f"{location}: unresolved link target {target!r}")
                 continue
-            destination = destination.resolve()
         if not fragment:
             continue
         if destination.suffix.lower() != ".md":
@@ -190,25 +236,22 @@ def check(path: Path, cache: dict[Path, set[str]]) -> list[str]:
             cache[destination] = anchors(destination)
         if unquote(fragment) not in cache[destination]:
             problems.append(f"{location}: missing anchor #{fragment} in {raw_path!r}")
-    return problems
+    return links, problems
 
 
-def index_coverage(files: list[Path]) -> list[str]:
-    if not INDEX.is_file():
+def index_coverage(files: list[Path], links: list[tuple[int, str]] | None) -> list[str]:
+    if links is None:
         return ["docs/documentation-index.md is missing"]
-    text = strip_code(INDEX.read_text(encoding="utf-8"))
     listed = set()
-    for _, target in targets(text):
-        if SCHEME.match(target):
+    for _, target in links:
+        if SCHEME.match(target) or target.startswith("//"):
             continue
-        raw_path = unquote(target.partition("#")[0].split("?", 1)[0])
+        raw_path = target.partition("#")[0].split("?", 1)[0]
         if not raw_path:
             continue
-        destination = (INDEX.parent / raw_path).resolve()
-        try:
+        destination = link_path(INDEX, raw_path)
+        if destination is not None:
             listed.add(destination.relative_to(ROOT).as_posix())
-        except ValueError:
-            continue
     missing = []
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
@@ -229,10 +272,15 @@ def main() -> int:
     files = markdown_files()
     cache: dict[Path, set[str]] = {}
     problems: list[str] = []
+    index_links = None
+    links = 0
     for path in files:
-        problems.extend(check(path, cache))
-    problems.extend(index_coverage(files))
-    links = sum(len(targets(strip_code(path.read_text(encoding="utf-8")))) for path in files)
+        document_links, errors = check(path, cache)
+        links += len(document_links)
+        problems.extend(errors)
+        if path == INDEX:
+            index_links = document_links
+    problems.extend(index_coverage(files, index_links))
     if as_json:
         print(
             json.dumps(

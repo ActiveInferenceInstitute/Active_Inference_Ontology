@@ -3,15 +3,14 @@
 
 The repository already treats ``GNN/declared-labels.json`` as reviewed input and
 ``GNN/act_inf_ontology_terms.json`` as its generated bridge. This check closes
-the other half of that contract: it installs the exact GNN revision named by
-``.github/gnn-pin.json`` (``--install``, the gate arm does this), verifies the GNN
-vocabulary bytes that the reviewed input records, and compares the pinned
-parser's term set with the bridge's declared labels.
+the other half of that contract: it can install the GNN revision named by
+``.github/gnn-pin.json`` and checks its recorded installation origin, vocabulary
+digest, audited URI values, and parsed term set against the reviewed input.
 
 Pin normalization belongs to ``gnn.importers.read_pin``; the gate separately
 calls ``python -m gnn.importers check`` for pin, pointer, and specification
-validation. Only the raw repository/revision bootstrap read precedes installation;
-it performs no normalization or validation and uses no second pin.
+validation. The bootstrap reads the raw repository/revision pair for the
+installer and its provenance check.
 """
 
 from __future__ import annotations
@@ -21,15 +20,22 @@ import hashlib
 import json
 import subprocess
 import sys
-from importlib import resources
+from importlib import metadata, resources
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from .ontology import GNN_TERMS_SCHEMA, OntologyError, load_gnn_declared_labels, read_json
+else:
+    from ontology import GNN_TERMS_SCHEMA, OntologyError, load_gnn_declared_labels, read_json
 
 ROOT = Path(__file__).resolve().parent.parent
 PIN_PATH = ROOT / ".github" / "gnn-pin.json"
 DECLARED_PATH = ROOT / "GNN" / "declared-labels.json"
 BRIDGE_PATH = ROOT / "GNN" / "act_inf_ontology_terms.json"
-BRIDGE_SCHEMA = "active-inference-ontology/gnn-terms/v1"
+GNN_DISTRIBUTION = "generalized-notation-notation"
+VOCABULARY_PATH = "ontology/act_inf_ontology_terms.json"
 
 
 class ConformanceError(SystemExit):
@@ -38,25 +44,16 @@ class ConformanceError(SystemExit):
 
 def _read_json(path: Path) -> dict[str, Any]:
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        raise ConformanceError(f"cannot read {path}: {exc}") from exc
-    except json.JSONDecodeError as exc:
-        raise ConformanceError(f"{path} is not valid JSON: {exc}") from exc
-    if not isinstance(document, dict):
-        raise ConformanceError(f"{path} must contain a JSON object")
-    return document
-
-
-def _sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+        return read_json(path)
+    except (OntologyError, OSError) as exc:
+        raise ConformanceError(str(exc)) from exc
 
 
 def install_pin(repository: str, revision: str) -> None:
     """Install the pinned parser revision into the active interpreter."""
 
     specification = (
-        f"generalized-notation-notation @ git+https://github.com/{repository}.git@{revision}"
+        f"{GNN_DISTRIBUTION} @ git+https://github.com/{repository}.git@{revision}"
     )
     result = subprocess.run(
         [
@@ -66,6 +63,7 @@ def install_pin(repository: str, revision: str) -> None:
             "install",
             "--disable-pip-version-check",
             "--no-deps",
+            "--force-reinstall",
             specification,
         ],
         capture_output=True,
@@ -82,8 +80,54 @@ def install_pin(repository: str, revision: str) -> None:
 
 def bootstrap_pin(path: Path) -> tuple[str, str]:
     """Extract only the raw install pair before the pinned reader exists."""
-    document = json.loads(path.read_text(encoding="utf-8"))
-    return document["repository"], document["revision"]
+    document = _read_json(path)
+    repository = document.get("repository")
+    revision = document.get("revision")
+    if not isinstance(repository, str) or not isinstance(revision, str):
+        raise ConformanceError(f"{path} must record repository and revision strings")
+    return repository, revision
+
+
+def verify_installed_revision(repository: str, revision: str) -> None:
+    """Check the distribution's pip-recorded Git origin and resolved commit."""
+    try:
+        distribution = metadata.distribution(GNN_DISTRIBUTION)
+        raw_origin = distribution.read_text("direct_url.json")
+        origin = json.loads(raw_origin) if raw_origin is not None else None
+    except (metadata.PackageNotFoundError, OSError, ValueError) as exc:
+        raise ConformanceError(f"cannot read installed GNN provenance: {exc}. Run ./run.sh gnn.") from exc
+
+    if isinstance(origin, dict):
+        url = origin.get("url")
+        vcs = origin.get("vcs_info")
+        expected_url = f"https://github.com/{repository}".casefold()
+        if (
+            isinstance(url, str)
+            and url.casefold().rstrip("/").removesuffix(".git") == expected_url
+            and isinstance(vcs, dict)
+            and vcs.get("vcs") == "git"
+            and vcs.get("commit_id") == revision
+        ):
+            module = find_spec("gnn")
+            package_path = Path(distribution.locate_file("gnn/__init__.py"))
+            if module and module.origin and Path(module.origin).resolve() == package_path.resolve():
+                return
+            raise ConformanceError(
+                "Python would import GNN from outside the pinned installation. Run ./run.sh gnn in a clean environment."
+            )
+    raise ConformanceError(
+        "installed GNN origin does not match the pinned repository and revision. Run ./run.sh gnn."
+    )
+
+
+def verify_reviewed_uris(vocabulary: Any, labels: list[dict[str, Any]]) -> None:
+    if not isinstance(vocabulary, dict):
+        raise ConformanceError("pinned GNN vocabulary must be a JSON object")
+    for entry in labels:
+        label = entry["label"]
+        actual = vocabulary.get(label)
+        if not isinstance(actual, dict) or actual.get("uri") != entry.get("declaredUri"):
+            raise ConformanceError(f"declaredUri for {label!r} does not match the pinned GNN vocabulary")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -94,39 +138,38 @@ def main(argv: list[str] | None = None) -> None:
         help="install the parser revision pinned in .github/gnn-pin.json before verifying",
     )
     args = parser.parse_args(argv)
+    install_pair = bootstrap_pin(PIN_PATH)
     if args.install:
-        install_pin(*bootstrap_pin(PIN_PATH))
+        install_pin(*install_pair)
+    verify_installed_revision(*install_pair)
 
-    from gnn.importers import read_pin
+    from gnn.importers import PinError, read_pin
 
-    pin = read_pin(PIN_PATH)
-    declared = _read_json(DECLARED_PATH)
+    try:
+        pin = read_pin(PIN_PATH)
+        declared = load_gnn_declared_labels(DECLARED_PATH)
+    except (OntologyError, OSError, PinError) as exc:
+        raise ConformanceError(str(exc)) from exc
     bridge = _read_json(BRIDGE_PATH)
 
     repository = pin.repository
     revision = pin.commit
     tag = pin.tag
+    if not tag:
+        raise ConformanceError("GNN pin must record a release tag")
 
-    source = declared.get("source")
-    if not isinstance(source, dict):
-        raise ConformanceError("declared-labels.json is missing source provenance")
+    source = declared["source"]
     if source.get("repository") != repository:
         raise ConformanceError("declared-labels repository does not match the GNN pin")
     if source.get("commit") != revision:
         raise ConformanceError("declared-labels commit does not match the GNN pin")
     if source.get("release") != tag:
         raise ConformanceError("declared-labels release does not match the GNN pin")
+    if source["path"] != f"src/gnn/{VOCABULARY_PATH}":
+        raise ConformanceError("declared-labels path does not identify the bundled GNN vocabulary")
 
-    labels = declared.get("labels")
-    if not isinstance(labels, list) or not labels:
-        raise ConformanceError("declared-labels.json carries no labels")
-    expected_labels = []
-    for index, entry in enumerate(labels, start=1):
-        if not isinstance(entry, dict) or not isinstance(entry.get("label"), str):
-            raise ConformanceError(f"declared-labels.json labels[{index}] is invalid")
-        expected_labels.append(entry["label"])
-    if len(expected_labels) != len(set(expected_labels)):
-        raise ConformanceError("declared-labels.json contains duplicate labels")
+    labels = declared["labels"]
+    expected_labels = {entry["label"] for entry in labels}
 
     import gnn
     from gnn.ontology.processor import load_defined_ontology_terms
@@ -137,32 +180,37 @@ def main(argv: list[str] | None = None) -> None:
             f"installed GNN version {gnn.__version__!r} does not match {tag!r}"
         )
 
-    vocabulary = resources.files("gnn").joinpath("ontology/act_inf_ontology_terms.json")
-    vocabulary_bytes = vocabulary.read_bytes()
-    actual_digest = _sha256(vocabulary_bytes)
-    if actual_digest != source.get("sha256"):
-        raise ConformanceError(
-            "pinned GNN vocabulary digest does not match declared-labels provenance"
-        )
-
-    actual_terms = load_defined_ontology_terms()
-    if set(actual_terms) != set(expected_labels):
-        missing = sorted(set(expected_labels) - set(actual_terms))
-        extra = sorted(set(actual_terms) - set(expected_labels))
+    vocabulary = resources.files("gnn").joinpath(VOCABULARY_PATH)
+    try:
+        with resources.as_file(vocabulary) as path:
+            vocabulary_bytes = path.read_bytes()
+            actual_digest = hashlib.sha256(vocabulary_bytes).hexdigest()
+            if actual_digest != source["sha256"]:
+                raise ConformanceError(
+                    "pinned GNN vocabulary digest does not match declared-labels provenance"
+                )
+            raw_vocabulary = json.loads(vocabulary_bytes)
+            actual_labels = set(load_defined_ontology_terms(path))
+    except (OSError, ValueError) as exc:
+        raise ConformanceError(f"cannot read the installed GNN vocabulary: {exc}") from exc
+    if actual_labels != expected_labels:
+        missing = sorted(expected_labels - actual_labels)
+        extra = sorted(actual_labels - expected_labels)
         raise ConformanceError(
             f"GNN vocabulary mismatch; missing={missing!r} extra={extra!r}"
         )
+    verify_reviewed_uris(raw_vocabulary, labels)
 
-    if bridge.get("schema") != BRIDGE_SCHEMA:
-        raise ConformanceError(f"bridge schema must be {BRIDGE_SCHEMA}")
+    if bridge.get("schema") != GNN_TERMS_SCHEMA:
+        raise ConformanceError(f"bridge schema must be {GNN_TERMS_SCHEMA}")
     declared_bridge = bridge.get("declared")
     if not isinstance(declared_bridge, dict):
         raise ConformanceError("bridge is missing the declared mapping")
-    if set(declared_bridge) != set(expected_labels):
+    if set(declared_bridge) != expected_labels:
         raise ConformanceError("bridge declared labels do not match the GNN pin")
 
     resolved = 0
-    for label in expected_labels:
+    for label in sorted(expected_labels):
         entry = declared_bridge[label]
         if not isinstance(entry, dict):
             raise ConformanceError(f"bridge entry for {label!r} is not an object")
