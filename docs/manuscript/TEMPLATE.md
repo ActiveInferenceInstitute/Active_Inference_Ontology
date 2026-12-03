@@ -45,12 +45,15 @@ native_output="$(mktemp -d)/ontology-template"
 ```
 
 The adapter checks the generated inputs and stages the numbered sections,
-`config.yaml`, `preamble.md`, bibliography, and figures in a temporary Template
-project. It runs
+`config.yaml`, `preamble.md`, bibliography, cover, and figures in a temporary
+Template project. It runs
 [`scripts/pipeline/stage_03_render.py`](https://github.com/docxology/template/blob/3f9062541a2c3f10b65ac1cf55ee80c2efaf169d/scripts/pipeline/stage_03_render.py)
 with `--skip-manuscript-hydration` because the ontology generator has already
 resolved the source variables. The manuscript's `render.formats` config
-selects the four publications.
+selects the four publications. Template reads the cover and the ordered opening
+figures from `paper.cover` and `paper.frontmatter`. It processes the
+[fenced formalism blocks](SYNTAX.md#definitions-propositions-and-theorems)
+with its built-in filter before equation cross-references and bibliography citations.
 
 The adapter checks that all four combined files exist and runs
 [Template's standalone PDF validator](https://github.com/docxology/template/blob/3f9062541a2c3f10b65ac1cf55ee80c2efaf169d/docs/modules/pdf-validation.md)
@@ -69,6 +72,15 @@ The output directory keeps Template's supporting files and stage log together.
 | Stage log | `template-stage-03.log` |
 | PDF validation log | `template-pdf-validation.log` |
 
-Template uses its own document templates, bibliography styles, and output
-layout. Its render is a separate artifact set. Verify the stored ontology
-publication and its hashes with `./run.sh manuscript`.
+## Verify the opening sequence
+
+Review the native PDF's first four pages against the [opening figure plan](README.md#cover-and-opening-figures).
+Use the same [page review commands](README.md#review-a-rendered-edition), with
+`pdf="$native_output/pdf/active_inference_ontology_combined.pdf"`. Template applies
+its own typography and bibliography styles. Review the native HTML, DOCX, and
+EPUB for the reading order and figure captions. Native PDF, HTML, and EPUB
+include the illustrated cover. For an illustrated DOCX, use the
+[stored DOCX edition](output/docx/active_inference_ontology.docx).
+
+The native files and validation logs have their own output directory. To check
+the hashes and receipts of the stored ontology publication, run `./run.sh manuscript`.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import importlib.util
 import json
 import os
@@ -18,6 +19,7 @@ import zipfile
 from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
+from functools import lru_cache
 from importlib import metadata
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -33,6 +35,14 @@ REGISTRY_PATH = FIGURES / "figure_registry.json"
 MANIFEST_PATH = MANUSCRIPT / "artifact-manifest.json"
 PANDOC_METADATA = RESOLVED / "pandoc.yaml"
 PANDOC_PREAMBLE = RESOLVED / "preamble.tex"
+PANDOC_PDF_SOURCE = RESOLVED / "pdf.md"
+PANDOC_HTML_COVER = RESOLVED / "cover.html"
+PANDOC_DOCX_COVER = RESOLVED / "cover.md"
+COVER_PATH = MANUSCRIPT / "assets" / "cover.jpg"
+FIGURE_PROGRAM = ROOT / "scripts" / "manuscript_figures.py"
+FORMALISM_FILTER = ROOT / "scripts" / "filters" / "formalism.lua"
+GNN_BRIDGE = ROOT / "GNN" / "act_inf_ontology_terms.json"
+FRONTMATTER_FILES = ("00a_vocabulary.md", "00b_network.md", "00c_reading_guide.md")
 SECTION_FILES = [
     "00_abstract.md",
     "01_introduction.md",
@@ -45,16 +55,17 @@ SECTION_FILES = [
     "99_references.md",
 ]
 REQUIRED_SECTIONS = (
-    "Abstract",
-    "Introduction",
-    "Related Work",
-    "Methods",
-    "Results",
-    "Discussion",
-    "Conclusion",
-    "Reproducibility",
-    "References",
+    "sec:abstract",
+    "sec:introduction",
+    "sec:related-work",
+    "sec:methods",
+    "sec:results",
+    "sec:discussion",
+    "sec:conclusion",
+    "sec:reproducibility",
+    "sec:references",
 )
+FRONTMATTER_LABELS = ("sec:vocabulary-portrait", "sec:term-network", "sec:reading-guide")
 FORBIDDEN_HEADING_CODES = (
     (84, 79, 68, 79),
     (70, 73, 88, 77, 69),
@@ -178,6 +189,22 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
     status_counts = report["statuses"]
     relation_counts = Counter(rel["type"] for term in terms for rel in term["relations"])
     tag_counts = Counter(term["tag"] for term in terms if term["tag"])
+    labels = {term["id"]: term["term"] for term in terms}
+    edges = {(term["id"], relation["target"]) for term in terms for relation in term["relations"]}
+    sources = {left for left, _ in edges}
+    targets = {right for _, right in edges}
+    focus = "term-active-inference"
+    incoming = {left for left, right in edges if right == focus}
+    outgoing = {right for left, right in edges if left == focus}
+    ontology = load_ontology_module()
+    mention_mismatches = sum(
+        {relation["target"] for relation in term["relations"] if relation["type"] == "mentions"} != {
+            relation["target"]
+            for relation in ontology.mention_relations(term["connectionsText"] or "", term["id"], terms)
+        }
+        for term in terms
+    )
+    bridge_counts = json.loads(GNN_BRIDGE.read_text(encoding="utf-8"))["counts"]
     current = next(item for item in manifest["releases"] if item["version"] == manifest["currentRelease"])
     return {
         "release": source["release"],
@@ -191,6 +218,16 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
         "statuses": dict(sorted(status_counts.items())),
         "tags": dict(sorted(tag_counts.items())),
         "relations": dict(sorted(relation_counts.items())),
+        "graph": {
+            "sources": len(sources),
+            "targets": len(targets),
+            "incidentTerms": len(sources | targets),
+            "incomingFocalLabels": sorted((labels[identifier] for identifier in incoming), key=str.casefold),
+            "outgoingFocalLabels": sorted((labels[identifier] for identifier in outgoing), key=str.casefold),
+            "focalNeighbors": len(incoming | outgoing),
+            "mentionMismatches": mention_mismatches,
+        },
+        "gnn": bridge_counts,
         "missing": report["missing"],
         "source": export["source"],
         "currentRelease": {
@@ -266,109 +303,27 @@ def table_artifacts(values: dict[str, Any]) -> str:
     return "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n" + rows + "\n\n: Current-release artifact closure. {#tbl:artifacts}\n"
 
 
-# Every rcParam the figure bytes depend on beyond matplotlib's built-in defaults.
-# figure_bytes applies these on top of those defaults, never on top of a host
-# matplotlibrc. text.hinting is pinned because it changes the rasterized glyphs: with
-# matplotlib 3.11.2, "default" (its built-in value) reproduces the committed PNGs and
-# "no_hinting" or "force_autohint" does not.
-FIGURE_RC: dict[str, Any] = {
-    "font.family": "DejaVu Sans",
-    "font.size": 10,
-    "axes.titlesize": 12,
-    "axes.labelsize": 10,
-    "figure.dpi": 160,
-    "savefig.dpi": 160,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "text.hinting": "default",
-}
+@lru_cache(maxsize=1)
+def load_figure_program() -> Any:
+    spec = importlib.util.spec_from_file_location("ontology_manuscript_figures", FIGURE_PROGRAM)
+    if not spec or not spec.loader:
+        raise ManuscriptError(f"cannot load manuscript figure program: {FIGURE_PROGRAM.name}")
+    program = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(program)
+    return program
 
 
-def figure_bytes(name: str, values: dict[str, Any]) -> bytes:
+def figure_bytes(name: str, values: dict[str, Any], source: dict[str, Any]) -> bytes:
     try:
-        import matplotlib
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-        from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+        return load_figure_program().figure_bytes(name, values, source)
     except ImportError as exc:
         raise ManuscriptError("figure generation requires matplotlib; install requirements-manuscript.txt") from exc
 
-    # Matplotlib's built-in defaults plus FIGURE_RC, so no matplotlibrc on the host
-    # (MATPLOTLIBRC, the user config directory) and no caller rcParams reach the bytes.
-    with matplotlib.style.context(["default", FIGURE_RC]):
-        fig, ax = plt.subplots(figsize=(8.0, 4.5), constrained_layout=True)
-        navy, teal, orange, slate = "#12304a", "#2a9d8f", "#e76f51", "#577590"
-        if name == "pipeline_provenance":
-            ax.set_xlim(0, 10)
-            ax.set_ylim(0, 3)
-            ax.axis("off")
-            boxes = [(0.3, "Source\nJSON"), (2.1, "Strict\nvalidation"), (3.9, "Deterministic\nbuild"), (5.7, "Exports +\ngraph"), (7.5, "Site +\nmanuscript")]
-            for x, label in boxes:
-                ax.add_patch(FancyBboxPatch((x, 1), 1.35, 0.9, boxstyle="round,pad=0.04", facecolor="#e8f1f5", edgecolor=navy, linewidth=1.5))
-                ax.text(x + 0.675, 1.45, label, ha="center", va="center", color=navy, weight="bold")
-            for (x, _), (nx, _) in zip(boxes, boxes[1:]):
-                ax.add_patch(FancyArrowPatch((x + 1.38, 1.45), (nx - 0.08, 1.45), arrowstyle="-|>", mutation_scale=12, color=teal, linewidth=1.5))
-            ax.text(5, 2.45, "One source model; reproducible artifacts", ha="center", color=navy, weight="bold")
-            ax.text(5, 0.35, "Hashes and counts close the release boundary", ha="center", color=slate)
-        elif name == "term_composition":
-            labels = ["Core", "Entailed", "Supplement"]
-            data = [values["lists"][label] for label in labels]
-            bars = ax.barh(labels, data, color=[navy, teal, orange])
-            ax.invert_yaxis()
-            ax.set_xlabel("Terms")
-            ax.set_title("Term composition by curation list")
-            ax.bar_label(bars, padding=4)
-            ax.set_xlim(0, max(data) * 1.18)
-        elif name == "relation_structure":
-            labels = list(values["relations"])
-            data = list(values["relations"].values())
-            bars = ax.bar(labels, data, color=teal)
-            ax.set_ylabel("Edges")
-            ax.set_title("Explicit relation types")
-            ax.bar_label(bars, padding=3)
-            ax.tick_params(axis="x", rotation=25)
-        elif name == "metadata_completeness":
-            total = values["counts"]["terms"]
-            labels = ["Tag", "Primary\ndefinition", "Correct\nexample", "Incorrect\nexample", "Connection\ntext"]
-            keys = ["tag", "primaryDefinition", "correctExample", "incorrectExample", "connectionsText"]
-            data = [(total - values["missing"][key]) / total * 100 for key in keys]
-            bars = ax.bar(labels, data, color=slate)
-            ax.set_ylim(0, 105)
-            ax.set_ylabel("Populated records (%)")
-            ax.set_title("Metadata coverage")
-            ax.bar_label(bars, fmt="%.1f%%", padding=3, rotation=90)
-        elif name == "release_history":
-            items = values["historicalReleases"]
-            x_positions = list(range(len(items)))
-            ax.plot(x_positions, [1] * len(items), marker="o", color=navy, linewidth=2)
-            for index, item in enumerate(items):
-                ax.text(index, 1.08, item["version"], ha="center", color=navy, weight="bold")
-                ax.text(index, 0.88, item["label"], ha="center", va="top", rotation=20, fontsize=8)
-            ax.set_ylim(0.65, 1.3)
-            ax.set_xlim(-0.4, len(items) - 0.6)
-            ax.set_yticks([])
-            ax.set_xticks([])
-            ax.set_title("Release lineage and validation boundary")
-        elif name == "validation_integrity":
-            labels = ["Source", "Export", "CSV", "Site", "Manifest"]
-            data = [1, 1, 1, 1, 1]
-            bars = ax.bar(labels, data, color=[navy, teal, orange, slate, "#264653"])
-            ax.set_ylim(0, 1.25)
-            ax.set_yticks([0, 1])
-            ax.set_yticklabels(["not checked", "passed"])
-            ax.set_title("Current release integrity gates")
-            ax.bar_label(bars, labels=["PASS"] * len(bars), padding=3, color=navy, weight="bold")
-        else:
-            raise ManuscriptError(f"unknown figure: {name}")
-        fig.patch.set_facecolor("white")
-        import io
-        buffer = io.BytesIO()
-        fig.savefig(buffer, format="png", metadata={"Software": "Active Inference Ontology manuscript generator", "Title": name})
-        plt.close(fig)
-        return buffer.getvalue()
-
 
 FIGURE_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("vocabulary_portrait", "fig:vocabulary-portrait", FRONTMATTER_FILES[0]),
+    ("term_network", "fig:term-network", FRONTMATTER_FILES[1]),
+    ("reading_guide", "fig:reading-guide", FRONTMATTER_FILES[2]),
     ("pipeline_provenance", "fig:pipeline", "03_methods.md"),
     ("term_composition", "fig:composition", "04_results.md"),
     ("relation_structure", "fig:relations", "04_results.md"),
@@ -379,7 +334,7 @@ FIGURE_SPECS: tuple[tuple[str, str, str], ...] = (
 
 
 def figure_input_sha256(name: str, values: dict[str, Any]) -> str:
-    payload = canonical_json({"figure": name, "values": values}).encode("utf-8")
+    payload = canonical_json({"figure": name, "program": sha256(FIGURE_PROGRAM), "values": values}).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -406,14 +361,13 @@ def figure_registry(values: dict[str, Any], sections: dict[str, str]) -> list[di
             "section": section,
             "width": f"{int(width[1]) / 100:.2f}",
             "metadata": {"alt_text": alternative[1]},
-            "generated_by": "scripts/manuscript.py:figure_bytes",
+            "generated_by": "scripts/manuscript_figures.py:figure_bytes",
             "input_sha256": figure_input_sha256(name, values),
         })
     return registry
 
 
-def pandoc_metadata() -> dict[str, Any]:
-    config = load_yaml(MANUSCRIPT / "config.yaml")
+def pandoc_metadata(config: dict[str, Any]) -> dict[str, Any]:
     paper = config.get("paper")
     authors = config.get("authors")
     metadata = config.get("metadata")
@@ -448,7 +402,92 @@ def latex_preamble() -> str:
     blocks = re.findall(r"^```latex[ \t]*\n(.*?)^```[ \t]*$", text, flags=re.MULTILINE | re.DOTALL)
     if len(blocks) != 1 or not blocks[0].strip():
         raise ManuscriptError("preamble.md requires one nonempty fenced latex block")
-    return blocks[0].rstrip() + "\n"
+    return blocks[0].rstrip() + "\n" + r"""\usepackage{float}
+\newsavebox{\ontologypagebox}
+\renewcommand{\maketitle}{}
+"""
+
+
+def cover_alternative(config: dict[str, Any]) -> str:
+    paper = config["paper"]
+    cover = paper.get("cover")
+    if not isinstance(cover, dict) or cover.get("image") != COVER_PATH.relative_to(MANUSCRIPT).as_posix():
+        raise ManuscriptError("paper.cover.image must identify the configured manuscript cover")
+    alternative = cover.get("alt")
+    if not isinstance(alternative, str) or not alternative.strip():
+        raise ManuscriptError("paper.cover.alt must describe the cover illustration")
+    if not COVER_PATH.is_file() or COVER_PATH.is_symlink():
+        raise ManuscriptError(f"manuscript cover must be a regular file: {COVER_PATH.relative_to(ROOT)}")
+    frontmatter = paper.get("frontmatter")
+    if frontmatter != list(FRONTMATTER_FILES):
+        raise ManuscriptError("paper.frontmatter must list the three authored visual plates in reading order")
+    return alternative.strip()
+
+
+def latex_text(value: object) -> str:
+    escapes = {"\\": r"\textbackslash{}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+    escapes.update({letter: "\\" + letter for letter in "&%$#_{}"})
+    return "".join(escapes.get(letter, letter) for letter in str(value))
+
+
+def pdf_reader_source(sections: dict[str, str], metadata: dict[str, Any], values: dict[str, Any]) -> str:
+    title = latex_text(metadata["title"])
+    subtitle = latex_text(metadata.get("subtitle", ""))
+    author = latex_text(", ".join(metadata["author"]))
+    publication_date = latex_text(metadata.get("date", ""))
+    release = latex_text(values["release"]["version"])
+    cover = COVER_PATH.relative_to(ROOT).as_posix()
+    chunks = [rf"""
+```{{=latex}}
+\begin{{titlepage}}
+\thispagestyle{{empty}}
+\centering
+\vspace*{{0.34in}}
+{{\sffamily\bfseries\fontsize{{13}}{{17}}\selectfont\color[HTML]{{117C75}} ONTOLOGY DATA DESCRIPTOR\par}}
+\vspace{{0.24in}}
+{{\sffamily\bfseries\fontsize{{35}}{{41}}\selectfont\color[HTML]{{12283D}} {title}\par}}
+\vspace{{0.13in}}
+{{\sffamily\fontsize{{17}}{{22}}\selectfont\color[HTML]{{4C6070}} {subtitle}\par}}
+\vfill
+\includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{{{cover}}}
+\vfill
+{{\sffamily\bfseries\large {author}\par}}
+\vspace{{0.05in}}
+{{\sffamily\color[HTML]{{4C6070}} Content release {release}\quad\textbullet\quad Manuscript date {publication_date}\par}}
+\end{{titlepage}}
+\setcounter{{page}}{{2}}
+```
+""".strip()]
+    for name in FRONTMATTER_FILES:
+        plate = re.sub(r"(?<= )width=[0-9]+% ", "", sections[name], count=1)
+        chunks.extend([r"""
+```{=latex}
+\clearpage
+\thispagestyle{empty}
+\begin{lrbox}{\ontologypagebox}
+\begin{minipage}{\textwidth}
+\floatplacement{figure}{H}
+\setkeys{Gin}{width=\linewidth,height=0.76\textheight,keepaspectratio}
+```
+""".strip(), plate.rstrip(), r"""
+```{=latex}
+\end{minipage}
+\end{lrbox}
+\ifdim\dimexpr\ht\ontologypagebox+\dp\ontologypagebox\relax>\textheight
+  \PackageError{ontology}{Visual frontmatter exceeds one page}{Shorten the plate heading or caption.}
+\fi
+\noindent\usebox{\ontologypagebox}
+\clearpage
+```
+""".strip()])
+    chunks.append(r"""
+```{=latex}
+\tableofcontents
+\clearpage
+```
+""".strip())
+    chunks.extend(sections[name].rstrip() for name in SECTION_FILES)
+    return "\n\n".join(chunks) + "\n"
 
 
 def variables_for_source(values: dict[str, Any]) -> dict[str, Any]:
@@ -464,6 +503,19 @@ def variables_for_source(values: dict[str, Any]) -> dict[str, Any]:
         "LIST_COUNTS": ", ".join(f"{key}={value}" for key, value in values["lists"].items()),
         "STATUS_COUNTS": ", ".join(f"{key}={value}" for key, value in values["statuses"].items() if value),
         "RELATION_COUNTS": ", ".join(f"{key}={value}" for key, value in values["relations"].items()),
+        "GRAPH_SOURCE_COUNT": values["graph"]["sources"],
+        "GRAPH_TARGET_COUNT": values["graph"]["targets"],
+        "GRAPH_TERM_COUNT": values["graph"]["incidentTerms"],
+        "CONNECTION_TEXT_COUNT": values["counts"]["terms"] - values["missing"]["connectionsText"],
+        "EGO_INCOMING_COUNT": len(values["graph"]["incomingFocalLabels"]),
+        "EGO_OUTGOING_COUNT": len(values["graph"]["outgoingFocalLabels"]),
+        "EGO_NEIGHBOR_COUNT": values["graph"]["focalNeighbors"],
+        "EGO_INCOMING_LABELS": ", ".join(values["graph"]["incomingFocalLabels"]),
+        "EGO_OUTGOING_LABELS": ", ".join(values["graph"]["outgoingFocalLabels"]),
+        "MENTION_MISMATCH_COUNT": values["graph"]["mentionMismatches"],
+        "GNN_DECLARED_COUNT": values["gnn"]["declaredLabels"],
+        "GNN_RESOLVED_COUNT": values["gnn"]["resolvedDeclaredLabels"],
+        "GNN_UNRESOLVED_COUNT": values["gnn"]["unresolvedDeclaredLabels"],
         "MISSING_TAG": values["missing"]["tag"],
         "MISSING_PRIMARY_DEFINITION": values["missing"]["primaryDefinition"],
         "MISSING_CORRECT_EXAMPLE": values["missing"]["correctExample"],
@@ -494,7 +546,8 @@ def replace_tokens(text: str, variables: dict[str, Any]) -> str:
 def generated_files() -> list[Path]:
     return [
         VARIABLES_PATH, REGISTRY_PATH, PANDOC_METADATA, PANDOC_PREAMBLE, RESOLVED / "combined.md",
-        *(RESOLVED / name for name in SECTION_FILES),
+        PANDOC_PDF_SOURCE, PANDOC_HTML_COVER, PANDOC_DOCX_COVER,
+        *(RESOLVED / name for name in (*FRONTMATTER_FILES, *SECTION_FILES)),
         *(FIGURES / f"{name}.png" for name, *_ in FIGURE_SPECS),
     ]
 
@@ -505,7 +558,7 @@ def generate(*, check: bool = False) -> list[str]:
     variables = variables_for_source(values)
     errors: list[str] = []
     resolved_sections: dict[str, str] = {}
-    for name in SECTION_FILES:
+    for name in (*FRONTMATTER_FILES, *SECTION_FILES):
         source_path = MANUSCRIPT / name
         if not source_path.is_file():
             errors.append(f"missing manuscript source section: {source_path.relative_to(ROOT)}")
@@ -516,12 +569,25 @@ def generate(*, check: bool = False) -> list[str]:
         return errors
 
     registry = figure_registry(values, resolved_sections)
-    metadata = pandoc_metadata()
+    config = load_yaml(MANUSCRIPT / "config.yaml")
+    metadata = pandoc_metadata(config)
+    alternative = cover_alternative(config)
     preamble = latex_preamble()
     errors.extend(write_text(VARIABLES_PATH, canonical_json(variables), check=check))
     errors.extend(write_text(REGISTRY_PATH, canonical_json(registry), check=check))
     errors.extend(write_text(PANDOC_METADATA, canonical_json(metadata), check=check))
     errors.extend(write_text(PANDOC_PREAMBLE, preamble, check=check))
+    pdf = pdf_reader_source(resolved_sections, metadata, values)
+    cover = COVER_PATH.relative_to(ROOT).as_posix()
+    cover_html = (
+        '<div class="edition-cover" style="margin:2em auto;max-width:42em;">'
+        f'<img src="{cover}" alt="{html.escape(alternative, quote=True)}" style="display:block;max-width:100%;height:auto;">'
+        "</div>\n"
+    )
+    cover_docx = f'![{alternative}](../../assets/{COVER_PATH.name}){{width=94%}}\n'
+    errors.extend(write_text(PANDOC_PDF_SOURCE, pdf, check=check))
+    errors.extend(write_text(PANDOC_HTML_COVER, cover_html, check=check))
+    errors.extend(write_text(PANDOC_DOCX_COVER, cover_docx, check=check))
     for name, resolved in resolved_sections.items():
         errors.extend(write_text(RESOLVED / name, resolved, check=check))
     combined = "\n\n".join(resolved_sections.values()).rstrip() + "\n"
@@ -532,7 +598,7 @@ def generate(*, check: bool = False) -> list[str]:
         if check and not target.is_file():
             errors.append(f"generated figure is missing: {target.relative_to(ROOT)}")
         elif not portable:
-            errors.extend(write_bytes(target, figure_bytes(name, values), check=check))
+            errors.extend(write_bytes(target, figure_bytes(name, values, source), check=check))
     return errors
 
 
@@ -592,24 +658,26 @@ def validate_bibliography() -> list[str]:
 
 def validate_document_structure() -> list[str]:
     errors: list[str] = []
-    if any(not (MANUSCRIPT / name).is_file() for name in SECTION_FILES):
+    names = (*FRONTMATTER_FILES, *SECTION_FILES)
+    labels = (*FRONTMATTER_LABELS, *REQUIRED_SECTIONS)
+    if any(not (MANUSCRIPT / name).is_file() for name in names):
         return ["manuscript source sections are incomplete"]
     resolved = (RESOLVED / "combined.md").read_text(encoding="utf-8") if (RESOLVED / "combined.md").is_file() else ""
     records = heading_records(resolved)
-    h1 = [title for level, title, _ in records if level == 1]
-    if tuple(h1) != REQUIRED_SECTIONS:
+    h1 = [label for level, _, label in records if level == 1]
+    if tuple(h1) != labels:
         errors.append(f"main section order is invalid: {h1!r}")
-    for name, required_heading in zip(SECTION_FILES, REQUIRED_SECTIONS, strict=True):
+    for name, expected in zip(names, labels, strict=True):
         headings = heading_records((MANUSCRIPT / name).read_text(encoding="utf-8"))
-        top = [(title, label) for level, title, label in headings if level == 1]
-        if len(top) != 1 or top[0][0] != required_heading or not top[0][1].startswith("sec:"):
-            errors.append(f"{name} must contain one H1 headed {required_heading!r} with a sec: label")
+        top = [label for level, _, label in headings if level == 1]
+        if top != [expected]:
+            errors.append(f"{name} must contain one H1 labeled {expected}")
     if any(level > 3 for level, _, _ in records):
         errors.append("heading depth exceeds H3")
     forbidden = {"".join(chr(value) for value in code) for code in FORBIDDEN_HEADING_CODES}
     if any(title in forbidden for _, title, _ in records):
         errors.append("forbidden manuscript heading present")
-    abstract = resolved.split("# Introduction", 1)[0]
+    abstract = (RESOLVED / SECTION_FILES[0]).read_text(encoding="utf-8")
     if len(re.findall(r"\b[\w'-]+\b", abstract)) > 300:
         errors.append("abstract exceeds 300 words")
     if "{{" in resolved or "}}" in resolved:
@@ -624,8 +692,11 @@ def validate_references_and_labels() -> list[str]:
     except (OSError, UnicodeDecodeError) as exc:
         return errors + [f"cannot read resolved manuscript: {exc}"]
     label_counts = Counter(re.findall(r"\{#((?:fig|eq|tbl|sec):[A-Za-z0-9_-]+)(?:\s+[^}]*)?\}", text))
+    label_counts.update(re.findall(r"^:{3,}\s*\{[^}\n]*#((?:def|prop|thm):[A-Za-z0-9_-]+)", text, flags=re.MULTILINE))
     labels = set(label_counts)
-    refs = set(re.findall(r"(?<![A-Za-z0-9])@((?:fig|eq|tbl|sec):[A-Za-z0-9_-]+)", text))
+    formalism_prefixes = ("fig:", "eq:", "tbl:", "sec:", "def:", "prop:", "thm:")
+    citation_keys = set(re.findall(r"(?<![A-Za-z])@([A-Za-z][A-Za-z0-9_:-]*)", text))
+    refs = {key for key in citation_keys if key.startswith(formalism_prefixes)}
     for label in sorted(label for label, count in label_counts.items() if count > 1):
         errors.append(f"duplicate manuscript label: {label}")
     for reference in sorted(refs - labels):
@@ -683,11 +754,7 @@ def validate_references_and_labels() -> list[str]:
         if not path.is_file():
             errors.append(f"missing registered figure: {path.relative_to(ROOT)}")
     bib = parse_bib(MANUSCRIPT / "references.bib")
-    citation_keys = {
-        key for key in re.findall(r"(?<![A-Za-z])@([A-Za-z][A-Za-z0-9_:-]*)", text)
-        if not key.startswith(("fig:", "eq:", "tbl:", "sec:"))
-    }
-    for key in sorted(citation_keys - set(bib)):
+    for key in sorted(citation_keys - refs - set(bib)):
         errors.append(f"citation has no bibliography entry: {key}")
     return errors
 
@@ -784,6 +851,9 @@ def lexical_hygiene() -> list[str]:
                 text = path.read_text(encoding="utf-8").casefold()
             except UnicodeDecodeError:
                 continue
+            if path.suffix.lower() == ".html":
+                # Embedded images and fonts contain encoded binary bytes.
+                text = re.sub(r"data:[\w.+-]+/[\w.+-]+;base64,[a-z0-9+/=]+", "", text)
             if relative.parts[0] == "tests" and path.suffix == ".py":
                 text = "\n".join(line for line in text.splitlines() if line.strip() != patch_import)
             if any(term in text for term in terms):
@@ -830,8 +900,9 @@ def render_input_paths() -> list[Path]:
         )
     ]
     paths.extend(MANUSCRIPT / name for name in (
-        *SECTION_FILES, "config.yaml", "preamble.md", "references.bib", "data/claim_ledger.yaml",
+        *FRONTMATTER_FILES, *SECTION_FILES, "config.yaml", "preamble.md", "references.bib", "data/claim_ledger.yaml",
     ))
+    paths.extend((COVER_PATH, FIGURE_PROGRAM, FORMALISM_FILTER))
     paths.extend(generated_files())
     return sorted(set(paths))
 
@@ -854,25 +925,37 @@ def render_environment() -> dict[str, str]:
 
 
 def render_command(fmt: str, target: Path, tools: dict[str, str]) -> list[str]:
+    source = PANDOC_PDF_SOURCE if fmt == "pdf" else RESOLVED / "combined.md"
+    inputs = [source.relative_to(ROOT).as_posix()]
+    if fmt == "docx":
+        inputs.insert(0, PANDOC_DOCX_COVER.relative_to(ROOT).as_posix())
     command = [
-        tools["pandoc"], (RESOLVED / "combined.md").relative_to(ROOT).as_posix(),
+        tools["pandoc"], *inputs,
         "--from=markdown+tex_math_dollars+raw_tex+header_attributes",
-        "--standalone", "--toc", "--toc-depth=3", "--number-sections",
+        "--standalone", "--toc-depth=3", "--number-sections",
         "--metadata-file", PANDOC_METADATA.relative_to(ROOT).as_posix(),
         "--bibliography", (MANUSCRIPT / "references.bib").relative_to(ROOT).as_posix(),
+        "--lua-filter", FORMALISM_FILTER.relative_to(ROOT).as_posix(),
         "--filter", tools["pandoc-crossref"], "--citeproc", "--resource-path",
-        os.pathsep.join(path.relative_to(ROOT).as_posix() for path in (MANUSCRIPT, FIGURES)),
+        os.pathsep.join((".", *(path.relative_to(ROOT).as_posix() for path in (RESOLVED, MANUSCRIPT, FIGURES)))),
         "--output", str(target),
     ]
+    if fmt != "pdf":
+        command.append("--toc")
     if fmt == "pdf":
         command.extend([
             f"--pdf-engine={tools['xelatex']}", "--include-in-header",
             PANDOC_PREAMBLE.relative_to(ROOT).as_posix(),
         ])
     elif fmt == "html":
-        command.extend(["--to", "html5", "--embed-resources", "--mathml"])
+        command.extend([
+            "--to", "html5", "--embed-resources", "--math-method=mathml",
+            "--include-before-body", PANDOC_HTML_COVER.relative_to(ROOT).as_posix(),
+        ])
     elif fmt == "epub":
-        command.extend(["--to", "epub3", "--mathml"])
+        command.extend([
+            "--to", "epub3", "--math-method=mathml", "--epub-cover-image", COVER_PATH.relative_to(ROOT).as_posix(),
+        ])
     else:
         command.extend(["--to", fmt])
     return command
@@ -1012,7 +1095,7 @@ def manifest_content(*, require_rendered: bool) -> dict[str, Any]:
         "source": {"path": "ontology.source.json", "sha256": sha256(ROOT / "ontology.source.json")},
         "inputs": inputs,
         "counts": values["counts"],
-        "sections": len(SECTION_FILES),
+        "sections": len(FRONTMATTER_FILES) + len(SECTION_FILES),
         "figures": len(FIGURE_SPECS),
         "formats": [fmt for fmt in FORMATS if fmt in renders],
         "renders": renders,
@@ -1186,7 +1269,7 @@ def validate_manifest_document(manifest: Any, *, require_rendered: bool) -> list
                 errors.append("manuscript manifest release does not match ontology source")
         except (OSError, UnicodeDecodeError, KeyError, TypeError, json.JSONDecodeError) as exc:
             errors.append(f"cannot verify manuscript manifest counts: {exc}")
-    if manifest.get("sections") != len(SECTION_FILES):
+    if manifest.get("sections") != len(FRONTMATTER_FILES) + len(SECTION_FILES):
         errors.append("manuscript manifest section count is incorrect")
     if manifest.get("figures") != len(FIGURE_SPECS):
         errors.append("manuscript manifest figure count is incorrect")
@@ -1318,6 +1401,26 @@ def normalize_epub(path: Path) -> None:
     for name, content in list(contents.items()):
         if name.endswith(".opf") or name.endswith(".ncx"):
             contents[name] = re.sub(rb"urn:uuid:[0-9a-fA-F-]+", uuid.encode("ascii"), content)
+    cover_pages = [name for name in contents if PurePosixPath(name).name == "cover.xhtml"]
+    if len(cover_pages) != 1:
+        raise ManuscriptError("EPUB must contain one cover page")
+    cover = cover_pages[0]
+    alternative = cover_alternative(load_yaml(MANUSCRIPT / "config.yaml"))
+    label = html.escape(alternative, quote=True).encode("utf-8")
+    if b"<svg " in contents[cover]:
+        title = b'<title id="ontology-cover-title">' + label + b'</title>'
+        contents[cover] = re.sub(
+            rb'(<svg\b[^>]*?)>',
+            lambda opening: opening[1] + b' role="img" aria-labelledby="ontology-cover-title">' + title,
+            contents[cover], count=1,
+        )
+    elif b"<img " in contents[cover]:
+        attr = b'alt="' + label + b'"'
+        contents[cover] = re.sub(rb'alt="[^"]*"', lambda _: attr, contents[cover], count=1)
+        if attr not in contents[cover]:
+            contents[cover] = contents[cover].replace(b"<img ", b"<img " + attr + b" ", 1)
+    else:
+        raise ManuscriptError("EPUB cover is missing its image")
     temporary = path.with_suffix(".deterministic.epub")
     with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         ordered = ["mimetype"] + sorted(name for name in contents if name != "mimetype")
@@ -1363,7 +1466,10 @@ def validate(*, strict: bool) -> int:
         for error in sorted(set(errors)):
             print(f"- {error}", file=sys.stderr)
         return 1
-    print("Manuscript validation passed: 9 sections, 6 figures, 4 rendered formats.")
+    print(
+        f"Manuscript validation passed: {len(FRONTMATTER_FILES)} opening plates, "
+        f"{len(SECTION_FILES)} body sections, {len(FIGURE_SPECS)} figures, {len(FORMATS)} rendered formats."
+    )
     return 0
 
 

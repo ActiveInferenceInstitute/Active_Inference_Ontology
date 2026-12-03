@@ -5,7 +5,7 @@
   "colorlinks": true,
   "date": "2026-07-17",
   "description": "The ontology data model, deterministic exports, release integrity, and reproduction procedure.",
-  "geometry": "margin=1in",
+  "geometry": "margin=0.68in",
   "keywords": [
     "active inference",
     "ontology engineering",
@@ -18,6 +18,6 @@
   "lang": "en-US",
   "link-citations": true,
   "linkReferences": true,
-  "subtitle": "Ontology data descriptor, release contract, and executable provenance",
-  "title": "The Active Inference Ontology: A Reproducible Publication Pipeline and Schema v2"
+  "subtitle": "A versioned vocabulary and reproducible release pipeline",
+  "title": "The Active Inference Ontology"
 }

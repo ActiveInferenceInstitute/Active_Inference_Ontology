@@ -1,10 +1,49 @@
 [
   {
+    "caption": "The 429 records in the v5 vocabulary, grouped by curation list and by whether a tag is recorded.",
+    "figure_id": "vocabulary_portrait",
+    "filename": "vocabulary_portrait.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "134c8ceb19924c2b69054406835b512c50bd9bd834779229666d986bfb0b5b86",
+    "label": "fig:vocabulary-portrait",
+    "metadata": {
+      "alt_text": "Three bars split Core, Entailed, and Supplement records into tagged and untagged segments, each with the source count."
+    },
+    "section": "00a_vocabulary.md",
+    "width": "0.96"
+  },
+  {
+    "caption": "Every recorded edge meeting Active Inference in the release graph. Arrowheads point to the term mentioned. Policy connects in both directions in this neighborhood.",
+    "figure_id": "term_network",
+    "filename": "term_network.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "c9c69400d25c8a5d6e42d860fa650b4ece373da4c69fff04bdcde556217881f1",
+    "label": "fig:term-network",
+    "metadata": {
+      "alt_text": "Active Inference has 3 incoming mentions from Policy, Preference, Prior and 8 outgoing mentions to active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth."
+    },
+    "section": "00b_network.md",
+    "width": "0.96"
+  },
+  {
+    "caption": "Presence of five stored fields across all 429 records. The bottom key distinguishes canonical JSON from the export and browser.",
+    "figure_id": "reading_guide",
+    "filename": "reading_guide.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "41041b76f14f5a9d170a5a394c4804ad01feb076112e8e762b8aca98b10152ea",
+    "label": "fig:reading-guide",
+    "metadata": {
+      "alt_text": "Five horizontal rows contrast populated and empty values for tags, primary definitions, correct examples, incorrect examples, and connection prose. The guide below distinguishes the editable source from reader exports."
+    },
+    "section": "00c_reading_guide.md",
+    "width": "0.96"
+  },
+  {
     "caption": "Canonical source, validation, export, and publication flow.",
     "figure_id": "pipeline_provenance",
     "filename": "pipeline_provenance.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "b239017db64b5a803e9a4e117316378e97ade4a6a5a33b6ceb1d4b6afe16eb88",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "0c01186d4f6d24004b8a4eabb8ba8d1d1b5c8fddf7d8d63e77583d900dc13d12",
     "label": "fig:pipeline",
     "metadata": {
       "alt_text": "Flowchart from source JSON through strict validation and deterministic generation to exports, the graph, the browser, and the manuscript."
@@ -13,66 +52,66 @@
     "width": "0.92"
   },
   {
-    "caption": "Terms grouped by curation list in the current release.",
+    "caption": "Curation-list sizes and tag coverage in the current release.",
     "figure_id": "term_composition",
     "filename": "term_composition.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "af31b3529d394180c7d5785cddccb8bfb2f7fbbb4516076f6e4fff5856fb63cb",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "71b509df2650b8c1911de77ce3740c6b8090880f0ff5b460997ed52c3c58ff20",
     "label": "fig:composition",
     "metadata": {
-      "alt_text": "Horizontal bars show term counts by list. Core=64, Entailed=73, Supplement=292."
+      "alt_text": "Bars split each curation list into tagged and untagged records. Core is fully tagged, Entailed has no tagged records, and most Supplement records are untagged."
     },
     "section": "04_results.md",
     "width": "0.82"
   },
   {
-    "caption": "Distribution of explicit relation types.",
+    "caption": "Directed one-hop neighborhood of Active Inference.",
     "figure_id": "relation_structure",
     "filename": "relation_structure.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "ef9d38bc4b46274d9aee151459f2b75024756f80dfb20717e87d448ea261cf88",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "44eddaafc68a96ad7f84513b4d955cd25e3937968dbf7274b62213730e8cb110",
     "label": "fig:relations",
     "metadata": {
-      "alt_text": "Bar chart of relation counts. mentions=238."
+      "alt_text": "Active Inference has 3 incoming and 8 outgoing directed mentions linking 10 distinct neighbors."
     },
     "section": "04_results.md",
     "width": "0.82"
   },
   {
-    "caption": "Coverage of optional and required descriptive fields.",
+    "caption": "Counts and coverage of five descriptive fields across all terms.",
     "figure_id": "metadata_completeness",
     "filename": "metadata_completeness.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "415ece64e1f1de1931498828a6e88aa326d6c9f37708ba8621eb7d4cc2e2da3c",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "4e11756111250cba2b7476ca4197fcc14245f5b6c5bc3559949c727d02050484",
     "label": "fig:metadata",
     "metadata": {
-      "alt_text": "Five bars show the proportion of populated records for tags, primary definitions, both example types, and connection text out of 429 terms."
+      "alt_text": "Bars show populated counts and percentages over 429 records for tag, primary definition, correct example, incorrect example, and connection prose."
     },
     "section": "04_results.md",
     "width": "0.88"
   },
   {
-    "caption": "Historical release sequence and current validation boundary.",
+    "caption": "Historical evidence and the current structured release in manifest order.",
     "figure_id": "release_history",
     "filename": "release_history.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "e36f9a449b57d38917ced7569c82c19257c8c6a87344f22c6a2dd93a31a3657d",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "f4e3c881807c4a53e4c542018d2dcc1b3c5e63ce679c2ee0bd57533b16dcf4e6",
     "label": "fig:release",
     "metadata": {
-      "alt_text": "Timeline of releases in manifest order, beginning with the historical terms list and ending at the structured release v5."
+      "alt_text": "A publication sequence shows four archived historical entries followed by the current structured release v5. The manifest records dates where available."
     },
     "section": "04_results.md",
     "width": "0.88"
   },
   {
-    "caption": "Selected integrity checks applied to the current generated release.",
+    "caption": "Source and manifest evidence for the current release.",
     "figure_id": "validation_integrity",
     "filename": "validation_integrity.png",
-    "generated_by": "scripts/manuscript.py:figure_bytes",
-    "input_sha256": "4a2ff6cbf95ac5a20f68eabef5e8c66e0d161d73c1a338a8d34144fb3b417570",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "a60ea46d4102761a6fc021c55c87d96298759e552dad70552523aec8c760b9f3",
     "label": "fig:validation",
     "metadata": {
-      "alt_text": "Five bars marked PASS summarize checks of the source, JSON export, CSV, browser site, and release manifest."
+      "alt_text": "An evidence panel lists the source schema, 429 terms, 8 tags, 238 directed edges, the source digest prefix, and the number of current artifact digests."
     },
     "section": "07_reproducibility.md",
     "width": "0.88"

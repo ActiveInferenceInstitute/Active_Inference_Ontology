@@ -7,6 +7,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -31,6 +33,12 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["RELATION_COUNT"], 238)
         self.assertEqual(variables["TAG_COUNT"], 8)
         self.assertEqual(variables["lists"], {"Core": 64, "Entailed": 73, "Supplement": 292})
+        self.assertEqual(variables["MENTION_MISMATCH_COUNT"], 0)
+        self.assertEqual(variables["GNN_RESOLVED_COUNT"], 15)
+        self.assertEqual(
+            (variables["EGO_INCOMING_COUNT"], variables["EGO_OUTGOING_COUNT"], variables["EGO_NEIGHBOR_COUNT"]),
+            (3, 8, 10),
+        )
 
     def test_generation_is_current_and_figures_are_deterministic(self) -> None:
         with patch.dict(os.environ, {"MANUSCRIPT_PORTABLE_CHECK": "1"}), patch.object(
@@ -39,20 +47,24 @@ class ManuscriptPipelineTests(unittest.TestCase):
             self.assertEqual(manuscript.generate(check=True), [])
         _, source, export, release, report = manuscript.ontology_state(strict=True)
         values = manuscript.flatten_variables(source, export, release, report)
-        self.assertEqual(manuscript.figure_bytes("metadata_completeness", values), manuscript.figure_bytes("metadata_completeness", values))
+        self.assertEqual(
+            manuscript.figure_bytes("metadata_completeness", values, source),
+            manuscript.figure_bytes("metadata_completeness", values, source),
+        )
 
     def test_committed_figures_are_valid_pngs_on_the_expected_canvas(self) -> None:
         # Rasterized bytes are host-dependent, so the committed figure assets get a
-        # structural check instead: PNG signature, the 8.0x4.5 inch canvas at 160 dpi, and
-        # 8-bit RGBA samples.
+        # structural check instead: PNG signature, the body or opening canvas at 160 dpi,
+        # and 8-bit RGBA samples.
         import struct
 
-        for name, *_ in manuscript.FIGURE_SPECS:
+        for name, _, section in manuscript.FIGURE_SPECS:
             path = manuscript.FIGURES / f"{name}.png"
             self.assertTrue(path.is_file(), f"figure missing: {path.name}")
             data = path.read_bytes()
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", f"not a PNG: {path.name}")
-            self.assertEqual(struct.unpack(">II", data[16:24]), (1280, 720), f"unexpected canvas: {path.name}")
+            expected = (1120, 1120) if section in manuscript.FRONTMATTER_FILES else (1280, 720)
+            self.assertEqual(struct.unpack(">II", data[16:24]), expected, f"unexpected canvas: {path.name}")
             self.assertEqual((data[24], data[25]), (8, 6), f"unexpected PNG format: {path.name}")
 
     def test_figure_bytes_ignore_ambient_rcparams(self) -> None:
@@ -65,7 +77,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
         names = [name for name, *_ in manuscript.FIGURE_SPECS]
         with matplotlib.rc_context():
             matplotlib.rcdefaults()
-            baseline = {name: manuscript.figure_bytes(name, values) for name in names}
+            baseline = {name: manuscript.figure_bytes(name, values, source) for name in names}
         hostile = {
             "font.family": ["serif"],
             "font.size": 14,
@@ -83,7 +95,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
             with self.subTest(hinting=hinting), matplotlib.rc_context({**hostile, "text.hinting": hinting}):
                 before = styling()
                 for name in names:
-                    self.assertEqual(manuscript.figure_bytes(name, values), baseline[name], name)
+                    self.assertEqual(manuscript.figure_bytes(name, values, source), baseline[name], name)
                 self.assertEqual(styling(), before, "figure_bytes leaked rcParams")
 
     def test_template_sections_and_labels_are_valid(self) -> None:
@@ -142,14 +154,37 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(epub.read_bytes()[:2], b"PK")
         self.assertGreater(pdf.stat().st_size, 1000)
 
+    @unittest.skipUnless(shutil.which("pdftotext"), "Poppler pdftotext is needed to inspect physical PDF pages")
+    def test_pdf_cover_and_visual_plates_use_the_first_four_pages(self) -> None:
+        result = subprocess.run(
+            ["pdftotext", "-f", "1", "-l", "6", str(manuscript.publication_path("pdf")), "-"],
+            check=True, text=True, capture_output=True,
+        )
+        pages = result.stdout.split("\f")
+        self.assertEqual(len(pages[:6]), 6)
+        expected = (
+            "The Active Inference Ontology", "Vocabulary portrait", "A directed term network",
+            "A guide to the release data", "Contents", "Abstract",
+        )
+        for page, heading in zip(pages[:6], expected, strict=True):
+            self.assertIn(heading, page)
+        for index, page in enumerate(pages[1:4], start=1):
+            self.assertIn(f"Figure {index}:", page)
+
     def test_rendered_web_and_epub_preserve_links_math_and_figure_alternatives(self) -> None:
         html = manuscript.publication_path("html").read_text(encoding="utf-8")
+        alternative = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
+        self.assertIn(f'alt="{alternative}"', html)
+        self.assertIn('src="data:image/jpeg;base64,', html)
         with zipfile.ZipFile(manuscript.publication_path("epub")) as archive:
             epub = "\n".join(
                 archive.read(name).decode("utf-8")
                 for name in archive.namelist()
                 if name.startswith("EPUB/text/ch") and name.endswith(".xhtml")
             )
+            cover = archive.read("EPUB/text/cover.xhtml").decode("utf-8")
+            self.assertIn(alternative, cover)
+            self.assertIn('aria-labelledby="ontology-cover-title"', cover)
         registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
         for edition, text in (("html", html), ("epub", epub)):
             with self.subTest(edition=edition):
@@ -157,7 +192,11 @@ class ManuscriptPipelineTests(unittest.TestCase):
                 self.assertRegex(text, r'href="[^"]*#ref-gruber1993"')
                 self.assertRegex(text, r'href="[^"]*#sec:methods"')
                 self.assertRegex(text, r'href="[^"]*#eq:ontology-model"')
-                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), 7)
+                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), 10)
+                for role in ("Definition 1", "Definition 2", "Proposition 1"):
+                    self.assertIn(role, text)
+                positions = [text.index(f'id="{label}"') for label in (*manuscript.FRONTMATTER_LABELS, "sec:abstract")]
+                self.assertEqual(positions, sorted(positions))
                 for figure in registry:
                     self.assertIn(f'alt="{figure["metadata"]["alt_text"]}"', text)
 
@@ -181,10 +220,13 @@ class ManuscriptPipelineTests(unittest.TestCase):
         } - {None}
         self.assertTrue(links)
         self.assertLessEqual(links, targets)
-        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), 7)
+        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), 10)
+        for role in ("Definition 1", "Definition 2", "Proposition 1"):
+            self.assertIn(role, text)
         registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
         alternatives = {image.get("descr") for image in document.findall(".//wp:docPr", namespaces)}
-        self.assertEqual(alternatives, {entry["metadata"]["alt_text"] for entry in registry})
+        cover_alt = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
+        self.assertEqual(alternatives, {cover_alt, *(entry["metadata"]["alt_text"] for entry in registry)})
 
     def test_active_lexical_hygiene_is_clean(self) -> None:
         self.assertEqual(manuscript.lexical_hygiene(), [])
