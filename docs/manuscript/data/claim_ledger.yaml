@@ -43,6 +43,15 @@ claims:
       - docs/manuscript/04_results.md
     citations:
       - skos2009
+  - id: claim-directed-curation-mixing
+    claim: Incoming and outgoing mentions are asymmetrically distributed across curation lists, including more incoming Core edges than an outdegree-fixed uniform-target reference would allocate.
+    evidence:
+      - ontology.source.json
+      - scripts/manuscript_analysis.py
+      - docs/manuscript/03_methods.md
+      - docs/manuscript/04_results.md
+    citations:
+      - newman2003
   - id: claim-downstream-label-resolution
     claim: The downstream bridge resolves declared GNN labels only where normalization gives a unique matching label or alias.
     evidence:

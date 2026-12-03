@@ -1,8 +1,9 @@
 # Release Workflow
 
-Use this workflow after changes to ontology source, configured paths, schemas, or
-generated artifacts. The content version and the v2 format contracts are separate.
-Advance the content version when curators approve a new release.
+Use this workflow after changes to the ontology source, configured paths, schemas,
+or ontology projections. Advance the content version when curators approve a
+new release. Use [manuscript publication tags](publication.md) for dated
+manuscript and tooling editions.
 
 ## Prepare and validate
 

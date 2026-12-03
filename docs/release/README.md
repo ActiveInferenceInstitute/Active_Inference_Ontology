@@ -4,6 +4,8 @@
 
 - [Release workflow](workflow.md) explains how to regenerate and validate artifacts
   and publish approved content.
+- [Manuscript publications](publication.md) explains the dated GitHub editions,
+  standalone downloads, and verification.
 - [Version diff](version-diff.md) explains how to review ontology changes by stable ID.
 - [Archive and provenance](archive-and-provenance.md) explains historical snapshots
   and release manifest digests.

@@ -14,14 +14,14 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Arc, Circle, PathPatch
 from matplotlib.path import Path
 
-INK = "#112337"
-PAPER = "#F6EFE1"
-MUTED = "#B9CDDA"
-RULE = "#577487"
-LIST_COLORS = {"Core": "#79D9C8", "Entailed": "#93B5EB", "Supplement": "#EAB477"}
+INK = "#15283A"
+PAPER = "#FAF9F5"
+MUTED = "#425867"
+RULE = "#BBCACD"
+LIST_COLORS = {"Core": "#18766F", "Entailed": "#587AA8", "Supplement": "#B37840"}
 WIDTH, HEIGHT = 14.4, 10.0
 PDF_WIDTH = 7.0
-GRAPH_X, GRAPH_Y, RADIUS = 9.85, 5.13, 3.44
+GRAPH_X, GRAPH_Y, RADIUS = 9.85, 5.13, 3.57
 
 
 def radial_layout(terms: list[dict[str, Any]]) -> tuple[
@@ -62,12 +62,10 @@ def draw_graph(
 ) -> list[tuple[str, int, float, float]]:
     slots, arcs = radial_layout(terms)
     layout = {term["id"]: term["list"] for term in terms}
-    for fraction in (0.38, 0.68, 1.0):
-        ring = Circle(
-            (GRAPH_X, GRAPH_Y), RADIUS * fraction, facecolor="none",
-            edgecolor=RULE, linewidth=0.5, alpha=0.45,
-        )
-        ax.add_patch(ring)
+    ax.add_patch(Circle(
+        (GRAPH_X, GRAPH_Y), RADIUS, facecolor="none",
+        edgecolor=RULE, linewidth=0.48, alpha=0.7,
+    ))
 
     for source_id, target_id in edges:
         start = slots[source_id]
@@ -80,7 +78,7 @@ def draw_graph(
             [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4],
         )
         color = LIST_COLORS.get(layout[source_id], MUTED)
-        ax.add_patch(PathPatch(curve, fill=False, edgecolor=color, linewidth=0.53, alpha=0.32))
+        ax.add_patch(PathPatch(curve, fill=False, edgecolor=color, linewidth=0.55, alpha=0.32))
 
     for term in terms:
         term_id = term["id"]
@@ -96,7 +94,7 @@ def draw_graph(
         rail = Arc(
             (GRAPH_X, GRAPH_Y), rail_size, rail_size,
             theta1=math.degrees(end + gap), theta2=math.degrees(start - gap),
-            color=LIST_COLORS.get(name, MUTED), linewidth=3.2, capstyle="round",
+            color=LIST_COLORS.get(name, MUTED), linewidth=2.7, capstyle="round",
         )
         ax.add_patch(rail)
     return arcs
@@ -131,39 +129,33 @@ def cover_bytes(source: dict[str, Any], fmt: str) -> bytes:
         })
         # Keep the PDF form at page scale for downstream tools that inspect its coordinates.
         scale = PDF_WIDTH / WIDTH if fmt == "pdf" else 1
-        figure = Figure(figsize=(WIDTH * scale, HEIGHT * scale), facecolor=INK)
+        figure = Figure(figsize=(WIDTH * scale, HEIGHT * scale), facecolor=PAPER)
         ax = figure.add_axes((0, 0, 1, 1), xlim=(0, WIDTH), ylim=(0, HEIGHT), aspect="equal")
         ax.set_axis_off()
         arcs = draw_graph(ax, terms, edges, incident)
 
         ax.add_line(Line2D([0.65, WIDTH - 0.65], [9.43, 9.43], color=RULE, linewidth=0.8))
-        ax.add_line(Line2D([5.48, 5.48], [1.18, 9.04], color=RULE, linewidth=0.65))
-        ax.text(0.72, 8.82, "VOCABULARY & GRAPH", color=MUTED, fontsize=15, weight="bold")
-        ax.text(WIDTH - 0.7, 8.95, f"RELEASE {release.upper()}", color=MUTED,
-                fontsize=12, weight="bold", ha="right")
-
-        metrics = (
-            (len(terms), "canonical terms"),
-            (len(edges), "directed mentions"),
-            (len(incident), "terms with a mention edge"),
-        )
-        for index, (value, label) in enumerate(metrics):
-            y = 7.53 - 1.89 * index
-            ax.text(0.69, y, f"{value:,}", color=PAPER, fontsize=52, weight="bold", va="baseline")
-            ax.text(0.74, y - 0.49, label, color=MUTED, fontsize=16, va="baseline")
-        ax.add_line(Line2D([0.72, 4.88], [3.14, 3.14], color=RULE, linewidth=0.65))
-        ax.text(0.72, 2.69, "CURATION LISTS", color=MUTED, fontsize=12, weight="bold")
+        ax.text(0.72, 8.67, "The release graph", color=INK, fontfamily="DejaVu Serif",
+                fontsize=33, weight="bold")
+        ax.text(0.75, 8.12, f"Active Inference Ontology • {release}", color=MUTED, fontsize=14)
+        ax.text(0.69, 6.53, f"{len(edges):,}", color=INK, fontsize=69, weight="bold", va="baseline")
+        ax.text(0.75, 5.94, "directed mentions", color=MUTED, fontsize=19, va="baseline")
+        for x, value, label in ((0.75, len(terms), "Terms"), (2.85, len(incident), "Terms with edges")):
+            ax.text(x, 4.83, f"{value:,}", color=INK, fontsize=30, weight="bold", va="baseline")
+            ax.text(x, 4.38, label, color=MUTED, fontsize=14, va="baseline")
+        ax.add_line(Line2D([0.72, 4.88], [3.71, 3.71], color=RULE, linewidth=0.65))
+        ax.text(0.72, 3.19, "Curation lists", color=INK, fontsize=15, weight="bold")
         for index, (name, count, _, _) in enumerate(arcs):
-            y = 2.25 - 0.42 * index
-            ax.plot([0.73, 0.97], [y, y], color=LIST_COLORS.get(name, MUTED), linewidth=3.0)
-            ax.text(1.12, y, name, color=PAPER, fontsize=14, va="center")
-            ax.text(4.88, y, f"{count:,}", color=PAPER, fontsize=14, ha="right", va="center")
+            y = 2.68 - 0.48 * index
+            ax.plot([0.73, 0.98], [y, y], color=LIST_COLORS.get(name, MUTED), linewidth=2.7)
+            ax.text(1.12, y, name, color=INK, fontsize=14, va="center")
+            ax.text(4.88, y, f"{count:,}", color=INK, fontsize=14, ha="right", va="center")
 
         ax.add_line(Line2D([0.65, WIDTH - 0.65], [1.08, 1.08], color=RULE, linewidth=0.8))
         ax.text(
             0.72, 0.67,
             "One dot per term. Colored arcs mark curation lists. Curves connect mention endpoints.",
-            color=PAPER, fontsize=13,
+            color=INK, fontsize=13,
         )
         ax.text(
             0.72, 0.36,
@@ -181,7 +173,7 @@ def cover_bytes(source: dict[str, Any], fmt: str) -> bytes:
             patch.set_linewidth(patch.get_linewidth() * scale)
 
         output = io.BytesIO()
-        figure.savefig(output, format=fmt, dpi=120, metadata=metadata, facecolor=INK)
+        figure.savefig(output, format=fmt, dpi=120, metadata=metadata, facecolor=PAPER)
     content = output.getvalue()
     if fmt == "svg":
         # SVG path commands are whitespace-separated, including across line breaks.

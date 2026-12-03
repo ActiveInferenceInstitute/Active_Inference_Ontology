@@ -20,6 +20,8 @@ hashes for these files. Use the read-only manuscript gate below to verify
 whether those inputs match your checkout. [Resolved Markdown](output/manuscript/combined.md)
 assembles the opening figures and body in reading order. The PDF renderer
 uses `output/manuscript/pdf.md` for the fixed-page layout.
+For tagged editions and checksum verification, see the
+[GitHub publication guide](../release/publication.md#download-and-verify).
 
 ## Editable source
 

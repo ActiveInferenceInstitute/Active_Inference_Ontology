@@ -1,5 +1,5 @@
 # A Baseline for Auditable Ontology Curation {#sec:conclusion}
 
-The current release gives the Active Inference community a versioned vocabulary with stable identities, traceable descriptive records, a directed lexical graph, and verified publication artifacts. Coverage is uneven across lists and connection prose is concentrated in a small fraction of records. These are measured properties of the snapshot and provide a baseline for future curation.
+The current release links stable term identities to their spreadsheet provenance, connection notes, and published artifacts. Directed mentions concentrate on Core targets even after accounting for list size and when contained label matches are suppressed. Cross-list mentions remain common, and Entailed terms illustrate how records can be visible as targets without contributing notes. Together these findings identify where lexical exposure and documentation warrant separate review.
 
 Downstream consumers can pin the publication, join records by identifier, and inspect the prose behind individual graph edges. Curators can use the same evidence to prioritize missing documentation and review proposed semantic relations. Both uses benefit from keeping the cited vocabulary, its graph projection, and the checks that establish their byte identity available together.

@@ -37,6 +37,7 @@ This index lists the topic pages and related repository references. The
 
 - [Release index](release/README.md)
 - [Release workflow](release/workflow.md) for artifact regeneration and publication.
+- [Manuscript publications](release/publication.md) for GitHub edition tags, assets, and verification.
 - [Version diff](release/version-diff.md) for comparing structured sources by ID.
 - [Archive and provenance](release/archive-and-provenance.md) for historical snapshots and digests.
 - [Migration to export v2](release/migration-v2.md) for consumer changes and historical CSV import.

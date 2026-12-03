@@ -89,9 +89,14 @@ FORBIDDEN_TERMS = (
     tuple((119, 111, 114, 107, 32, 105, 110, 32, 112, 114, 111, 103, 114, 101, 115, 115)),
 )
 HASH_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+VARIABLE_TOKEN = re.compile(r"\{\{([A-Z][A-Z0-9_]*)\}\}")
 MANIFEST_SCHEMA = "active-inference-ontology/manuscript/v2"
 RENDER_SCHEMA = "active-inference-ontology/render/v1"
 FORMATS = ("pdf", "html", "docx", "epub")
+PANDOC_CONTENT_FAILURE = re.compile(
+    r"\[warning\].*(could not fetch resource|could not convert tex math|citeproc: citation .* not found)",
+    re.IGNORECASE,
+)
 
 
 class ManuscriptError(Exception):
@@ -225,6 +230,8 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
         for term in terms
     )
     bridge = json.loads(GNN_BRIDGE.read_text(encoding="utf-8"))
+    analysis = load_local_program(ANALYSIS_PROGRAM)
+    mixing = analysis.mention_mixing(source)
     current = next(item for item in manifest["releases"] if item["version"] == manifest["currentRelease"])
     return {
         "release": source["release"],
@@ -251,7 +258,8 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
             "mentionMismatches": mention_mismatches,
         },
         "gnn": bridge["counts"],
-        "analysis": load_local_program(ANALYSIS_PROGRAM).analysis_variables(source, bridge),
+        "mixing": mixing,
+        "analysis": analysis.analysis_variables(source, bridge, mixing=mixing),
         "missing": report["missing"],
         "source": export["source"],
         "currentRelease": {
@@ -318,6 +326,20 @@ def table_coverage_by_list(values: dict[str, Any]) -> str:
         counts = " | ".join(str(coverage[key]) for key in keys)
         rows.append(f"| {md(name)} | {counts} |")
     return "\n".join(rows) + "\n\n: Populated fields by curation list. {#tbl:coverage-by-list}\n"
+
+
+def table_relation_mixing(values: dict[str, Any]) -> str:
+    mixing = values["mixing"]
+    lists = mixing["lists"]
+    header = "| Source list | " + " | ".join(md(name) for name in lists) + " | Outgoing |"
+    divider = "|---|" + "---:|" * (len(lists) + 1)
+    rows = [header, divider]
+    for name in lists:
+        counts = " | ".join(str(mixing["counts"][name][target]) for target in lists)
+        rows.append(f"| {md(name)} | {counts} | {mixing['outgoing'][name]} |")
+    incoming = " | ".join(str(mixing["incoming"][name]) for name in lists)
+    rows.append(f"| Incoming | {incoming} | {sum(mixing['incoming'].values())} |")
+    return "\n".join(rows) + "\n\n: Directed mention counts by source and target curation list. {#tbl:relation-mixing}\n"
 
 
 def table_relations(values: dict[str, Any]) -> str:
@@ -604,6 +626,9 @@ def variables_for_source(values: dict[str, Any], edition: dict[str, str]) -> dic
         "GNN_UNRESOLVED_COUNT": values["gnn"]["unresolvedDeclaredLabels"],
         "CURRENT_ARTIFACT_COUNT": len(values["currentRelease"]["artifacts"]),
         "HISTORICAL_RELEASE_COUNT": sum(item["status"] == "archived" for item in values["historicalReleases"]),
+        "ARCHIVED_ARTIFACT_COUNT": sum(
+            item["artifactCount"] for item in values["historicalReleases"] if item["status"] == "archived"
+        ),
         "MISSING_TAG": values["missing"]["tag"],
         "MISSING_PRIMARY_DEFINITION": values["missing"]["primaryDefinition"],
         "MISSING_CORRECT_EXAMPLE": values["missing"]["correctExample"],
@@ -612,6 +637,7 @@ def variables_for_source(values: dict[str, Any], edition: dict[str, str]) -> dic
         "TABLE_PROFILE": table_profile(values),
         "TABLE_COMPLETENESS": table_completeness(values),
         "TABLE_COVERAGE_BY_LIST": table_coverage_by_list(values),
+        "TABLE_RELATION_MIXING": table_relation_mixing(values),
         "TABLE_RELATIONS": table_relations(values),
         "TABLE_RELEASES": table_releases(values),
         "TABLE_ARTIFACTS": table_artifacts(values),
@@ -627,7 +653,7 @@ def replace_tokens(text: str, variables: dict[str, Any]) -> str:
             raise ManuscriptError(f"unresolved manuscript variable: {{{{{key}}}}}")
         return str(variables[key])
 
-    resolved = re.sub(r"\{\{([A-Z][A-Z0-9_]*)\}\}", replace, text)
+    resolved = VARIABLE_TOKEN.sub(replace, text)
     # Resolved sections sit one level below the generated figure directory.
     return resolved.replace("](output/figures/", "](../figures/")
 
@@ -666,12 +692,6 @@ def generate(*, check: bool = False, edition_date: str | None = None) -> list[st
     native_config = dict(config, paper={**config["paper"], "date": edition["date"]})
     alternative = cover_alternative(config)
     preamble = latex_preamble()
-    errors.extend(write_text(EDITION_PATH, canonical_json(edition), check=check))
-    errors.extend(write_text(NATIVE_CONFIG, "# Project-resolved config\n" + canonical_json(native_config), check=check))
-    errors.extend(write_text(VARIABLES_PATH, canonical_json(variables), check=check))
-    errors.extend(write_text(REGISTRY_PATH, canonical_json(registry), check=check))
-    errors.extend(write_text(PANDOC_METADATA, canonical_json(metadata), check=check))
-    errors.extend(write_text(PANDOC_PREAMBLE, preamble, check=check))
     pdf = pdf_reader_source(resolved_sections, metadata, values)
     cover = COVER_SVG.relative_to(ROOT).as_posix()
     cover_html = (
@@ -680,26 +700,38 @@ def generate(*, check: bool = False, edition_date: str | None = None) -> list[st
         "</div>\n"
     )
     cover_docx = f'![{alternative}](../figures/{COVER_PNG.name}){{width=94%}}\n'
-    errors.extend(write_text(PANDOC_PDF_SOURCE, pdf, check=check))
-    errors.extend(write_text(PANDOC_HTML_COVER, cover_html, check=check))
-    errors.extend(write_text(PANDOC_DOCX_COVER, cover_docx, check=check))
-    for name, resolved in resolved_sections.items():
-        errors.extend(write_text(RESOLVED / name, resolved, check=check))
     combined = "\n\n".join(resolved_sections.values()).rstrip() + "\n"
-    errors.extend(write_text(RESOLVED / "combined.md", combined, check=check))
+    text_outputs = {
+        EDITION_PATH: canonical_json(edition),
+        NATIVE_CONFIG: "# Project-resolved config\n" + canonical_json(native_config),
+        VARIABLES_PATH: canonical_json(variables),
+        REGISTRY_PATH: canonical_json(registry),
+        PANDOC_METADATA: canonical_json(metadata),
+        PANDOC_PREAMBLE: preamble,
+        PANDOC_PDF_SOURCE: pdf,
+        PANDOC_HTML_COVER: cover_html,
+        PANDOC_DOCX_COVER: cover_docx,
+        RESOLVED / "combined.md": combined,
+        **{RESOLVED / name: resolved for name, resolved in resolved_sections.items()},
+    }
+    # Finish every visual before replacing the edition or any resolved inputs.
+    visual_outputs: dict[Path, bytes] = {}
     portable = check and os.environ.get("MANUSCRIPT_PORTABLE_CHECK") == "1"
     for target in COVER_ASSETS:
         if check and not target.is_file():
             errors.append(f"generated cover is missing: {target.relative_to(ROOT)}")
         elif not portable:
-            data = load_local_program(COVER_PROGRAM).cover_bytes(source, target.suffix[1:])
-            errors.extend(write_bytes(target, data, check=check))
+            visual_outputs[target] = load_local_program(COVER_PROGRAM).cover_bytes(source, target.suffix[1:])
     for name, *_ in FIGURE_SPECS:
         target = FIGURES / f"{name}.png"
         if check and not target.is_file():
             errors.append(f"generated figure is missing: {target.relative_to(ROOT)}")
         elif not portable:
-            errors.extend(write_bytes(target, figure_bytes(name, values, source), check=check))
+            visual_outputs[target] = figure_bytes(name, values, source)
+    for target, content in text_outputs.items():
+        errors.extend(write_text(target, content, check=check))
+    for target, content in visual_outputs.items():
+        errors.extend(write_bytes(target, content, check=check))
     return errors
 
 
@@ -781,7 +813,7 @@ def validate_document_structure() -> list[str]:
     abstract = (RESOLVED / SECTION_FILES[0]).read_text(encoding="utf-8")
     if len(re.findall(r"\b[\w'-]+\b", abstract)) > 300:
         errors.append("abstract exceeds 300 words")
-    if "{{" in resolved or "}}" in resolved:
+    if VARIABLE_TOKEN.search(resolved):
         errors.append("resolved manuscript contains unresolved variables")
     return errors
 
@@ -1411,6 +1443,12 @@ def render_format(fmt: str) -> None:
         if result.returncode:
             detail = (result.stderr or result.stdout).strip().splitlines()
             raise ManuscriptError(f"{fmt} rendering failed: {detail[-1] if detail else 'unknown error'}")
+        content_failure = next(
+            (line.strip() for line in result.stderr.splitlines() if PANDOC_CONTENT_FAILURE.search(line)),
+            None,
+        )
+        if content_failure:
+            raise ManuscriptError(f"{fmt} rendering degraded manuscript content: {content_failure}")
         if not staged.is_file() or staged.stat().st_size == 0:
             raise ManuscriptError(f"{fmt} rendering produced no publication")
         if fmt == "pdf":
