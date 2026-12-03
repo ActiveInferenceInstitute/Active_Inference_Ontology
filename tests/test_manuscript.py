@@ -6,11 +6,14 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from tests.test_ontology import copy_repository
 
@@ -139,6 +142,50 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(epub.read_bytes()[:2], b"PK")
         self.assertGreater(pdf.stat().st_size, 1000)
 
+    def test_rendered_web_and_epub_preserve_links_math_and_figure_alternatives(self) -> None:
+        html = manuscript.publication_path("html").read_text(encoding="utf-8")
+        with zipfile.ZipFile(manuscript.publication_path("epub")) as archive:
+            epub = "\n".join(
+                archive.read(name).decode("utf-8")
+                for name in archive.namelist()
+                if name.startswith("EPUB/text/ch") and name.endswith(".xhtml")
+            )
+        registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
+        for edition, text in (("html", html), ("epub", epub)):
+            with self.subTest(edition=edition):
+                self.assertNotRegex(text, r"\[@[A-Za-z]")
+                self.assertRegex(text, r'href="[^"]*#ref-gruber1993"')
+                self.assertRegex(text, r'href="[^"]*#sec:methods"')
+                self.assertRegex(text, r'href="[^"]*#eq:ontology-model"')
+                self.assertEqual(len(re.findall(r'<math\b[^>]*\bdisplay="block"', text)), 7)
+                for figure in registry:
+                    self.assertIn(f'alt="{figure["metadata"]["alt_text"]}"', text)
+
+    def test_rendered_docx_preserves_bookmarks_math_and_figure_alternatives(self) -> None:
+        with zipfile.ZipFile(manuscript.publication_path("docx")) as archive:
+            document = ElementTree.fromstring(archive.read("word/document.xml"))
+        namespaces = {
+            "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+            "m": "http://schemas.openxmlformats.org/officeDocument/2006/math",
+            "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+        }
+        word = "{" + namespaces["w"] + "}"
+        text = "".join(element.text or "" for element in document.findall(".//w:t", namespaces))
+        self.assertIn("Gruber 1993", text)
+        self.assertNotRegex(text, r"\[@[A-Za-z]")
+        targets = {
+            bookmark.get(word + "name") for bookmark in document.findall(".//w:bookmarkStart", namespaces)
+        }
+        links = {
+            link.get(word + "anchor") for link in document.findall(".//w:hyperlink", namespaces)
+        } - {None}
+        self.assertTrue(links)
+        self.assertLessEqual(links, targets)
+        self.assertEqual(len(document.findall(".//m:oMathPara", namespaces)), 7)
+        registry = json.loads(manuscript.REGISTRY_PATH.read_text(encoding="utf-8"))
+        alternatives = {image.get("descr") for image in document.findall(".//wp:docPr", namespaces)}
+        self.assertEqual(alternatives, {entry["metadata"]["alt_text"] for entry in registry})
+
     def test_active_lexical_hygiene_is_clean(self) -> None:
         self.assertEqual(manuscript.lexical_hygiene(), [])
 
@@ -226,7 +273,9 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             pipeline.sha256(self.tools / "pandoc"),
         )
         required = {
-            "docs/manuscript/config.yaml", "docs/manuscript/preamble.tex",
+            "docs/manuscript/config.yaml", "docs/manuscript/preamble.md",
+            "docs/manuscript/output/manuscript/pandoc.yaml",
+            "docs/manuscript/output/manuscript/preamble.tex",
             "scripts/manuscript.py", "scripts/ontology.py", "requirements-manuscript.txt",
         }
         self.assertTrue(required.issubset({r["path"] for r in receipt["context"]["inputs"]}))
@@ -267,7 +316,8 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         paths = [
             pipeline.MANUSCRIPT / "03_methods.md",
             pipeline.MANUSCRIPT / "references.bib",
-            pipeline.MANUSCRIPT / "preamble.tex",
+            pipeline.MANUSCRIPT / "preamble.md",
+            pipeline.PANDOC_PREAMBLE,
             pipeline.MANUSCRIPT / "config.yaml",
             pipeline.FIGURES / "term_composition.png",
             self.root / "scripts/manuscript.py",

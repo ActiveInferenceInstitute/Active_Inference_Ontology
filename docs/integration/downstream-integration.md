@@ -1,12 +1,15 @@
 # Downstream Integration
 
-Consumers should import the version 2 JSON export and verify its schema before use.
+Import the [v2 JSON export](../../ontology.json) for structured terms and
+relations, or open the [v5 spreadsheet](../../Ontology_v5_May_25_2023.csv) for
+tabular browsing. Pin the repository revision and file digest when consumers need
+reproducible data. See the [release manifest](../release/archive-and-provenance.md#release-manifest).
 
 ## JSON import
 
-After installing the dependencies in [`requirements-ci.txt`](../../requirements-ci.txt),
-run this example from the repository root. It checks the schema and the identity
-of the graph nodes before using them.
+Run this example from the repository root with the dependencies in
+[`requirements-ci.txt`](../../requirements-ci.txt) installed in your Python
+environment. The example verifies the export schema and the graph's node identities.
 
 ```python
 import json
@@ -31,8 +34,9 @@ for edge in data["graph"]["edges"]:
 
 ## JavaScript import
 
-Serve the export over HTTP and update the URL to match where you host it.
-This example checks the export version and graph identities.
+Use the example in a JavaScript module served over HTTP. Set the URL to the
+export's location relative to the page. The example checks the export version
+and graph identities.
 
 ```javascript
 const response = await fetch("../ontology.json");
@@ -61,9 +65,8 @@ Use `terms[].id` for joins, `terms[].term` for display, `aliases` for lookup, an
 The `mentions` relation type records an exact textual reference and must not be
 treated as a stronger semantic assertion.
 
-The CSV is a generated spreadsheet export. Use the [v2 JSON export schema](../../schemas/export-v2.json)
-to validate the JSON before processing it. For the meaning of the individual
-fields, see the [export contract](../reference/json-export-contract.md).
+For the meaning of each field, see the
+[export contract](../reference/json-export-contract.md).
 
 ## Offline term browser
 
@@ -83,9 +86,9 @@ canonical source path, schema, and SHA-256 digest.
 
 Regenerate the file with `python3 scripts/ontology.py site` and verify freshness
 with `python3 scripts/ontology.py site --check`. The editable
-[page template](../../scripts/ontology_site.html) is separate from the generated
-output. After rebuilding release artifacts, run `python3 scripts/ontology.py sync-manifest`
-to record the current release hashes.
+[page template](../../scripts/ontology_site.html) produces the HTML. Follow the
+[release workflow](../release/workflow.md#regenerate-and-validate) to record the
+resulting site digest.
 
 ## GNN vocabulary bridge
 
@@ -99,7 +102,7 @@ not listed in the release manifest.
 | --- | --- |
 | `release` | Content release metadata, copied from the source. |
 | `source`, `export` | The source and export paths plus the SHA-256 digests the document was generated from. |
-| `matchRule` | The deterministic rule used to resolve the declared GNN labels. |
+| `matchRule` | The spelling rule used to resolve declared GNN labels. It casefolds text and strips characters outside `[a-z0-9]`. |
 | `terms` | Every canonical ontology label mapped to `id`, `status`, `tag`, and primary `description`. Join on `id`. |
 | `declared` | The labels declared by GNN's bundled vocabulary (pinned in [`GNN/declared-labels.json`](../../GNN/declared-labels.json)) with `status`, `match`, `id`, and `ontologyTerm`. |
 
@@ -130,13 +133,10 @@ and verify its installation origin, bundled vocabulary digest and URI values,
 parsed term set, and bridge freshness. The `gnn-conformance` workflow job runs
 the same gate. See the [conformance guide](../../.github/GNN.md).
 
-### Declared `obo:` values are not identifiers
+### Declared GNN identifiers
 
-The audited GNN vocabulary declares OBO-style `uri` values such as `obo:ACTO_000001`
-and `obo:TEMP_000016`. No `ACTO` ontology exists in the OBO Foundry registry, the
-Bioregistry, or OLS, and `http://purl.obolibrary.org/obo/ACTO_000001` does not resolve.
-Those values are local placeholders recorded in
-[`GNN/declared-labels.json`](../../GNN/declared-labels.json) for audit only. This bridge
-maps labels to stable `term-*` IDs and never adopts a declared placeholder as an
-identifier.
+Join a resolved GNN entry to the ontology using its stable `id`. GNN's bundled
+OBO-style values, including `obo:ACTO_000001` and `obo:TEMP_000016`, are
+placeholders retained in the [reviewed input](../../GNN/declared-labels.json)
+for auditing the pinned vocabulary.
 

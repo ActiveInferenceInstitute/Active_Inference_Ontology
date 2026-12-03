@@ -1,4 +1,4 @@
-# Abstract {#sec:abstract}
+# Abstract {#sec:abstract .unnumbered}
 
 This article describes the publication-grade data and software pipeline for the Active Inference Ontology. The release contains 429 terms and 238 explicit typed relations across the Core, Entailed, and Supplement lists. The ontology preserves the source prose while making identity, aliases, status, metadata, relations, provenance, schemas, and generated exports explicit. A deterministic command-line pipeline validates the source, produces JSON and CSV artifacts, builds a dependency-free browser, and records release hashes. A template-compatible manuscript layer derives its tables, figures, metrics, and provenance from the same release boundary. This design separates semantic curation from mechanical transformation: existing free-text connections are represented as `mentions`, while stronger relation types remain available for future reviewed curation. The resulting artifact supports machine reuse, human inspection, reproducible regeneration, and explicit quality reporting. We present the source model, graph and integrity formalism, implementation, release results, limitations, and reproducibility procedure. The current release is v5 (May 25, 2023), with source SHA-256 `5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59`.
 
@@ -46,7 +46,7 @@ $$
 \mathcal{O} = (T, R, M, P)
 $$ {#eq:ontology-model}
 
-where $T$ is the finite set of term records, $R$ is the set of typed relation records, $M$ is release and schema metadata, and $P$ is the provenance and integrity record. A term record $t \in T$ contains an opaque identifier, a display label, aliases, status, list, nullable tag, structured definitions, structured examples, raw connection text, and outgoing relations. The source document at `ontology.source.json` is the only editable representation. The CSV, JSON export, browser, and manuscript are derived artifacts.
+In [@eq:ontology-model], $T$ is the finite set of term records, $R$ is the set of typed relation records, $M$ is release and schema metadata, and $P$ is the provenance and integrity record. A term record $t \in T$ contains a stable identifier, display label, aliases, status, list, nullable tag, definitions, examples, connection prose, outgoing relations, and source filename and row. Editors curate terms in `ontology.source.json`. The eight-column CSV reproduces the spreadsheet projection. The structured JSON retains fields such as aliases and relation records for machine use.
 
 The identity rule is explicit:
 
@@ -54,7 +54,7 @@ $$
 \operatorname{id}(t) = i_t, \qquad i_t \in \mathcal{I}, \qquad \operatorname{label}(t) \in \mathcal{L}
 $$ {#eq:term-identity}
 
-where the identifier set $\mathcal{I}$ is validated independently from the label set $\mathcal{L}$. A label rename therefore preserves identity when $i_t$ is unchanged. Labels and aliases are unique case-insensitively across the release. Initial migration identifiers were derived from labels only because no earlier stable identifier field existed; subsequent curation must retain the assigned identifier.
+The validator checks identifier uniqueness independently from the labels in [@eq:term-identity]. It compares labels and aliases after folding case and collapsing whitespace. Migration assigned identifiers from historical display labels because the spreadsheet had no stable identifier column. Subsequent label changes retain the assigned identifier.
 
 ## Relation graph and migration
 
@@ -64,19 +64,23 @@ $$
 G = (V, E), \qquad V = \{i_t : t \in T\}, \qquad E \subseteq V \times \mathcal{R} \times V
 $$ {#eq:typed-graph}
 
-where $\mathcal{R}$ is the configured relation vocabulary. The current release uses only `mentions` edges. During migration, a connection string is searched for exact case-insensitive occurrences of other display labels; each occurrence produces one explicit `mentions` edge after duplicate suppression. No stronger relation is inferred from the text. Self-relations, unknown targets, duplicate edges, invalid identifiers, and unsupported relation types fail validation.
+In [@eq:typed-graph], $\mathcal{R}$ is the configured relation vocabulary. During migration, the converter searches the case-folded connection prose for each other term's canonical label. The characters immediately before and after a match, where present, must be non-word characters. Each distinct matched target yields one directed `mentions` edge per source term. Stronger relation types require separate curation. The validator rejects self-relations, unknown targets, duplicate edges, invalid identifiers, and unsupported relation types.
 
-![Canonical source, validation, export, and publication flow.](../figures/pipeline_provenance.png){#fig:pipeline width=92%}
+The Generalized Notation Notation (GNN) vocabulary bridge is a separate projection for downstream annotation. It compares declared labels against ontology labels and aliases after case folding and removing characters outside ASCII letters and digits. A unique match resolves to the stable term identifier. Labels without a unique match remain explicitly unresolved.
+
+The publication workflow is summarized in [@fig:pipeline].
+
+![Canonical source, validation, export, and publication flow.](../figures/pipeline_provenance.png){#fig:pipeline width=92% alt="Flowchart from source JSON through strict validation and deterministic generation to exports, the graph, the browser, and the manuscript."}
 
 ## Deterministic generation and validation
 
-The generator is a pure transformation of the configured source and release metadata:
+Each artifact is generated from its declared data and generation inputs.
 
 $$
-\operatorname{artifact}_k = F_k(\mathcal{O}, C), \qquad H_k = \operatorname{SHA256}(\operatorname{bytes}(\operatorname{artifact}_k))
+\operatorname{artifact}_k = F_k(D_k, C_k), \qquad H_k = \operatorname{SHA256}(\operatorname{bytes}(\operatorname{artifact}_k))
 $$ {#eq:deterministic-generation}
 
-where $C$ is `ontology.toml`, $F_k$ is the generator for artifact $k$, and $H_k$ is recorded in the release manifest. JSON keys and graph edges are sorted, CSV rows follow source order, and figures use fixed data, styles, dimensions, and metadata. Atomic writes prevent partially written text artifacts from becoming release state.
+In [@eq:deterministic-generation], $D_k$ denotes the data inputs for generator $F_k$ and $C_k$ includes the applicable configuration, template, and toolchain. JSON keys and graph edges are sorted, and CSV rows follow source order. Figure generation fixes data, styles, dimensions, and metadata. Rasterizer and rendering tool versions can affect figure and publication bytes. The release and manuscript manifests record the hashes for their respective artifacts. Atomic replacement prevents readers from seeing partially written text artifacts.
 
 Validation is expressed as a conjunction of configured predicates:
 
@@ -84,17 +88,17 @@ $$
 \operatorname{Valid}(\mathcal{O}, C) = \bigwedge_{p \in \Pi_C} p(\mathcal{O}, C)
 $$ {#eq:validation-predicate}
 
-The predicate set includes JSON shape, required fields, enumerations, identifier and target validity, cross-record uniqueness, source/export equality, CSV and site freshness, manifest paths and hashes, numeric release order, and strict JSON Schema validation with the pinned `jsonschema` dependency [@jsonschema2020]. Core terms require tags, primary definitions, and correct examples; permitted gaps remain reportable for Entailed and Supplement terms.
+The predicates in [@eq:validation-predicate] check JSON shape, required fields, allowed values, identifiers and targets, cross-record uniqueness, byte freshness for the JSON export, CSV, site, and GNN bridge, and manifest paths, hashes, and numeric release order. Strict validation also checks the source, export, and release manifest against their published JSON Schemas with the pinned `jsonschema` dependency [@jsonschema2020]. Core terms require tags, primary definitions, and correct examples. The report counts permitted gaps in Entailed and Supplement terms.
 
 ## Release integrity
 
-For every listed artifact, the manifest must close the path and hash relation:
+For every listed artifact, the manifest binds a resolved release path to a digest.
 
 $$
 \operatorname{ManifestOK}(a) \Longleftrightarrow \operatorname{exists}(a.path) \land \operatorname{SHA256}(a.path) = a.sha256
 $$ {#eq:manifest-integrity}
 
-The current release includes the source, CSV, JSON export, site, three schemas, and validation summary. Historical releases remain immutable archive evidence; their metadata is explicitly marked as not evaluated where the current v2 contract cannot be retroactively established.
+The check in [@eq:manifest-integrity] applies to the source, CSV, JSON export, site, and three schemas listed in the current release manifest. The separate manuscript manifest records inputs and outputs for the resolved source, figures, and four renders. The historical releases retain their archived bytes and digests. Their validation summaries mark the v2 assessment as unevaluated.
 
 
 # Results {#sec:results}
@@ -118,11 +122,11 @@ The generated profile is shown in [@tbl:profile]. The source contains 429 terms,
 
 [@fig:composition] visualizes the list distribution. The largest list is Supplement, while Core and Entailed provide smaller curated subsets. The distribution is descriptive of this release and should not be interpreted as a ranking of scientific importance.
 
-![Terms grouped by curation list in the current release.](../figures/term_composition.png){#fig:composition width=82%}
+![Terms grouped by curation list in the current release.](../figures/term_composition.png){#fig:composition width=82% alt="Horizontal bars show term counts by list. Core=64, Entailed=73, Supplement=292."}
 
 ## Graph structure
 
-The graph contains 238 edges. [@tbl:relations] and [@fig:relations] show that every current edge has type `mentions`. This result is expected from the conservative migration rule: free-text connections are preserved as auditable references without automatic semantic strengthening.
+The graph contains 238 edges. [@tbl:relations] and [@fig:relations] show that every current edge has type `mentions`. Each edge points from the term with the connection record to the named term according to the exact-label rule in [@sec:methods]. The prose remains available for interpretation and curation.
 
 | Relation type | Edges |
 |---|---:|
@@ -131,11 +135,11 @@ The graph contains 238 edges. [@tbl:relations] and [@fig:relations] show that ev
 : Explicit relation types in the current graph. {#tbl:relations}
 
 
-![Distribution of explicit relation types.](../figures/relation_structure.png){#fig:relations width=82%}
+![Distribution of explicit relation types.](../figures/relation_structure.png){#fig:relations width=82% alt="Bar chart of relation counts. mentions=238."}
 
 ## Metadata coverage
 
-The source preserves historical sparsity rather than fabricating values. [@tbl:completeness] reports populated and missing fields. Core terms satisfy the configured required metadata contract, while blank optional metadata in Entailed and Supplement records remains visible in the report. This distinction prevents structural completeness from being confused with content completeness.
+The source preserves historical sparsity rather than fabricating values. [@tbl:completeness] reports populated and missing fields, and [@fig:metadata] compares their coverage. Core terms satisfy the configured required metadata contract, while blank optional metadata in Entailed and Supplement records remains visible in the report. This distinction prevents structural completeness from being confused with content completeness.
 
 | Field | Present | Missing | Coverage |
 |---|---:|---:|---:|
@@ -148,11 +152,13 @@ The source preserves historical sparsity rather than fabricating values. [@tbl:c
 : Field coverage in the source record model. {#tbl:completeness}
 
 
-![Coverage of optional and required descriptive fields.](../figures/metadata_completeness.png){#fig:metadata width=88%}
+![Coverage of optional and required descriptive fields.](../figures/metadata_completeness.png){#fig:metadata width=88% alt="Five bars show the proportion of populated records for tags, primary definitions, both example types, and connection text out of 429 terms."}
 
 ## Release and artifact integrity
 
-The manifest records the release lineage in [@tbl:releases] and current artifact paths and hashes in [@tbl:artifacts]. The historical sequence is retained as v1 through v5, with v5 as the current structured release. [@fig:release] shows the sequence; [@fig:validation] summarizes the current release gates.
+The manifest records release lineage in [@tbl:releases]. [@tbl:artifacts] shows the current artifact paths and SHA-256 prefixes. The manifest stores the full digests. [@fig:release] shows the sequence up to the current structured release, v5. [@fig:validation] summarizes selected integrity checks for the current release.
+
+![Historical release sequence and current validation boundary.](../figures/release_history.png){#fig:release width=88% alt="Timeline of releases in manifest order, beginning with the historical terms list and ending at the structured release v5."}
 
 | Release | Label | Date | State |
 |---|---|---|---|
@@ -178,16 +184,11 @@ The manifest records the release lineage in [@tbl:releases] and current artifact
 : Current-release artifact closure. {#tbl:artifacts}
 
 
-![Historical release sequence and current validation boundary.](../figures/release_history.png){#fig:release width=88%}
-
-![Validation gates applied to the current generated release.](../figures/validation_integrity.png){#fig:validation width=88%}
-
-
 # Discussion {#sec:discussion}
 
-The release makes a useful boundary visible: the ontology is a curated vocabulary artifact with executable integrity guarantees, not a claim that every term or relation has been formally resolved. Stable identifiers and explicit statuses support longitudinal curation. Structured definitions and examples permit downstream applications to distinguish missing data from intentionally nullable fields. Raw connection prose remains available alongside the typed graph, which lets reviewers inspect how each migrated edge was produced.
+The ontology provides a curated vocabulary with executable integrity checks. Stable identifiers and explicit statuses support curation across releases. The structured JSON exports use explicit nulls for absent definitions and examples. Applications can count gaps directly, and reviewers can inspect the preserved connection prose alongside each migrated edge.
 
-The strict pipeline also changes what “reproducible” means for a vocabulary. A reader can reproduce the JSON, CSV, site, figures, tables, and manuscript from the source and pinned configuration. Hashes identify the exact inputs and outputs. The result is stronger than a static download, but it remains bounded by the source content and by the predicates implemented in the validators. Schema validity does not establish conceptual truth, and a passed freshness check does not certify semantic adequacy.
+The pipeline lets a reader regenerate the JSON, CSV, site, figures, tables, and manuscript from recorded inputs and the documented toolchain. The hashes identify the exact published bytes. Reproducing figure and publication bytes depends on the relevant renderer, rasterizer, and fonts. The executable checks establish the structural and integrity properties in [@sec:methods]. Conceptual coverage and relation semantics remain matters for domain review.
 
 ## Limitations
 
@@ -209,20 +210,21 @@ The current release should therefore be used as a documented baseline for commun
 
 # Reproducibility {#sec:reproducibility}
 
-The complete release can be regenerated from a clean checkout with Python 3.11 or later, the pinned dependencies in `requirements-ci.txt` and `requirements-manuscript.txt`, Pandoc, pandoc-crossref, XeLaTeX, and qpdf. The ontology command checks the source and the generated release artifacts.
+Use a disposable checkout from the repository root with Python 3.11 or later, Pandoc and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
-python3 scripts/ontology.py validate --strict
-python3 scripts/ontology.py build --check
-python3 scripts/ontology.py export-csv --check
-python3 scripts/ontology.py site --check
+./run.sh deps
+./run.sh ontology
 ```
 
-Render and verify the publication layer in a disposable checkout. The render command generates the resolved manuscript and figures before creating the four publications.
+The ontology gate includes strict validation of the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. Use `./run.sh gnn` to check conformance against the pinned downstream parser.
+
+![Selected integrity checks applied to the current generated release.](../figures/validation_integrity.png){#fig:validation width=88% alt="Five bars marked PASS summarize checks of the source, JSON export, CSV, browser site, and release manifest."}
+
+The manuscript render regenerates the resolved Markdown and figures, creates PDF, HTML, DOCX, and EPUB files, and verifies the finished artifacts.
 
 ```text
-python3 scripts/manuscript.py render --format all
-python3 scripts/manuscript.py check
+./run.sh render
 ```
 
 The freshness condition for a generated artifact is
@@ -231,13 +233,11 @@ $$
 \operatorname{Fresh}(a) \Longleftrightarrow a_{generated} = F_a(\operatorname{source}, \operatorname{configuration}, \operatorname{toolchain})
 $$ {#eq:freshness}
 
-The manuscript manifest records the source hash, export and release-manifest input hashes, every generated figure and resolved section hash, and the four rendered publication hashes. `check` recomputes those values and fails if a path is missing or a byte sequence differs. The release manifest independently checks the ontology artifacts described in [@sec:methods].
+Use `./run.sh manuscript` to verify stored publications without rendering. The manuscript manifest records the source, export, and release-manifest hashes, each figure and resolved section digest, and the four publication digests with per-format render receipts. The check verifies those hashes and the recorded render inputs. With `MANUSCRIPT_PORTABLE_CHECK=1`, the check verifies stored PNG hashes and figure-input fingerprints while omitting a comparison with newly rasterized PNGs. The equality in [@eq:freshness] applies to a particular generation configuration and toolchain. The release manifest independently checks the ontology artifacts in [@sec:methods].
 
 The regression suite exercises source migration, stable identity, duplicate detection, malformed data, relation targets, schema rejection, release ordering, case-only changes, CSV diagnostics, external migration output, sidecar invocation, and generated-artifact freshness. The manuscript suite adds deterministic figure bytes, source-variable accuracy, label/reference resolution, bibliography completeness, image existence, output smoke checks, manifest tampering, and active lexical hygiene.
 
-The browser artifact at `site/index.html` is dependency-free and includes source provenance, aliases, definitions, examples, status, tags, and incoming and outgoing relation neighborhoods. It is generated from `ontology.json`; the manuscript is generated from the same source and manifest, providing two independent human-facing views of one release boundary. The repository itself is a citable software and data artifact [@activeinferenceontology2023].
+The browser at `site/index.html` embeds the export projection computed directly from `ontology.source.json`. It exposes provenance, aliases, definitions, examples, status, tags, and incoming and outgoing relation neighborhoods. The manuscript derives its release metrics from the same canonical source and the verified release manifest. Cite the published dataset with its version and persistent identifier [@activeinferenceontology2023].
 
 
-# References {#sec:references}
-
-The bibliography is stored in [`references.bib`](../../references.bib) and is processed by Pandoc during rendering. The release validator checks that every cited key exists, that every entry has the required author, title, and year fields, and that type-specific metadata is present for articles, books, datasets, software, and proceedings.
+# References {#sec:references .unnumbered}

@@ -11,23 +11,15 @@
 
 ## Approval criteria
 
-A change is ready to merge when:
-
-- source schema validation passes;
-- Core completeness requirements pass;
-- relation targets and types are valid;
-- generated JSON, CSV, and site are current;
-- release manifest paths, counts, and hashes are current;
-- the report and structured diff have been reviewed;
-- domain claims have evidence when semantics change.
+The source passes [validation](../development/build-and-validation.md#validation-coverage),
+including stable identity, Core completeness, and relation integrity. The
+generated projections and release manifest pass their freshness and integrity
+checks. Reviewers inspect the quality report and [structured diff](../release/version-diff.md).
+Changes in meaning or relation semantics include evidence in the curation proposal.
 
 ## Required checks
 
-```bash
-python3 scripts/ontology.py validate --strict
-python3 scripts/ontology.py report > /tmp/ontology-validation-report.json
-python3 -m unittest discover -s tests -v
-```
-
-Content releases additionally require a v2 source diff, archive review, manifest
-update, and approval by the curator, domain reviewer, and release steward.
+After following the [curation workflow](workflow.md), use the
+[release validation sequence](../release/workflow.md#regenerate-and-validate) and run
+`./run.sh full`. Content releases also require archive review and approval by
+the curator, domain reviewer, and release steward. See [release sign-off](../release/workflow.md#final-sign-off).

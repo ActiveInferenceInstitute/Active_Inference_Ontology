@@ -8,32 +8,30 @@ The generated profile is shown in [@tbl:profile]. The source contains {{TERM_COU
 
 [@fig:composition] visualizes the list distribution. The largest list is Supplement, while Core and Entailed provide smaller curated subsets. The distribution is descriptive of this release and should not be interpreted as a ranking of scientific importance.
 
-![Terms grouped by curation list in the current release.](output/figures/term_composition.png){#fig:composition width=82%}
+![Terms grouped by curation list in the current release.](output/figures/term_composition.png){#fig:composition width=82% alt="Horizontal bars show term counts by list. {{LIST_COUNTS}}."}
 
 ## Graph structure
 
-The graph contains {{RELATION_COUNT}} edges. [@tbl:relations] and [@fig:relations] show that every current edge has type `mentions`. This result is expected from the conservative migration rule: free-text connections are preserved as auditable references without automatic semantic strengthening.
+The graph contains {{RELATION_COUNT}} edges. [@tbl:relations] and [@fig:relations] show that every current edge has type `mentions`. Each edge points from the term with the connection record to the named term according to the exact-label rule in [@sec:methods]. The prose remains available for interpretation and curation.
 
 {{TABLE_RELATIONS}}
 
-![Distribution of explicit relation types.](output/figures/relation_structure.png){#fig:relations width=82%}
+![Distribution of explicit relation types.](output/figures/relation_structure.png){#fig:relations width=82% alt="Bar chart of relation counts. {{RELATION_COUNTS}}."}
 
 ## Metadata coverage
 
-The source preserves historical sparsity rather than fabricating values. [@tbl:completeness] reports populated and missing fields. Core terms satisfy the configured required metadata contract, while blank optional metadata in Entailed and Supplement records remains visible in the report. This distinction prevents structural completeness from being confused with content completeness.
+The source preserves historical sparsity rather than fabricating values. [@tbl:completeness] reports populated and missing fields, and [@fig:metadata] compares their coverage. Core terms satisfy the configured required metadata contract, while blank optional metadata in Entailed and Supplement records remains visible in the report. This distinction prevents structural completeness from being confused with content completeness.
 
 {{TABLE_COMPLETENESS}}
 
-![Coverage of optional and required descriptive fields.](output/figures/metadata_completeness.png){#fig:metadata width=88%}
+![Coverage of optional and required descriptive fields.](output/figures/metadata_completeness.png){#fig:metadata width=88% alt="Five bars show the proportion of populated records for tags, primary definitions, both example types, and connection text out of {{TERM_COUNT}} terms."}
 
 ## Release and artifact integrity
 
-The manifest records the release lineage in [@tbl:releases] and current artifact paths and hashes in [@tbl:artifacts]. The historical sequence is retained as v1 through {{RELEASE_VERSION}}, with v5 as the current structured release. [@fig:release] shows the sequence; [@fig:validation] summarizes the current release gates.
+The manifest records release lineage in [@tbl:releases]. [@tbl:artifacts] shows the current artifact paths and SHA-256 prefixes. The manifest stores the full digests. [@fig:release] shows the sequence up to the current structured release, {{RELEASE_VERSION}}. [@fig:validation] summarizes selected integrity checks for the current release.
+
+![Historical release sequence and current validation boundary.](output/figures/release_history.png){#fig:release width=88% alt="Timeline of releases in manifest order, beginning with the historical terms list and ending at the structured release {{RELEASE_VERSION}}."}
 
 {{TABLE_RELEASES}}
 
 {{TABLE_ARTIFACTS}}
-
-![Historical release sequence and current validation boundary.](output/figures/release_history.png){#fig:release width=88%}
-
-![Validation gates applied to the current generated release.](output/figures/validation_integrity.png){#fig:validation width=88%}

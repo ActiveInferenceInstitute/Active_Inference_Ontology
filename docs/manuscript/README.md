@@ -33,7 +33,22 @@ is the generated input handed to the renderer.
 9. [References](99_references.md) and [bibliography](references.bib)
 
 The [syntax guide](SYNTAX.md) describes section, equation, figure, table, and
-citation conventions. The [preamble guide](preamble.md) describes the LaTeX packages.
+citation conventions. Edit [config.yaml](config.yaml) for publication metadata
+and [preamble.md](preamble.md) for PDF typesetting.
+
+## Upstream Template alignment
+
+The manuscript uses Template's standalone project layout and its
+[manuscript semantics](https://github.com/docxology/template/blob/3f9062541a2c3f10b65ac1cf55ee80c2efaf169d/docs/guides/manuscript-semantics.md).
+The source has numbered Markdown sections, a bibliography, a fenced LaTeX
+preamble, and the upstream `paper`, `authors`, and `render.formats` configuration
+keys. The figure registry binds each label, file, caption, and alternative text
+to its source section. Run the [pinned Template renderer and PDF validator](TEMPLATE.md)
+to produce and verify the native editions in a separate output directory.
+
+The local renderer projects the same source to standalone Pandoc inputs and
+resolves Pandoc-crossref labels before citeproc handles bibliography citations.
+Local PDFs use citeproc and XeLaTeX. Template's native PDF uses natbib.
 
 ## Commands
 
@@ -45,11 +60,12 @@ the same read-only gate.
 ./run.sh render            # render --format all, then check (Pandoc, pandoc-crossref, XeLaTeX, qpdf)
 ```
 
-The underlying commands are `python3 scripts/manuscript.py` with the subcommands
+The underlying CLI is `scripts/manuscript.py` with the subcommands
 `generate`, `manifest`, `render --format all`, `validate --strict`, and `check`.
 
 The source sections contain `{{VARIABLE}}` markers. The generator resolves them
-into `output/manuscript/` and computes PNG figures in `output/figures/`.
+into `output/manuscript/`, derives `pandoc.yaml` and `preamble.tex` for the
+local renderer, and computes PNG figures in `output/figures/`.
 The `active-inference-ontology/manuscript/v2` manifest closes over the expected
 inputs and generated outputs, including byte counts, SHA-256 values, and
 figure-input digests.
@@ -67,38 +83,42 @@ in a separate disposable copy; never synthesize receipts from existing output
 hashes. `./run.sh manuscript` checks existing evidence without regeneration;
 `./run.sh render` renders all formats and then checks.
 
-Local `generate --check` compares figure bytes directly. Set
-`MANUSCRIPT_PORTABLE_CHECK=1` on hosts with different rasterizers. The portable
-check skips local PNG rasterization and still verifies the figure files, registry
-fingerprints, generated text, render receipts, and artifact hashes during
-`./run.sh manuscript`. Preserve existing artifact edits. Publication requires
-separate integration custody. The root ontology pipeline remains the canonical
-content and release gate.
-
 ## Rendering from a disposable checkout
-
-Install the pinned Python dependencies with `./run.sh deps`. Use compatible
-Pandoc and pandoc-crossref releases, and install XeLaTeX and qpdf for PDF. The
-render receipts record the exact versions and executable hashes used for the
-stored formats. Pandoc 3.13 and pandoc-crossref 0.3.26 are compatible with this
-manuscript. TeX and qpdf versions can affect the resulting PDF bytes.
 
 Run the release checks and renderer in the disposable checkout after regenerating
 any ontology inputs that changed.
 
 ```bash
+python3 -m venv .venv
+./run.sh deps
 ./run.sh ontology
 ./run.sh render
 ```
 
 `render` regenerates the resolved Markdown and figures, renders all four formats,
-and verifies the finished artifacts. Use `python3 scripts/manuscript.py render
+and verifies the finished artifacts. Use `.venv/bin/python scripts/manuscript.py render
 --format html` for a format-specific preview. To qualify a publication, run the
 full render and review the resulting artifacts and receipts together.
 
-For a supplemental scan of the rendered PDF, follow the
-[pinned Template PDF validation guide](https://github.com/docxology/template/blob/8b2af45ba858e8419e1d9452610c261344ee8e6c/docs/modules/pdf-validation.md).
-Run its standalone `pdf` command from the Template checkout with the absolute
-path to [the stored PDF](output/pdf/active_inference_ontology.pdf).
-Use this repository's `./run.sh manuscript` to verify the generated inputs and
-the render receipts for all four formats.
+## Toolchain
+
+Install Pandoc and a pandoc-crossref executable built for that exact Pandoc
+release. The verified pair is [Pandoc 3.12.1](https://github.com/jgm/pandoc/releases/tag/3.12.1)
+and [pandoc-crossref 0.3.26](https://github.com/lierdakil/pandoc-crossref/releases/tag/v0.3.26).
+Check `pandoc --version` and `pandoc-crossref --version`. Install XeLaTeX and
+qpdf for PDF output. The receipt records executable versions and hashes. TeX
+and qpdf versions can affect the resulting PDF bytes.
+
+## Verification and provenance
+
+Use `./run.sh manuscript` to verify the generated inputs and all four render
+receipts. The regression suite also checks internal links, bibliography
+citations, equations, and figure alternatives in HTML, DOCX, and EPUB.
+The standalone HTML uses embedded images and MathML. The PDF is an
+untagged typeset edition.
+
+Figure generation uses Matplotlib's built-in defaults and the settings pinned
+in the renderer to isolate the output from local style overrides. When host
+rasterizers differ, `MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript` skips
+new rasterization. The check still verifies each stored figure and its hash,
+registry fingerprints, generated text, and render receipts.
