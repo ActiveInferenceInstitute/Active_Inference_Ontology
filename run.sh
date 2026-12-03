@@ -30,7 +30,7 @@ usage: ./run.sh [ARM ...]
 With no arm, ./run.sh runs the fast inner-loop selection.
 
 Arms (each runs the same command the public workflow runs):
-  deps        install the pinned dependencies in one locked install
+  deps        install the pinned gate and manuscript dependencies
   lint        static analysis (ruff, policy in ruff.toml)
   ontology    ontology contract and generated-artifact gates
   fast        regression subset without the publication layer (inner loop)
@@ -100,7 +100,7 @@ arm_gnn() {
 }
 
 arm_bench() {
-  "$PY" scripts/report_gate.py "$@"
+  "$PY" scripts/report_gate.py
 }
 
 arm_all() {
@@ -132,13 +132,12 @@ if [[ "${1:-}" == "--arms" ]]; then
 fi
 
 unknown=()
-for raw in "$@"; do
-  name="${raw%%=*}"
+for arm in "$@"; do
   found=0
   for known in "${ARMS[@]}"; do
-    [[ "$name" == "$known" ]] && found=1 && break
+    [[ "$arm" == "$known" ]] && found=1 && break
   done
-  [[ $found -eq 1 ]] || unknown+=("$raw")
+  [[ $found -eq 1 ]] || unknown+=("$arm")
 done
 if [[ ${#unknown[@]} -gt 0 ]]; then
   printf '%s: unknown arm(s): %s\n\n' "$PROG" "${unknown[*]}" >&2
@@ -148,5 +147,5 @@ fi
 
 for arm in "$@"; do
   printf '\n==> ./run.sh %s\n' "$arm"
-  "arm_${arm%%=*}"
+  "arm_${arm}"
 done

@@ -6,46 +6,46 @@
     {
       "arm": "deps",
       "status": "pass",
-      "wall_seconds": 1.08
+      "wall_seconds": 0.58
     },
     {
       "arm": "lint",
       "status": "pass",
-      "wall_seconds": 0.04
+      "wall_seconds": 0.07
     },
     {
       "arm": "ontology",
       "status": "pass",
-      "wall_seconds": 1.3
+      "wall_seconds": 1.69
     },
     {
       "arm": "manuscript",
       "status": "pass",
-      "wall_seconds": 1.38
+      "wall_seconds": 1.99
     },
     {
       "arm": "full",
       "status": "pass",
-      "wall_seconds": 17.95
+      "wall_seconds": 27.66
     },
     {
       "arm": "docs",
       "status": "pass",
-      "wall_seconds": 0.27
+      "wall_seconds": 0.46
     },
     {
       "arm": "fast",
       "status": "pass",
-      "wall_seconds": 3.29
+      "wall_seconds": 6.77
     },
     {
       "arm": "gnn",
       "status": "pass",
-      "wall_seconds": 8.3
+      "wall_seconds": 3.93
     }
   ],
   "counts": {
-    "regression_tests": 69,
+    "regression_tests": 82,
     "terms": 429
   },
   "excluded_arms": {
@@ -53,10 +53,10 @@
     "bench": "measures the other arms; measuring itself is meaningless",
     "render": "needs the Pandoc/XeLaTeX/qpdf toolchain and rewrites publication bytes"
   },
-  "generated": "2026-12-01T01:57:21+00:00",
+  "generated": "2026-12-03T17:09:22+00:00",
   "host": {
     "machine": "x86_64",
-    "python": "3.12.16",
+    "python": "3.12.14",
     "system": "Linux"
   },
   "measured_arms": [
@@ -78,33 +78,32 @@ metadata block above and the tables below are written by that script, and
 `./run.sh docs` fails when the recorded arm list or counts drift from the
 repository.
 
-- Measured: 2026-12-01T01:57:21+00:00
-- Host: Linux x86_64, Python 3.12.16
+- Measured: 2026-12-03T17:09:22+00:00
+- Host: Linux x86_64, Python 3.12.14
 
 ## Arms
 
 | Arm | Public job | Wall time (s) | Result | Runs |
 | --- | --- | ---: | --- | --- |
-| `deps` | local | 1.08 | pass | one locked install of `requirements-manuscript.txt` (warm re-run) |
-| `lint` | gate | 0.04 | pass | `ruff check`, policy in `ruff.toml` |
-| `ontology` | gate | 1.30 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
-| `manuscript` | gate | 1.38 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
-| `full` | gate | 17.95 | pass | `python -m unittest discover -s tests -v` |
-| `docs` | gate | 0.27 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
-| `fast` | local | 3.29 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
-| `gnn` | gnn-conformance | 8.30 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
+| `deps` | gate | 0.58 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
+| `lint` | gate | 0.07 | pass | `ruff check`, policy in `ruff.toml` |
+| `ontology` | gate | 1.69 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
+| `manuscript` | gate | 1.99 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
+| `full` | gate | 27.66 | pass | `python -m unittest discover -s tests -v` |
+| `docs` | gate | 0.46 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
+| `fast` | local | 6.77 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
+| `gnn` | gnn-conformance | 3.93 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
 
 Wall time is one run per arm on the host above, including the interpreter
 startup of each command in the arm. It is a measurement, not a budget.
-`deps` is a warm re-run of a satisfied install; arms that acquire a package
-(`gnn`) are measured after that package is removed but keep the host's pip
-cache, so a first run on a new machine also pays the download.
+`deps` and `gnn` use the active environment and its package cache. A cold
+environment also pays the cost of downloading and installing dependencies.
 
 ## Counts
 
 | Measurement | Value | Source |
 | --- | ---: | --- |
-| Regression tests | 69 | `unittest` discovery in a child interpreter |
+| Regression tests | 82 | `unittest` discovery in a child interpreter |
 | Source terms | 429 | `ontology.source.json` |
 
 ## Not measured here

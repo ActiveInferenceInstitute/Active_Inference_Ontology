@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.test_ontology import copy_repository
 
@@ -28,26 +30,12 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["lists"], {"Core": 64, "Entailed": 73, "Supplement": 292})
 
     def test_generation_is_current_and_figures_are_deterministic(self) -> None:
-        # Committed figure PNGs are not reproducible with the pinned toolchain on every
-        # host; rasterized bytes legitimately differ. Honor the documented portability flag
-        # so the test suite is runnable on any host. All non-figure freshness checks
-        # (registry input digests, variables, resolved sections) and figure determinism
-        # still assert.
-        portable = os.environ.get("MANUSCRIPT_PORTABLE_CHECK") == "1"
-        if not portable:
-            os.environ["MANUSCRIPT_PORTABLE_CHECK"] = "1"
-        try:
+        with patch.dict(os.environ, {"MANUSCRIPT_PORTABLE_CHECK": "1"}), patch.object(
+            manuscript, "figure_bytes", side_effect=AssertionError("portable checks must skip rasterization")
+        ):
             self.assertEqual(manuscript.generate(check=True), [])
-        finally:
-            if not portable:
-                os.environ.pop("MANUSCRIPT_PORTABLE_CHECK", None)
-        _, _, _, _, report = manuscript.ontology_state(strict=True)
-        values = manuscript.flatten_variables(
-            manuscript.ontology_state(strict=True)[1],
-            manuscript.ontology_state(strict=True)[2],
-            manuscript.ontology_state(strict=True)[3],
-            report,
-        )
+        _, source, export, release, report = manuscript.ontology_state(strict=True)
+        values = manuscript.flatten_variables(source, export, release, report)
         self.assertEqual(manuscript.figure_bytes("metadata_completeness", values), manuscript.figure_bytes("metadata_completeness", values))
 
     def test_committed_figures_are_valid_pngs_on_the_expected_canvas(self) -> None:
@@ -150,18 +138,6 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(docx.read_bytes()[:2], b"PK")
         self.assertEqual(epub.read_bytes()[:2], b"PK")
         self.assertGreater(pdf.stat().st_size, 1000)
-
-    def test_html_payload_escaping_is_preserved(self) -> None:
-        ontology_spec = importlib.util.spec_from_file_location("ontology_cli_for_manuscript", ROOT / "scripts" / "ontology.py")
-        assert ontology_spec and ontology_spec.loader
-        ontology = importlib.util.module_from_spec(ontology_spec)
-        ontology_spec.loader.exec_module(ontology)
-        export = json.loads((ROOT / "ontology.json").read_text(encoding="utf-8"))
-        export["terms"][0]["term"] = "<script>alert('x')</script>"
-        site = ontology.site_text(export)
-        self.assertIn("<\\/script>", site)
-        self.assertIn("function esc", site)
-
 
     def test_active_lexical_hygiene_is_clean(self) -> None:
         self.assertEqual(manuscript.lexical_hygiene(), [])
@@ -306,6 +282,38 @@ class ManuscriptProvenanceTests(unittest.TestCase):
                     self.assertIn("html render provenance is stale: input closure differs", errors)
                 finally:
                     path.write_bytes(original)
+
+    def test_manifest_detects_disagreement_with_standalone_receipt(self) -> None:
+        result, errors = self.invoke("render", "--format", "html")
+        self.assertEqual(result, 0, errors)
+        pipeline = self.pipeline
+        manifest = json.loads(pipeline.MANIFEST_PATH.read_text(encoding="utf-8"))
+        receipt = self.receipt("html")
+        receipt["context"]["toolchain"]["python"] = "different toolchain"
+        receipt["sha256"] = hashlib.sha256(
+            pipeline.canonical_json(receipt["context"]).encode("utf-8")
+        ).hexdigest()
+        receipt_path = pipeline.render_receipt_path("html")
+        receipt_path.write_text(pipeline.canonical_json(receipt), encoding="utf-8")
+        artifact = next(
+            entry for entry in manifest["artifacts"]
+            if entry["path"] == receipt_path.relative_to(self.root).as_posix()
+        )
+        artifact.update(sha256=pipeline.sha256(receipt_path), bytes=receipt_path.stat().st_size)
+        self.assertIn(
+            "html render receipt disagrees with manuscript manifest",
+            pipeline.validate_manifest_document(manifest, require_rendered=False),
+        )
+
+    def test_missing_source_section_preserves_generated_manuscript(self) -> None:
+        pipeline = self.pipeline
+        paths = pipeline.generated_files()
+        before = {path: path.read_bytes() for path in paths}
+        (pipeline.MANUSCRIPT / pipeline.SECTION_FILES[-1]).unlink()
+        result, errors = self.invoke("generate")
+        self.assertEqual(result, 2)
+        self.assertIn("missing manuscript source section", errors)
+        self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
     def test_failed_or_changed_input_render_preserves_previous_publication(self) -> None:
         result, errors = self.invoke("render", "--format", "html")

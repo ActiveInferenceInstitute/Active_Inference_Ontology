@@ -3,17 +3,17 @@
     {
       "bytes": 5203,
       "path": "docs/manuscript/data/manuscript_variables.json",
-      "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+      "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
     },
     {
       "bytes": 2469,
       "path": "docs/manuscript/output/figures/figure_registry.json",
-      "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+      "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
     },
     {
-      "bytes": 20557,
+      "bytes": 20607,
       "path": "docs/manuscript/output/manuscript/combined.md",
-      "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+      "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
     },
     {
       "bytes": 1429,
@@ -38,7 +38,7 @@
     {
       "bytes": 3845,
       "path": "docs/manuscript/output/manuscript/04_results.md",
-      "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+      "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
     },
     {
       "bytes": 2251,
@@ -51,9 +51,9 @@
       "sha256": "a17eb32e88a547522f55485249eac5d2433bcf99e7d222fe467bfd89313254cd"
     },
     {
-      "bytes": 2283,
+      "bytes": 2333,
       "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-      "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+      "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
     },
     {
       "bytes": 373,
@@ -91,44 +91,44 @@
       "sha256": "4cfc2ec82370d7810b5631d9fc3acea7d740f5e142a8f83c764e85988fc3a672"
     },
     {
-      "bytes": 295627,
+      "bytes": 295675,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf",
-      "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
+      "sha256": "a27791ad6efe6c512fce31dae095371404596b4a678cf0c95fc1e895ac405994"
     },
     {
-      "bytes": 9200,
+      "bytes": 9204,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf.render.json",
-      "sha256": "35b2261e47b5fae7e0086c7884528c06bc482d80df0e735b4ab2daee0b132310"
+      "sha256": "954d9f2975621f5d5fbc51fd7b27dd42044c7f87f0d2b83cc6a7e3f2a69890d2"
     },
     {
-      "bytes": 311920,
+      "bytes": 311959,
       "path": "docs/manuscript/output/html/active_inference_ontology.html",
-      "sha256": "5dc5bff1d781a3a5aac1b7095eb3087aa205dca245be4e6b1c82f14526c73b73"
+      "sha256": "d79c188dc6b85ce150a11f204cd3bb9d347002ab95d28daa53378e25dec4b5bc"
     },
     {
       "bytes": 8807,
       "path": "docs/manuscript/output/html/active_inference_ontology.html.render.json",
-      "sha256": "9b7da33167a7bb178e6a427a3d10c6cf97edb4dbcdd1b1feca930edfc3066fc8"
+      "sha256": "c9f14540fe72fb571ff1bf12a6a25b005c000e80a9d0a5ffddf75ee3de1105af"
     },
     {
-      "bytes": 186368,
+      "bytes": 186399,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx",
-      "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
+      "sha256": "1b39e13c30eb21ae0088ecc93390aca0477b93a073b6919d2d4a02c85f21c365"
     },
     {
       "bytes": 8779,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx.render.json",
-      "sha256": "f7fdc0ed1186a7e547084361d0fcf35f868d26534ce46aa4f3380e1974f9f48d"
+      "sha256": "4175996b97050cb29c02a473f64a8740c62e10cfe2fdb9d5488be2fe6e1fe1c7"
     },
     {
-      "bytes": 182964,
+      "bytes": 183005,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub",
-      "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
+      "sha256": "c1a8f2500840ee29450777725fed68ebb62238b5363a9bafa4b161c9049c56c2"
     },
     {
       "bytes": 8779,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub.render.json",
-      "sha256": "57663f4669a9b7b91dff920aea8f6e687c248d6bf3778bdc110210ad2abe6067"
+      "sha256": "635aa3f84b228486cad8de1df5241da4e8676810437d519010fcdab268dd7f45"
     }
   ],
   "counts": {
@@ -187,7 +187,7 @@
     },
     {
       "path": "docs/manuscript/07_reproducibility.md",
-      "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+      "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
     },
     {
       "path": "docs/manuscript/99_references.md",
@@ -203,11 +203,11 @@
     },
     {
       "path": "docs/manuscript/data/manuscript_variables.json",
-      "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+      "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
     },
     {
       "path": "docs/manuscript/output/figures/figure_registry.json",
-      "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+      "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
     },
     {
       "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -251,7 +251,7 @@
     },
     {
       "path": "docs/manuscript/output/manuscript/04_results.md",
-      "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+      "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
     },
     {
       "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -263,7 +263,7 @@
     },
     {
       "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-      "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+      "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
     },
     {
       "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -271,7 +271,7 @@
     },
     {
       "path": "docs/manuscript/output/manuscript/combined.md",
-      "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+      "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
     },
     {
       "path": "docs/manuscript/preamble.tex",
@@ -295,7 +295,7 @@
     },
     {
       "path": "releases.json",
-      "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+      "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
     },
     {
       "path": "requirements-ci.txt",
@@ -319,11 +319,11 @@
     },
     {
       "path": "scripts/manuscript.py",
-      "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+      "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
     },
     {
       "path": "scripts/ontology.py",
-      "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+      "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
     }
   ],
   "release": {
@@ -400,7 +400,7 @@
           },
           {
             "path": "docs/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/99_references.md",
@@ -416,11 +416,11 @@
           },
           {
             "path": "docs/manuscript/data/manuscript_variables.json",
-            "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+            "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
           },
           {
             "path": "docs/manuscript/output/figures/figure_registry.json",
-            "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+            "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
           },
           {
             "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -464,7 +464,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/04_results.md",
-            "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+            "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
           },
           {
             "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -476,7 +476,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -484,7 +484,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/combined.md",
-            "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+            "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
           },
           {
             "path": "docs/manuscript/preamble.tex",
@@ -508,7 +508,7 @@
           },
           {
             "path": "releases.json",
-            "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+            "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
           },
           {
             "path": "requirements-ci.txt",
@@ -532,11 +532,11 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+            "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
           },
           {
             "path": "scripts/ontology.py",
-            "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+            "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
           }
         ],
         "toolchain": {
@@ -546,7 +546,7 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
           "tools": {
             "pandoc": {
               "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
@@ -560,12 +560,12 @@
         }
       },
       "output": {
-        "bytes": 186368,
+        "bytes": 186399,
         "path": "docs/manuscript/output/docx/active_inference_ontology.docx",
-        "sha256": "7d4b7873d8fb6dad2858f79664865bdbd75c79feb1242cbe11634071a865fcfd"
+        "sha256": "1b39e13c30eb21ae0088ecc93390aca0477b93a073b6919d2d4a02c85f21c365"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "15466ee7f8145b7b99c48c70b44c8ff543ab395a62144dd3f020a07bb13c329a"
+      "sha256": "c30e64e2c4bdf083de4c984f484f9b30c66fa4127327e3c690318a5224fbd841"
     },
     "epub": {
       "context": {
@@ -635,7 +635,7 @@
           },
           {
             "path": "docs/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/99_references.md",
@@ -651,11 +651,11 @@
           },
           {
             "path": "docs/manuscript/data/manuscript_variables.json",
-            "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+            "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
           },
           {
             "path": "docs/manuscript/output/figures/figure_registry.json",
-            "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+            "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
           },
           {
             "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -699,7 +699,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/04_results.md",
-            "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+            "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
           },
           {
             "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -711,7 +711,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -719,7 +719,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/combined.md",
-            "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+            "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
           },
           {
             "path": "docs/manuscript/preamble.tex",
@@ -743,7 +743,7 @@
           },
           {
             "path": "releases.json",
-            "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+            "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
           },
           {
             "path": "requirements-ci.txt",
@@ -767,11 +767,11 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+            "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
           },
           {
             "path": "scripts/ontology.py",
-            "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+            "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
           }
         ],
         "toolchain": {
@@ -781,7 +781,7 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
           "tools": {
             "pandoc": {
               "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
@@ -795,12 +795,12 @@
         }
       },
       "output": {
-        "bytes": 182964,
+        "bytes": 183005,
         "path": "docs/manuscript/output/epub/active_inference_ontology.epub",
-        "sha256": "cefc465893b8d0d0c23e5df0397060b069e511615b88bda8b5ab08bfbe458f1c"
+        "sha256": "c1a8f2500840ee29450777725fed68ebb62238b5363a9bafa4b161c9049c56c2"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "daa0f60e1d4656f94fdd657b4a0a6c14b3d695a4f279c52651dfce4ad5def536"
+      "sha256": "b254d94451a73a3c0aab6e05afefac8d6da0b53c42067c796297ed1dfae9f0f6"
     },
     "html": {
       "context": {
@@ -871,7 +871,7 @@
           },
           {
             "path": "docs/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/99_references.md",
@@ -887,11 +887,11 @@
           },
           {
             "path": "docs/manuscript/data/manuscript_variables.json",
-            "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+            "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
           },
           {
             "path": "docs/manuscript/output/figures/figure_registry.json",
-            "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+            "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
           },
           {
             "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -935,7 +935,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/04_results.md",
-            "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+            "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
           },
           {
             "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -947,7 +947,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -955,7 +955,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/combined.md",
-            "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+            "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
           },
           {
             "path": "docs/manuscript/preamble.tex",
@@ -979,7 +979,7 @@
           },
           {
             "path": "releases.json",
-            "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+            "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
           },
           {
             "path": "requirements-ci.txt",
@@ -1003,11 +1003,11 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+            "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
           },
           {
             "path": "scripts/ontology.py",
-            "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+            "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
           }
         ],
         "toolchain": {
@@ -1017,7 +1017,7 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
           "tools": {
             "pandoc": {
               "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
@@ -1031,12 +1031,12 @@
         }
       },
       "output": {
-        "bytes": 311920,
+        "bytes": 311959,
         "path": "docs/manuscript/output/html/active_inference_ontology.html",
-        "sha256": "5dc5bff1d781a3a5aac1b7095eb3087aa205dca245be4e6b1c82f14526c73b73"
+        "sha256": "d79c188dc6b85ce150a11f204cd3bb9d347002ab95d28daa53378e25dec4b5bc"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "77d94714ca56dc4a70db1fd01ad2d0a3942f0eb4a19fbaa8e24d96607522b30b"
+      "sha256": "98c88120c9124d5d3c1747287225f58abfbb1b7eaebff1cf5f8f5d5773022406"
     },
     "pdf": {
       "context": {
@@ -1107,7 +1107,7 @@
           },
           {
             "path": "docs/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/99_references.md",
@@ -1123,11 +1123,11 @@
           },
           {
             "path": "docs/manuscript/data/manuscript_variables.json",
-            "sha256": "99e4c853fb8b1fa315326d2de9cdea9a8595f3404c371f81d1ec15f8bec5f617"
+            "sha256": "497cec60dd369ed655ee39859081d83129a6d3683d1cb6f9baf68fba8e21d5e0"
           },
           {
             "path": "docs/manuscript/output/figures/figure_registry.json",
-            "sha256": "23a0e36991d7fba6c28fff25b983763636331e65f46978c198db07540295028b"
+            "sha256": "3c8216155dafbfe67bb61149a1820a3964431b55d69e25a274d7e9036159eae1"
           },
           {
             "path": "docs/manuscript/output/figures/metadata_completeness.png",
@@ -1171,7 +1171,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/04_results.md",
-            "sha256": "efb8e299866fcd63ef8f1e13d34858235edc37dc07b800262a4339029aedc145"
+            "sha256": "6432e512068a4d778b51460da87b62a56d26792258670b946a7b1b8cab5d658e"
           },
           {
             "path": "docs/manuscript/output/manuscript/05_discussion.md",
@@ -1183,7 +1183,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/07_reproducibility.md",
-            "sha256": "86d0f55d900cfb084065320b45dc39c5b97eedf0cb0b4bfb3e06ad578ff0ffc0"
+            "sha256": "abb1b8525a1bfb1ed344e5cbd1167d423ad12565214000cde51dd789169281cc"
           },
           {
             "path": "docs/manuscript/output/manuscript/99_references.md",
@@ -1191,7 +1191,7 @@
           },
           {
             "path": "docs/manuscript/output/manuscript/combined.md",
-            "sha256": "82e18546c1bf9a605f459424602013f4f153e757b608482768b6369fd5529888"
+            "sha256": "46985cbcec11bc838c913b028369572360b68b038270b5699be56cb78812a149"
           },
           {
             "path": "docs/manuscript/preamble.tex",
@@ -1215,7 +1215,7 @@
           },
           {
             "path": "releases.json",
-            "sha256": "5013713726d3bf38361eb6d8440c74d0d75d3fff6b16fdf933009411cf359a48"
+            "sha256": "8376c05bde3bf69bdcaf3c5c0d96b3219fc14dd8f8057e8082fbd00128990b8a"
           },
           {
             "path": "requirements-ci.txt",
@@ -1239,11 +1239,11 @@
           },
           {
             "path": "scripts/manuscript.py",
-            "sha256": "193b0abc726d1433ff1947622590a2bcff523928949fc394d979dc6901503250"
+            "sha256": "f9ca39773f1ed9d57f8bfac256baeb8b840c161ef06fe058ce265259205dfc08"
           },
           {
             "path": "scripts/ontology.py",
-            "sha256": "e9f42254d9455c9d44c4a49754b28df07fdc084991cf75ae5c03f474bf9436ed"
+            "sha256": "8aad79b92024e17dbea0f6a195601777bb07e6071b460d04693999adb5d2a306"
           }
         ],
         "toolchain": {
@@ -1253,7 +1253,7 @@
             "matplotlib": "3.11.2"
           },
           "platform": "Linux/x86_64",
-          "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+          "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
           "tools": {
             "pandoc": {
               "sha256": "8d24593ab72a499f0b6b6a7e1eea7ba930eba715e17a0c1642393c44d3fa23d5",
@@ -1264,23 +1264,23 @@
               "version": "pandoc-crossref v0.3.26 git commit UNKNOWN (UNKNOWN) built with Pandoc v3.12.1, pandoc-types v1.23.1.2 and GHC 9.8.4"
             },
             "qpdf": {
-              "sha256": "10fc302c4ca9860f24b8d2cb7f8a4cc454ba59d4a91e7a8e40f6b2c229486df7",
-              "version": "qpdf version 11.9.0"
+              "sha256": "30b2389c3ed0ba73434244fff5b149d4d919279ea7a8c3b1cd9fc25f57ec1792",
+              "version": "qpdf version 12.2.0"
             },
             "xelatex": {
-              "sha256": "6cf6e1f1e70406cc61dde25fe38b5bd758324e32fe6b5e6d92e34bb6048bae04",
-              "version": "XeTeX 3.141592653-2.6-0.999995 (TeX Live 2023/Debian)"
+              "sha256": "f55d68533cce6f5d55d0e9c0158f8a2acc804d58025f0066fc774b7edb535b01",
+              "version": "XeTeX 3.141592653-2.6-0.999996 (TeX Live 2025/dev/Debian)"
             }
           }
         }
       },
       "output": {
-        "bytes": 295627,
+        "bytes": 295675,
         "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf",
-        "sha256": "815eea2fa59dae016aca4822b16776483f631471c680aa388062a429041179f1"
+        "sha256": "a27791ad6efe6c512fce31dae095371404596b4a678cf0c95fc1e895ac405994"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "7bdc59daec458067d9ef9d8be82e4587afadce385afa6b32ad30fdf3e151992a"
+      "sha256": "9eb5a5f940be9c91ef438f539d54f44f36ab8a9bae6d8d401c22c0728abd415f"
     }
   },
   "schema": "active-inference-ontology/manuscript/v2",

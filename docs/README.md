@@ -5,7 +5,7 @@ integrity checks, curation process, historical archives, and integration surface
 
 | Document | Use it for |
 | --- | --- |
-| [Documentation Index](documentation-index.md) | Flat index of every long-lived document in the repository. |
+| [Documentation Index](documentation-index.md) | Full index for this directory and links to related repository guides. |
 | [Agent Guide](AGENTS.md) | Agent reading order, concept graph, and conventions for this directory. |
 | [Source Data Contract](reference/source-data-contract.md) | Structured source fields and validation policy. |
 | [JSON Export Contract](reference/json-export-contract.md) | Version 2 export and graph shape. |
@@ -19,6 +19,7 @@ integrity checks, curation process, historical archives, and integration surface
 | [SUMO Integration](integration/sumo-integration.md) | SUMO support scope. |
 | [SUMO Mapping Contract](integration/sumo-mapping-contract.md) | Mapping fields and review states. |
 | [Downstream Integration](integration/downstream-integration.md) | Importing JSON, CSV, and schemas, and the GNN vocabulary bridge contract. |
+| [GNN Bridge](../GNN/README.md) | Vocabulary projection, reviewed label input, and downstream pinning. |
 | [Release Workflow](release/workflow.md) | Publishing a content release. |
 | [Version Diff](release/version-diff.md) | Comparing structured source releases by stable ID. |
 | [Manuscript](manuscript/README.md) | Source sections, generated editions, render receipts, and verification. |
@@ -28,11 +29,11 @@ CSV, JSON, and site are generated artifacts and are checked for freshness by the
 `ontology` gate arm (`./run.sh ontology`); the same arm validates the published
 source, export, and release-manifest schemas.
 
-The publication manuscript is generated from the same source and manifest. The
-`manuscript` gate arm (`./run.sh manuscript`) regenerates the resolved sections and
-checks them against the committed bytes; the `render` arm
-(`./run.sh render`) produces PDF, HTML, DOCX, and EPUB outputs and requires Pandoc,
-`pandoc-crossref`, XeLaTeX, and qpdf.
+The publication manuscript derives from the same source and manifest.
+`./run.sh manuscript` checks the stored artifacts and render receipts in place.
+Run `./run.sh render` from a disposable publication copy to produce PDF, HTML,
+DOCX, and EPUB outputs. See the [manuscript guide](manuscript/README.md) for the
+commands, toolchain, and access to the stored editions.
 
 ## Topic indexes
 

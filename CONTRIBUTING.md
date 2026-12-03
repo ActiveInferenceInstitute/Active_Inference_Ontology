@@ -7,8 +7,8 @@ software artifact (see [`README.md`](README.md)).
 ## Where to start
 
 - Read [`README.md`](README.md) for the repository surfaces and the CLI.
-- Browse the [documentation index](docs/README.md); it maps every document to
-  the question it answers.
+- Start with the [documentation hub](docs/README.md) or browse the
+  [documentation index](docs/documentation-index.md).
 - For curation topics, read [`docs/curation/workflow.md`](docs/curation/workflow.md)
   and [`docs/curation/governance.md`](docs/curation/governance.md) first.
 
@@ -17,13 +17,14 @@ software artifact (see [`README.md`](README.md)).
 - `ontology.source.json` is the only editable ontology surface. It is the
   canonical source for every generated artifact.
 - `ontology.toml` configures paths, release metadata, and validation policy.
-- Markdown under `docs/` (including `docs/manuscript/`) is hand-edited prose.
-- Scripts under `scripts/` and tests under `tests/` are regular Python code.
+- Edit the guides under `docs/` and the [manuscript source sections](docs/manuscript/README.md#editable-source).
+  Regenerate the [gate report](docs/_generated/README.md) with `./run.sh bench`.
+- Python tooling lives under `scripts/` and regressions under `tests/`. Edit
+  the [browser template](scripts/ontology_site.html) to change the generated site.
 
-Generated artifacts — `ontology.json`, `Ontology_v5_May_25_2023.csv`,
-`site/index.html`, `releases.json` (after `sync-manifest`), and everything
-under `docs/manuscript/output/` — are written by the pipeline. Do not edit
-them by hand; regenerate them with the commands below.
+Regenerate `ontology.json`, `Ontology_v5_May_25_2023.csv`, `site/index.html`,
+`GNN/act_inf_ontology_terms.json`, the current-release fields in
+`releases.json`, and the manuscript outputs with their pipeline commands.
 
 ## Making a change
 
@@ -64,9 +65,16 @@ them by hand; regenerate them with the commands below.
 
 ## Acceptance gates
 
-[`run.sh`](run.sh) is the single gate entry point, and its arms are the commands the
-public workflow runs. `./run.sh` with no arm runs `fast`. Run from the repository root
-with the pinned dependencies installed (`./run.sh deps`):
+[`run.sh`](run.sh) is the gate entry point. `./run.sh` with no arm runs
+`fast`. From the repository root, create the local Python environment
+and install the pinned dependencies:
+
+```bash
+python3 -m venv .venv
+./run.sh deps
+```
+
+Run the gates that cover your changes:
 
 ```bash
 ./run.sh fast          # inner loop: source, export, manifest, sidecar contracts
@@ -75,18 +83,15 @@ with the pinned dependencies installed (`./run.sh deps`):
 ./run.sh ontology      # source, schema, export, CSV, site, GNN bridge checks
 ./run.sh full          # complete regression suite
 ./run.sh docs          # documentation links, anchors, index, generated gate numbers
-./run.sh manuscript    # manuscript freshness and byte identity
+./run.sh manuscript    # read-only manuscript freshness and render provenance
 ./run.sh gnn           # pinned GNN parser conformance (installs the pin; needs network)
 ```
 
-`MANUSCRIPT_PORTABLE_CHECK=1` skips only the raw figure-byte comparison on
-hosts whose matplotlib rasterization differs from the committed PNGs; all other
-integrity checks stay enforced (see
-[`docs/development/build-and-validation.md`](docs/development/build-and-validation.md)). The public workflow
-calls the same arms; its `manuscript` arm regenerates the figures in the runner
-toolchain and then requires byte-identity for every artifact that is not rasterized.
-Measured arm wall time lives in [`docs/_generated/gate.md`](docs/_generated/gate.md)
-(refresh with `./run.sh bench`).
+`./run.sh manuscript` checks the stored publication artifacts and their render
+receipts in place. See the [build and validation guide](docs/development/build-and-validation.md)
+for figure verification and the toolchain required to render a fresh copy.
+Measured arm wall time and the test and term counts are recorded in the
+[generated gate report](docs/_generated/gate.md).
 
 ## Release changes
 

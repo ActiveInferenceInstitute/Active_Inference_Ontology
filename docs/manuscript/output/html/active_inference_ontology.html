@@ -637,7 +637,7 @@ shows the sequence; fig. 6 summarizes the current release gates.</p>
 <tr>
 <td>site</td>
 <td><code>site/index.html</code></td>
-<td><code>e1146170827d…</code></td>
+<td><code>206efc2fb627…</code></td>
 </tr>
 <tr>
 <td>schema</td>
@@ -729,18 +729,17 @@ current vocabulary.</p>
 <p>The complete release can be regenerated from a clean checkout with
 Python 3.11 or later, the pinned dependencies in
 <code>requirements-ci.txt</code> and
-<code>requirements-manuscript.txt</code>, Pandoc,
-<code>pandoc-crossref</code>, and XeLaTeX. The ontology command is the
-source gate:</p>
+<code>requirements-manuscript.txt</code>, Pandoc, pandoc-crossref,
+XeLaTeX, and qpdf. The ontology command checks the source and the
+generated release artifacts.</p>
 <pre class="text"><code>python3 scripts/ontology.py validate --strict
 python3 scripts/ontology.py build --check
 python3 scripts/ontology.py export-csv --check
 python3 scripts/ontology.py site --check</code></pre>
-<p>The manuscript commands then generate and render the publication
-layer:</p>
-<pre class="text"><code>python3 scripts/manuscript.py generate
-python3 scripts/manuscript.py validate --strict
-python3 scripts/manuscript.py render --format all
+<p>Render and verify the publication layer in a disposable checkout. The
+render command generates the resolved manuscript and figures before
+creating the four publications.</p>
+<pre class="text"><code>python3 scripts/manuscript.py render --format all
 python3 scripts/manuscript.py check</code></pre>
 <p>The freshness condition for a generated artifact is</p>
 <p><span id="eq:freshness"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Fresh</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><msub><mi>a</mi><mrow><mi>g</mi><mi>e</mi><mi>n</mi><mi>e</mi><mi>r</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>F</mi><mi>a</mi></msub><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">source</mi><mo>⁡</mo></mrow><mo>,</mo><mrow><mi mathvariant="normal">configuration</mi><mo>⁡</mo></mrow><mo>,</mo><mrow><mi mathvariant="normal">toolchain</mi><mo>⁡</mo></mrow><mo stretchy="false" form="postfix">)</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Fresh}(a) \Longleftrightarrow a_{generated} = F_a(\operatorname{source}, \operatorname{configuration}, \operatorname{toolchain})\qquad{(7)}</annotation></semantics></math></span></p>

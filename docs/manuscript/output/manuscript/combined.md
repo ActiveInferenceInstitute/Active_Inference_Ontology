@@ -170,7 +170,7 @@ The manifest records the release lineage in [@tbl:releases] and current artifact
 | source | `ontology.source.json` | `5ce48583956e…` |
 | spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |
 | export | `ontology.json` | `7d1ef87d4f26…` |
-| site | `site/index.html` | `e1146170827d…` |
+| site | `site/index.html` | `206efc2fb627…` |
 | schema | `schemas/source-v2.json` | `6c6bf6235c49…` |
 | schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |
 | schema | `schemas/manifest-v2.json` | `5797225849a5…` |
@@ -209,7 +209,7 @@ The current release should therefore be used as a documented baseline for commun
 
 # Reproducibility {#sec:reproducibility}
 
-The complete release can be regenerated from a clean checkout with Python 3.11 or later, the pinned dependencies in `requirements-ci.txt` and `requirements-manuscript.txt`, Pandoc, `pandoc-crossref`, and XeLaTeX. The ontology command is the source gate:
+The complete release can be regenerated from a clean checkout with Python 3.11 or later, the pinned dependencies in `requirements-ci.txt` and `requirements-manuscript.txt`, Pandoc, pandoc-crossref, XeLaTeX, and qpdf. The ontology command checks the source and the generated release artifacts.
 
 ```text
 python3 scripts/ontology.py validate --strict
@@ -218,11 +218,9 @@ python3 scripts/ontology.py export-csv --check
 python3 scripts/ontology.py site --check
 ```
 
-The manuscript commands then generate and render the publication layer:
+Render and verify the publication layer in a disposable checkout. The render command generates the resolved manuscript and figures before creating the four publications.
 
 ```text
-python3 scripts/manuscript.py generate
-python3 scripts/manuscript.py validate --strict
 python3 scripts/manuscript.py render --format all
 python3 scripts/manuscript.py check
 ```

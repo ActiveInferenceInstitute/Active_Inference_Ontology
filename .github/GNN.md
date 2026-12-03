@@ -18,10 +18,12 @@ The canonical pin is [`.github/gnn-pin.json`](gnn-pin.json) with schema
 | `recorded` | `2026-11-30` |
 
 The arm installs the parser-side dependency file (`requirements-gnn.txt`).
-Its bootstrap read extracts only the raw `repository` and `revision` from the
-single pin JSON, then installs that exact commit before importing the shared
-reader. `validate_gnn_conformance.py` subsequently uses `gnn.importers.read_pin`
-for vocabulary provenance, and the arm calls the shared checker directly:
+The bootstrap uses the raw `repository` and `revision` from the pin to install
+the exact commit. It requests a reinstall so that another commit with the same
+package version cannot take its place. The verifier checks the GitHub URL and
+resolved Git commit in pip's installation metadata before importing the shared
+reader. `validate_gnn_conformance.py` uses `gnn.importers.read_pin` for vocabulary
+provenance, and the arm calls the shared checker directly:
 
 ```bash
 python -m gnn.importers check --repo . --require-pointer \
@@ -37,25 +39,22 @@ module, not a local copy. This follows the
 The shared-reader cutover began with `v5.1.0` after the previous `v5.0.3`
 pin at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`. The current
 `v5.4.0` pin retains the same shared-reader contract.
-The local pin normalization and validation are removed. The minimal bootstrap
-read is deliberately retained because an empty environment has no reader yet;
-it performs no normalization or validation and carries no second revision.
-`python -m unittest tests.gnn_bootstrap -v`, run after installation by the GNN
-arm, asserts that its pair equals the shipped `read_pin` result. The vocabulary
-bytes are unchanged between these releases; reviewed provenance and the
-generated bridge follow the new pin.
+The bootstrap needs only the pin's two install fields because an empty
+environment has no reader yet. `python -m unittest tests.gnn_bootstrap -v`
+checks that the raw pair agrees with the shared reader and exercises the
+installation-provenance and URI checks.
 
 ## What the job parses
 
 1. [`gnn-pin.json`](gnn-pin.json), [this pointer](GNN.md), and any `*.gnn.md`
    specifications: `gnn.importers check` owns their validation. The ontology carries
    a vocabulary bridge rather than a generative-model specification.
-2. [`../GNN/declared-labels.json`](../GNN/declared-labels.json): the recorded `source`
-   provenance (`repository`, `commit`, `release`, vocabulary `sha256`) and the reviewed
-   label set.
-3. The pinned parser package itself (`gnn`): its `__version__` must equal the pin's tag
-   without the `v`, its bundled `ontology/act_inf_ontology_terms.json` bytes must match the
-   recorded digest, and its term set must equal the reviewed labels exactly.
+2. [`../GNN/declared-labels.json`](../GNN/declared-labels.json) records the reviewed
+   labels and their upstream URI values, with the repository, commit, tag,
+   vocabulary path, and SHA-256 digest.
+3. The installed GNN package must report the pinned tag's version. The exact
+   bundled vocabulary file must match the recorded digest and URI values, and
+   the GNN parser must read exactly the reviewed term set from that file.
 4. [`../GNN/act_inf_ontology_terms.json`](../GNN/act_inf_ontology_terms.json): the
    generated bridge must declare exactly those labels, each either `resolved` to a
    `term-…` identifier or `unresolved` with no identifier.

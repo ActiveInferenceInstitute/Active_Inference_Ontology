@@ -2,16 +2,20 @@
 
 The canonical source is `ontology.source.json`, schema
 `active-inference-ontology/source/v2`. Paths and policy are configured in
-[`../ontology.toml`](../../ontology.toml).
+[`ontology.toml`](../../ontology.toml).
 
 ## Release
 
-`release.version`, `release.label`, and ISO `release.date` identify the content
-release. The release version must match `ontology.toml` and `releases.json`.
+`release.version`, `release.label`, and `release.date` identify the content
+release. Use a version such as `v5` and a calendar date in `YYYY-MM-DD` form.
+All three values must agree with `ontology.toml` and the current entry in
+`releases.json`.
 
 ## Term fields
 
-Each `terms[]` record contains:
+Every `terms[]` record requires these fields. Use `null` for missing values
+where the contract permits it, including each nullable key in `definitions`
+and `examples`.
 
 | Field | Meaning |
 | --- | --- |
@@ -21,11 +25,11 @@ Each `terms[]` record contains:
 | `status` | `published`, `draft`, `deprecated`, `merged`, or `retired`. |
 | `list` | `Core`, `Entailed`, or `Supplement`. |
 | `tag` | One of the configured tags, or `null` where historical material is untagged. |
-| `definitions` | `primary` and `secondary` text values. |
-| `examples` | `correct` and `incorrect` text values. |
+| `definitions` | `primary` and `secondary`, each text or `null`. |
+| `examples` | `correct` and `incorrect`, each text or `null`. |
 | `connectionsText` | Preserved free-text connection notes, or `null`. |
 | `relations` | Explicit target IDs and relation types. |
-| `provenance` | Original source filename and row for the v5 migration. |
+| `provenance` | Original filename in `sourceFile` and spreadsheet row number in `sourceRow`. The first data row is 2. |
 
 Core terms require a tag, primary definition, and correct example. Entailed and
 Supplement terms may retain missing historical fields; the report counts those
@@ -45,5 +49,7 @@ Every target must resolve to an existing stable ID and self-relations are reject
 ## Spreadsheet export
 
 `Ontology_v5_May_25_2023.csv` retains the original eight columns for spreadsheet
-users. It is generated from the structured source with normalized whitespace and
-must be refreshed with `python3 scripts/ontology.py export-csv`.
+users. Refresh it from the structured source with `python3 scripts/ontology.py export-csv`.
+To review a historical CSV before migration, run `python3 scripts/ontology.py audit-csv INPUT.csv`.
+The audit reports parsing errors, labels that cannot produce a stable ID, duplicate
+labels, and generated-ID collisions. Migration normalizes whitespace in historical CSV cells.

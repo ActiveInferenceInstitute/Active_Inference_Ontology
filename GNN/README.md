@@ -17,23 +17,32 @@ python3 scripts/ontology.py gnn-terms --check
 ```
 
 `validate` fails when the generated bridge is stale, so the artifact cannot drift
-from the canonical source. The declared GNN labels resolve by normalized label
-equality only (casefold, drop characters outside `[a-z0-9]`); labels with no
-counterpart stay `unresolved` with a null target. No identifier is guessed, and
-GNN's non-resolving `obo:ACTO_*` / `obo:TEMP_*` placeholders are never adopted as
-identifiers. The consumer contract is in
+from the canonical source. A declared GNN label resolves when exactly one
+ontology label or alias has the same normalized spelling. Normalization
+casefolds text and removes characters outside `[a-z0-9]`. Zero or several
+matching spellings leave the label `unresolved` with a null target. GNN's
+`obo:ACTO_*` and `obo:TEMP_*` placeholders are recorded for audit. The consumer
+contract is in
 [`docs/integration/downstream-integration.md`](../docs/integration/downstream-integration.md).
 
 ## Pinned parser conformance
 
 [`../.github/gnn-pin.json`](../.github/gnn-pin.json) names the reviewed GNN
-release and revision. The `gnn conformance (pinned)` CI job installs exactly that
-revision, hashes its bundled vocabulary against `declared-labels.json`, compares
-the parser's term set with the bridge's declared labels, and then runs the
-ordinary bridge freshness check. Verify the same contract locally after
-installing the pinned GNN revision:
+release and revision. Run the same gate as the `gnn conformance (pinned)` CI job
+from the repository root with an active virtual environment and network access.
 
 ```bash
-python3 scripts/validate_gnn_conformance.py
-python3 scripts/ontology.py gnn-terms --check
+./run.sh gnn
 ```
+
+The gate checks the installed Git commit, the bundled vocabulary's hash and URI
+values, the parsed term set, and the generated bridge's freshness. After the
+installation, reuse the same interpreter to verify the parser and bridge
+without reinstalling.
+
+```bash
+python scripts/validate_gnn_conformance.py
+python scripts/ontology.py gnn-terms --check
+```
+
+See the [conformance guide](../.github/GNN.md) for the pin contract.
