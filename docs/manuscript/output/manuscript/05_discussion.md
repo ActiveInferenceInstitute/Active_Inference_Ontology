@@ -1,8 +1,8 @@
 # Discussion {#sec:discussion}
 
-The release makes a useful boundary visible: the ontology is a curated vocabulary artifact with executable integrity guarantees, not a claim that every term or relation has been formally resolved. Stable identifiers and explicit statuses support longitudinal curation. Structured definitions and examples permit downstream applications to distinguish missing data from intentionally nullable fields. Raw connection prose remains available alongside the typed graph, which lets reviewers inspect how each migrated edge was produced.
+The ontology provides a curated vocabulary with executable integrity checks. Stable identifiers and explicit statuses support curation across releases. The structured JSON exports use explicit nulls for absent definitions and examples. Applications can count gaps directly, and reviewers can inspect the preserved connection prose alongside each migrated edge.
 
-The strict pipeline also changes what “reproducible” means for a vocabulary. A reader can reproduce the JSON, CSV, site, figures, tables, and manuscript from the source and pinned configuration. Hashes identify the exact inputs and outputs. The result is stronger than a static download, but it remains bounded by the source content and by the predicates implemented in the validators. Schema validity does not establish conceptual truth, and a passed freshness check does not certify semantic adequacy.
+The pipeline lets a reader regenerate the JSON, CSV, site, figures, tables, and manuscript from recorded inputs and the documented toolchain. The hashes identify the exact published bytes. Reproducing figure and publication bytes depends on the relevant renderer, rasterizer, and fonts. The executable checks establish the structural and integrity properties in [@sec:methods]. Conceptual coverage and relation semantics remain matters for domain review.
 
 ## Limitations
 

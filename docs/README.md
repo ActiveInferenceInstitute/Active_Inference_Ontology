@@ -1,44 +1,29 @@
 # Active Inference Ontology Documentation
 
-This documentation describes the v2 source contract, generated exports, release
-integrity checks, curation process, historical archives, and integration surfaces.
+Use these guides to browse or integrate the vocabulary, review ontology changes,
+and verify the artifacts published from each release.
 
-| Document | Use it for |
+## Choose a guide
+
+| I want to… | Start here |
 | --- | --- |
-| [Documentation Index](documentation-index.md) | Full index for this directory and links to related repository guides. |
-| [Agent Guide](AGENTS.md) | Agent reading order, concept graph, and conventions for this directory. |
-| [Source Data Contract](reference/source-data-contract.md) | Structured source fields and validation policy. |
-| [JSON Export Contract](reference/json-export-contract.md) | Version 2 export and graph shape. |
-| [Migration v2](release/migration-v2.md) | Breaking changes and consumer migration. |
-| [Build and Validation](development/build-and-validation.md) | CLI, gate arms (`./run.sh`), acceptance gates, and private checks. |
-| [Measured Gate Numbers](_generated/gate.md) | Generated: arm wall time, regression-test and source-term counts. |
-| [Curation Workflow](curation/workflow.md) | Editing source terms and relations. |
-| [Curation Governance](curation/governance.md) | Review roles and release sign-off. |
-| [Future Curation](curation/future-curation-relations.md) | Proposal for typed relations and alias-aware mention extraction (not implemented). |
-| [Archive and Provenance](release/archive-and-provenance.md) | Immutable historical material and hashes. |
-| [SUMO Integration](integration/sumo-integration.md) | SUMO support scope. |
-| [SUMO Mapping Contract](integration/sumo-mapping-contract.md) | Mapping fields and review states. |
-| [Downstream Integration](integration/downstream-integration.md) | Importing JSON, CSV, and schemas, and the GNN vocabulary bridge contract. |
-| [GNN Bridge](../GNN/README.md) | Vocabulary projection, reviewed label input, and downstream pinning. |
-| [Release Workflow](release/workflow.md) | Publishing a content release. |
-| [Version Diff](release/version-diff.md) | Comparing structured source releases by stable ID. |
-| [Manuscript](manuscript/README.md) | Source sections, generated editions, render receipts, and verification. |
+| Look up a term, definition, or relation | [Use the offline term browser](integration/downstream-integration.md#offline-term-browser). |
+| Load the JSON, upgrade a consumer, or connect GNN or SUMO | [Integration guides](integration/README.md). |
+| Understand IDs, fields, schema versions, or the graph | [Data reference](reference/README.md). |
+| Add, rename, retire, or review a term | [Curation guides](curation/README.md). |
+| Set up the repository, run validation, or check the docs | [Development guide](development/README.md). |
+| Regenerate artifacts, compare versions, or publish a release | [Release guides](release/README.md). |
+| Read, verify, or render the manuscript | [Manuscript guide](manuscript/README.md). |
 
-The canonical source is [`../ontology.source.json`](../ontology.source.json). The
-CSV, JSON, and site are generated artifacts and are checked for freshness by the
-`ontology` gate arm (`./run.sh ontology`); the same arm validates the published
-source, export, and release-manifest schemas.
+## Source and published files
 
-The publication manuscript derives from the same source and manifest.
-`./run.sh manuscript` checks the stored artifacts and render receipts in place.
-Run `./run.sh render` from a disposable publication copy to produce PDF, HTML,
-DOCX, and EPUB outputs. See the [manuscript guide](manuscript/README.md) for the
-commands, toolchain, and access to the stored editions.
+- Edit [`ontology.source.json`](../ontology.source.json) for vocabulary content.
+  [`ontology.toml`](../ontology.toml) configures paths, release identity, and validation policy.
+- The pipeline produces the [JSON export](../ontology.json), [v5 spreadsheet](../Ontology_v5_May_25_2023.csv),
+  [browser](../site/index.html), and [GNN bridge](../GNN/README.md).
+- [`releases.json`](../releases.json) binds current and archived release files to
+  SHA-256 digests. The [manuscript manifest](manuscript/artifact-manifest.json) records
+  the publication's inputs and outputs.
 
-## Topic indexes
-
-- [Curation](curation/README.md)
-- [Development](development/README.md)
-- [Release](release/README.md)
-- [Reference](reference/README.md)
-- [Integration](integration/README.md)
+For individual pages, see the [documentation index](documentation-index.md).
+For documentation changes, see the [documentation maintenance guide](AGENTS.md).

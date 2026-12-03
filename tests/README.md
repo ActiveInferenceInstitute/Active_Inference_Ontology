@@ -4,7 +4,7 @@ Run the suite through the gate arms (from the repository root):
 
 ```bash
 python3 -m venv .venv
-./run.sh deps   # one locked install
+./run.sh deps   # install pinned dependencies
 ./run.sh fast   # tests/test_ontology.py and tests/test_sidecar.py
 ./run.sh full   # python3 -m unittest discover -s tests -v
 ```
@@ -28,8 +28,12 @@ not depend on a host's Git configuration or in-tree `.venv`.
 - `test_manuscript.py` — release counts in generated variables, deterministic
   generation, committed PNG canvas and validity, template sections and labels,
   manifest tampering and closure, manifest counts and figure provenance,
-  rendered format structure, HTML escaping, the CLI check path, and lexical
-  hygiene (which skips local environments and caches).
+  rendered format content and structure, the CLI check path, and lexical hygiene.
+- `test_template_render.py` — the staged section and figure layout and the
+  new-directory requirement for native output. Follow the
+  [native Template guide](../docs/manuscript/TEMPLATE.md) to run the upstream renderer.
+- `test_report_gate.py` — regression discovery and benchmark regeneration when
+  the inventory is missing or stale.
 - `test_sidecar.py` — structural checks for the InstituteOS `.aii/` sidecar:
   schema marker and required sections, repository identity and provenance,
   artifact paths and kinds, documentation paths, relations and links, and task

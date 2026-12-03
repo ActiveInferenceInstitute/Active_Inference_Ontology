@@ -1,64 +1,44 @@
 # Archive and Provenance
 
-The repository keeps previous ontology releases under `Archived versions/`.
-Those files are source evidence and should not be rewritten casually.
-
-The root `releases.json` file provides machine-readable release metadata across
-the current release and archived snapshots, including SHA-256 hashes for every
-listed artifact.
+[Archived versions](../../Archived%20versions/README.md) preserves earlier
+ontology snapshots. The [release manifest](../../releases.json) records the
+release metadata, artifact paths, and SHA-256 digests for current and archived files.
 
 ## Current Archive Layout
 
-| Path | Contents |
+| Snapshot | Contents |
 | --- | --- |
-| `Archived versions/v1 (terms list)/` | Early terms-list candidate files and PDF supplements. |
-| `Archived versions/v2 (T2.D1.L1.E1)/` | Version 2 spreadsheet and packaged release files. |
-| `Archived versions/v3/` | Version 3 spreadsheet, archive, definitions TSV, and translation TSV. |
-| `Archived versions/v4 (12-12-2022 snapshot)/` | Version 4 CSV snapshots for definitions/examples/connections and terms/translations. |
-
-The current root CSV is version 5 material and is not stored under the archive
-folder.
+| [v1](../../Archived%20versions/v1%20(terms%20list)/README.md) | Terms-list candidates and PDF supplements. |
+| [v2](../../Archived%20versions/v2%20(T2.D1.L1.E1)/README.md) | Spreadsheet and packaged release. |
+| [v3](../../Archived%20versions/v3/README.md) | Spreadsheet, archive, definitions TSV, and translation TSV. |
+| [v4](../../Archived%20versions/v4%20(12-12-2022%20snapshot)/README.md) | CSVs for definitions, examples, and connections, and terms and translations. |
+| [v5](../../Ontology_v5_May_25_2023.csv) | Current spreadsheet export at the repository root. |
 
 ## Provenance Rules
 
-- Treat archive files as immutable historical records.
-- Add new archive folders for new release snapshots rather than overwriting old
-  folders.
-- Keep original filenames where possible because they carry release context.
-- Document any format conversion used to create a new archive snapshot.
-- Do not manually change `ontology.json` to represent archived data; create a
-  separate export if archived JSON is needed.
-- Keep `releases.json` synchronized with `python3 scripts/ontology.py sync-manifest`
-  when adding a new release snapshot.
+Archive bytes and recorded digests are immutable. Use the
+[release workflow](workflow.md#update-release-metadata) to register a new snapshot.
 
 ## Recommended New Release Snapshot
 
-For a future version, use a folder name that includes both version and date:
-
-```text
-Archived versions/v6 (YYYY-MM-DD snapshot)/
-```
-
-Include:
-
-- release CSV or spreadsheet source;
-- any translation tables;
-- any packaged release artifact;
-- a short `README.md` explaining source, date, and differences from the prior
-  release.
+Create a folder named for the version and date and retain original filenames
+where possible. Include a README with the source, date, differences from the
+prior release, and any format conversions.
 
 ## Release Manifest
 
-`releases.json` records:
+- `currentRelease` selects a single entry with `status: "current"`. Entries are
+  ordered by numeric version.
+- Each entry records a version, label, date when known, status, path, source and
+  export schema identifiers where available, validation summary, and provenance notes.
+- Each artifact records `kind`, `path`, and `sha256`. Resolve the artifact path
+  under the entry's `path`, which is relative to the repository root.
+- The current entry covers the canonical source, JSON, CSV, standalone site, and
+  published schemas. Use the [GNN bridge](../integration/downstream-integration.md#gnn-vocabulary-bridge)
+  and [manuscript guide](../manuscript/README.md) for those separate provenance contracts.
 
-- version;
-- label;
-- status;
-- date when known;
-- path;
-- source, generated, and site artifacts with SHA-256 hashes;
-- source/export schema identifiers and validation summaries for each release;
-- source, export, and release-manifest schema artifacts for the current release;
-- provenance notes.
-
-Archive folders also carry local `README.md` files for human review.
+Run `./run.sh ontology` to verify the paths, digests, current release counts,
+and schema. To inspect one file, compute its SHA-256 over the original bytes
+and compare it with the corresponding manifest entry. See the
+[manifest schema](../../schemas/manifest-v2.json) and
+[release workflow](workflow.md#update-release-metadata) for updates.

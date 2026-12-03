@@ -18,6 +18,8 @@ and typed relation records.
 - To use the data in software, download [`ontology.json`](ontology.json) and keep
   the stable term IDs for joins and citations. See the [import examples](docs/integration/downstream-integration.md).
 - For a spreadsheet, open the [v5 CSV export](Ontology_v5_May_25_2023.csv).
+- To read or reproduce the publication, see the [manuscript guide](docs/manuscript/README.md)
+  and the [native Template render guide](docs/manuscript/TEMPLATE.md).
 - To change the ontology, start with the [curation workflow](docs/curation/workflow.md)
   and edit [`ontology.source.json`](ontology.source.json).
 

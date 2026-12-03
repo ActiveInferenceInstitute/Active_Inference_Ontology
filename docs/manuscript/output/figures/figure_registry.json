@@ -1,12 +1,14 @@
 [
   {
-    "caption": "Pipeline provenance and artifact flow.",
+    "caption": "Canonical source, validation, export, and publication flow.",
     "figure_id": "pipeline_provenance",
     "filename": "pipeline_provenance.png",
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "b239017db64b5a803e9a4e117316378e97ade4a6a5a33b6ceb1d4b6afe16eb88",
     "label": "fig:pipeline",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Flowchart from source JSON through strict validation and deterministic generation to exports, the graph, the browser, and the manuscript."
+    },
     "section": "03_methods.md",
     "width": "0.92"
   },
@@ -17,9 +19,11 @@
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "af31b3529d394180c7d5785cddccb8bfb2f7fbbb4516076f6e4fff5856fb63cb",
     "label": "fig:composition",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Horizontal bars show term counts by list. Core=64, Entailed=73, Supplement=292."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.82"
   },
   {
     "caption": "Distribution of explicit relation types.",
@@ -28,9 +32,11 @@
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "ef9d38bc4b46274d9aee151459f2b75024756f80dfb20717e87d448ea261cf88",
     "label": "fig:relations",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Bar chart of relation counts. mentions=238."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.82"
   },
   {
     "caption": "Coverage of optional and required descriptive fields.",
@@ -39,9 +45,11 @@
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "415ece64e1f1de1931498828a6e88aa326d6c9f37708ba8621eb7d4cc2e2da3c",
     "label": "fig:metadata",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Five bars show the proportion of populated records for tags, primary definitions, both example types, and connection text out of 429 terms."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.88"
   },
   {
     "caption": "Historical release sequence and current validation boundary.",
@@ -50,19 +58,23 @@
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "e36f9a449b57d38917ced7569c82c19257c8c6a87344f22c6a2dd93a31a3657d",
     "label": "fig:release",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Timeline of releases in manifest order, beginning with the historical terms list and ending at the structured release v5."
+    },
     "section": "04_results.md",
-    "width": "0.92"
+    "width": "0.88"
   },
   {
-    "caption": "Validation gates applied to the current generated release.",
+    "caption": "Selected integrity checks applied to the current generated release.",
     "figure_id": "validation_integrity",
     "filename": "validation_integrity.png",
     "generated_by": "scripts/manuscript.py:figure_bytes",
     "input_sha256": "4a2ff6cbf95ac5a20f68eabef5e8c66e0d161d73c1a338a8d34144fb3b417570",
     "label": "fig:validation",
-    "placement": "H",
+    "metadata": {
+      "alt_text": "Five bars marked PASS summarize checks of the source, JSON export, CSV, browser site, and release manifest."
+    },
     "section": "07_reproducibility.md",
-    "width": "0.92"
+    "width": "0.88"
   }
 ]

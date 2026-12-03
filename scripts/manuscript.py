@@ -31,6 +31,8 @@ FIGURES = OUTPUT / "figures"
 VARIABLES_PATH = DATA / "manuscript_variables.json"
 REGISTRY_PATH = FIGURES / "figure_registry.json"
 MANIFEST_PATH = MANUSCRIPT / "artifact-manifest.json"
+PANDOC_METADATA = RESOLVED / "pandoc.yaml"
+PANDOC_PREAMBLE = RESOLVED / "preamble.tex"
 SECTION_FILES = [
     "00_abstract.md",
     "01_introduction.md",
@@ -50,6 +52,7 @@ REQUIRED_SECTIONS = (
     "Results",
     "Discussion",
     "Conclusion",
+    "Reproducibility",
     "References",
 )
 FORBIDDEN_HEADING_CODES = (
@@ -365,13 +368,13 @@ def figure_bytes(name: str, values: dict[str, Any]) -> bytes:
         return buffer.getvalue()
 
 
-FIGURE_SPECS: tuple[tuple[str, str, str, str], ...] = (
-    ("pipeline_provenance", "Pipeline provenance and artifact flow.", "fig:pipeline", "03_methods.md"),
-    ("term_composition", "Terms grouped by curation list in the current release.", "fig:composition", "04_results.md"),
-    ("relation_structure", "Distribution of explicit relation types.", "fig:relations", "04_results.md"),
-    ("metadata_completeness", "Coverage of optional and required descriptive fields.", "fig:metadata", "04_results.md"),
-    ("release_history", "Historical release sequence and current validation boundary.", "fig:release", "04_results.md"),
-    ("validation_integrity", "Validation gates applied to the current generated release.", "fig:validation", "07_reproducibility.md"),
+FIGURE_SPECS: tuple[tuple[str, str, str], ...] = (
+    ("pipeline_provenance", "fig:pipeline", "03_methods.md"),
+    ("term_composition", "fig:composition", "04_results.md"),
+    ("relation_structure", "fig:relations", "04_results.md"),
+    ("metadata_completeness", "fig:metadata", "04_results.md"),
+    ("release_history", "fig:release", "04_results.md"),
+    ("validation_integrity", "fig:validation", "07_reproducibility.md"),
 )
 
 
@@ -380,21 +383,72 @@ def figure_input_sha256(name: str, values: dict[str, Any]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def figure_registry(values: dict[str, Any]) -> list[dict[str, Any]]:
-    return [
-        {
+def figure_registry(values: dict[str, Any], sections: dict[str, str]) -> list[dict[str, Any]]:
+    registry = []
+    for name, label, section in FIGURE_SPECS:
+        figure = re.compile(
+            rf'^!\[([^\]\n]+)\]\(\.\./figures/{name}\.png\)\{{#{re.escape(label)} ([^\n]+)\}}$',
+            re.MULTILINE,
+        )
+        matches = figure.findall(sections[section])
+        if len(matches) != 1:
+            raise ManuscriptError(f"{section} must declare one {label} figure for {name}.png")
+        caption, attributes = matches[0]
+        width = re.search(r"(?:^| )width=([1-9][0-9]?|100)%(?: |$)", attributes)
+        alternative = re.search(r'(?:^| )alt="([^"]+)"(?: |$)', attributes)
+        if not width or not alternative or not alternative[1].strip() or alternative[1].strip() == caption:
+            raise ManuscriptError(f"{section} {label} requires a width and alternative text distinct from its caption")
+        registry.append({
             "figure_id": name,
             "filename": f"{name}.png",
             "caption": caption,
             "label": label,
             "section": section,
-            "width": "0.92",
-            "placement": "H",
+            "width": f"{int(width[1]) / 100:.2f}",
+            "metadata": {"alt_text": alternative[1]},
             "generated_by": "scripts/manuscript.py:figure_bytes",
             "input_sha256": figure_input_sha256(name, values),
-        }
-        for name, caption, label, section in FIGURE_SPECS
-    ]
+        })
+    return registry
+
+
+def pandoc_metadata() -> dict[str, Any]:
+    config = load_yaml(MANUSCRIPT / "config.yaml")
+    paper = config.get("paper")
+    authors = config.get("authors")
+    metadata = config.get("metadata")
+    render = config.get("render")
+    if not isinstance(paper, dict) or not isinstance(paper.get("title"), str) or not paper["title"].strip():
+        raise ManuscriptError("manuscript config requires paper.title")
+    if not isinstance(authors, list) or not authors or any(
+        not isinstance(author, dict) or not isinstance(author.get("name"), str) or not author["name"].strip()
+        for author in authors
+    ):
+        raise ManuscriptError("manuscript config requires an authors list with a name for each author")
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("language"), str) or not metadata["language"].strip():
+        raise ManuscriptError("manuscript config requires metadata.language")
+    formats = render.get("formats") if isinstance(render, dict) else None
+    if not isinstance(formats, dict) or any(formats.get(fmt) is not True for fmt in FORMATS):
+        raise ManuscriptError("manuscript config must enable PDF, HTML, DOCX, and EPUB under render.formats")
+    result = {key: paper[key] for key in ("title", "subtitle", "description", "date") if key in paper}
+    if isinstance(result.get("date"), date):
+        result["date"] = result["date"].isoformat()
+    result.update(author=[author["name"] for author in authors], lang=metadata["language"])
+    for key in ("geometry", "documentclass", "fontsize"):
+        if key in metadata:
+            result[key] = metadata[key]
+    if "keywords" in config:
+        result["keywords"] = config["keywords"]
+    result.update({"link-citations": True, "linkReferences": True, "colorlinks": True})
+    return result
+
+
+def latex_preamble() -> str:
+    text = (MANUSCRIPT / "preamble.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"^```latex[ \t]*\n(.*?)^```[ \t]*$", text, flags=re.MULTILINE | re.DOTALL)
+    if len(blocks) != 1 or not blocks[0].strip():
+        raise ManuscriptError("preamble.md requires one nonempty fenced latex block")
+    return blocks[0].rstrip() + "\n"
 
 
 def variables_for_source(values: dict[str, Any]) -> dict[str, Any]:
@@ -433,14 +487,16 @@ def replace_tokens(text: str, variables: dict[str, Any]) -> str:
         return str(variables[key])
 
     resolved = re.sub(r"\{\{([A-Z][A-Z0-9_]*)\}\}", replace, text)
-    # Resolved sections live under output/manuscript/, so figure and bibliography
-    # links that are relative to the source directory must be re-rooted to that
-    # depth: figures one level up, the bibliography two levels up.
-    return resolved.replace("output/figures/", "../figures/").replace("](references.bib)", "](../../references.bib)")
+    # Resolved sections sit one level below the generated figure directory.
+    return resolved.replace("](output/figures/", "](../figures/")
 
 
 def generated_files() -> list[Path]:
-    return [VARIABLES_PATH, REGISTRY_PATH, RESOLVED / "combined.md", *(RESOLVED / name for name in SECTION_FILES), *(FIGURES / f"{name}.png" for name, *_ in FIGURE_SPECS)]
+    return [
+        VARIABLES_PATH, REGISTRY_PATH, PANDOC_METADATA, PANDOC_PREAMBLE, RESOLVED / "combined.md",
+        *(RESOLVED / name for name in SECTION_FILES),
+        *(FIGURES / f"{name}.png" for name, *_ in FIGURE_SPECS),
+    ]
 
 
 def generate(*, check: bool = False) -> list[str]:
@@ -454,12 +510,18 @@ def generate(*, check: bool = False) -> list[str]:
         if not source_path.is_file():
             errors.append(f"missing manuscript source section: {source_path.relative_to(ROOT)}")
             continue
-        resolved_sections[name] = replace_tokens(source_path.read_text(encoding="utf-8"), variables)
+        resolved = replace_tokens(source_path.read_text(encoding="utf-8"), variables)
+        resolved_sections[name] = resolved.rstrip() + "\n"
     if errors:
         return errors
 
+    registry = figure_registry(values, resolved_sections)
+    metadata = pandoc_metadata()
+    preamble = latex_preamble()
     errors.extend(write_text(VARIABLES_PATH, canonical_json(variables), check=check))
-    errors.extend(write_text(REGISTRY_PATH, canonical_json(figure_registry(values)), check=check))
+    errors.extend(write_text(REGISTRY_PATH, canonical_json(registry), check=check))
+    errors.extend(write_text(PANDOC_METADATA, canonical_json(metadata), check=check))
+    errors.extend(write_text(PANDOC_PREAMBLE, preamble, check=check))
     for name, resolved in resolved_sections.items():
         errors.extend(write_text(RESOLVED / name, resolved, check=check))
     combined = "\n\n".join(resolved_sections.values()).rstrip() + "\n"
@@ -474,12 +536,12 @@ def generate(*, check: bool = False) -> list[str]:
     return errors
 
 
-def heading_records(text: str) -> list[tuple[int, str]]:
+def heading_records(text: str) -> list[tuple[int, str, str]]:
     records = []
     for line in text.splitlines():
-        match = re.match(r"^(#+)\s+(.+?)(?:\s+\{#.*\})?\s*$", line)
+        match = re.match(r"^(#+)\s+(.+?)(?:\s+\{#([^}\s]+)[^}]*\})?\s*$", line)
         if match:
-            records.append((len(match.group(1)), re.sub(r"\s+\{#.*\}$", "", match.group(2)).strip()))
+            records.append((len(match[1]), match[2].strip(), match[3] or ""))
     return records
 
 
@@ -528,27 +590,24 @@ def validate_bibliography() -> list[str]:
     return errors
 
 
-def source_text() -> str:
-    return "\n".join((MANUSCRIPT / name).read_text(encoding="utf-8") for name in SECTION_FILES)
-
-
 def validate_document_structure() -> list[str]:
     errors: list[str] = []
     if any(not (MANUSCRIPT / name).is_file() for name in SECTION_FILES):
         return ["manuscript source sections are incomplete"]
     resolved = (RESOLVED / "combined.md").read_text(encoding="utf-8") if (RESOLVED / "combined.md").is_file() else ""
     records = heading_records(resolved)
-    h1 = [title for level, title in records if level == 1]
-    required_index = 0
-    for title in h1:
-        if required_index < len(REQUIRED_SECTIONS) and title == REQUIRED_SECTIONS[required_index]:
-            required_index += 1
-    if required_index != len(REQUIRED_SECTIONS) or not h1 or h1[-1] != "References":
+    h1 = [title for level, title, _ in records if level == 1]
+    if tuple(h1) != REQUIRED_SECTIONS:
         errors.append(f"main section order is invalid: {h1!r}")
-    if any(level > 3 for level, _ in records):
+    for name, required_heading in zip(SECTION_FILES, REQUIRED_SECTIONS, strict=True):
+        headings = heading_records((MANUSCRIPT / name).read_text(encoding="utf-8"))
+        top = [(title, label) for level, title, label in headings if level == 1]
+        if len(top) != 1 or top[0][0] != required_heading or not top[0][1].startswith("sec:"):
+            errors.append(f"{name} must contain one H1 headed {required_heading!r} with a sec: label")
+    if any(level > 3 for level, _, _ in records):
         errors.append("heading depth exceeds H3")
     forbidden = {"".join(chr(value) for value in code) for code in FORBIDDEN_HEADING_CODES}
-    if any(title in forbidden for _, title in records):
+    if any(title in forbidden for _, title, _ in records):
         errors.append("forbidden manuscript heading present")
     abstract = resolved.split("# Introduction", 1)[0]
     if len(re.findall(r"\b[\w'-]+\b", abstract)) > 300:
@@ -564,10 +623,16 @@ def validate_references_and_labels() -> list[str]:
         text = (RESOLVED / "combined.md").read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return errors + [f"cannot read resolved manuscript: {exc}"]
-    labels = {f"{kind}:{label}" for kind, label in re.findall(r"\{#(fig|eq|tbl|sec):([A-Za-z0-9_-]+)(?:\s+[^}]*)?\}", text)}
-    refs = {f"{kind}:{label}" for kind, label in re.findall(r"\[@(fig|eq|tbl|sec):([A-Za-z0-9_-]+)\]", text)}
+    label_counts = Counter(re.findall(r"\{#((?:fig|eq|tbl|sec):[A-Za-z0-9_-]+)(?:\s+[^}]*)?\}", text))
+    labels = set(label_counts)
+    refs = set(re.findall(r"(?<![A-Za-z0-9])@((?:fig|eq|tbl|sec):[A-Za-z0-9_-]+)", text))
+    for label in sorted(label for label, count in label_counts.items() if count > 1):
+        errors.append(f"duplicate manuscript label: {label}")
     for reference in sorted(refs - labels):
         errors.append(f"unresolved formalism reference: {reference}")
+    for label in sorted(labels - refs):
+        if not label.startswith("sec:"):
+            errors.append(f"numbered manuscript item has no prose reference: {label}")
     try:
         registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -589,6 +654,10 @@ def validate_references_and_labels() -> list[str]:
         filename = entry.get("filename")
         label = entry.get("label")
         input_hash = entry.get("input_sha256")
+        metadata = entry.get("metadata")
+        alternative = metadata.get("alt_text") if isinstance(metadata, dict) else None
+        if not isinstance(alternative, str) or not alternative.strip() or alternative.strip() == entry.get("caption"):
+            errors.append(f"figure registry requires distinct alternative text: {figure_id}")
         if isinstance(figure_id, str):
             if figure_id in registry_ids:
                 errors.append(f"duplicate figure registry id: {figure_id}")
@@ -761,7 +830,7 @@ def render_input_paths() -> list[Path]:
         )
     ]
     paths.extend(MANUSCRIPT / name for name in (
-        *SECTION_FILES, "config.yaml", "preamble.tex", "references.bib", "data/claim_ledger.yaml",
+        *SECTION_FILES, "config.yaml", "preamble.md", "references.bib", "data/claim_ledger.yaml",
     ))
     paths.extend(generated_files())
     return sorted(set(paths))
@@ -787,19 +856,23 @@ def render_environment() -> dict[str, str]:
 def render_command(fmt: str, target: Path, tools: dict[str, str]) -> list[str]:
     command = [
         tools["pandoc"], (RESOLVED / "combined.md").relative_to(ROOT).as_posix(),
-        "--standalone", "--metadata-file", (MANUSCRIPT / "config.yaml").relative_to(ROOT).as_posix(),
+        "--from=markdown+tex_math_dollars+raw_tex+header_attributes",
+        "--standalone", "--toc", "--toc-depth=3", "--number-sections",
+        "--metadata-file", PANDOC_METADATA.relative_to(ROOT).as_posix(),
         "--bibliography", (MANUSCRIPT / "references.bib").relative_to(ROOT).as_posix(),
-        "--citeproc", "--filter", tools["pandoc-crossref"], "--resource-path",
-        f"{MANUSCRIPT.relative_to(ROOT).as_posix()}:{FIGURES.relative_to(ROOT).as_posix()}",
+        "--filter", tools["pandoc-crossref"], "--citeproc", "--resource-path",
+        os.pathsep.join(path.relative_to(ROOT).as_posix() for path in (MANUSCRIPT, FIGURES)),
         "--output", str(target),
     ]
     if fmt == "pdf":
         command.extend([
             f"--pdf-engine={tools['xelatex']}", "--include-in-header",
-            (MANUSCRIPT / "preamble.tex").relative_to(ROOT).as_posix(),
+            PANDOC_PREAMBLE.relative_to(ROOT).as_posix(),
         ])
     elif fmt == "html":
-        command.extend(["--to", "html5", "--embed-resources"])
+        command.extend(["--to", "html5", "--embed-resources", "--mathml"])
+    elif fmt == "epub":
+        command.extend(["--to", "epub3", "--mathml"])
     else:
         command.extend(["--to", fmt])
     return command
@@ -827,6 +900,10 @@ def render_toolchain(fmt: str) -> tuple[dict[str, str], dict[str, Any]]:
             raise ManuscriptError(f"cannot identify rendering tool: {name}")
         executables[name] = executable
         tools[name] = {"sha256": sha256(Path(executable)), "version": version}
+    pandoc = re.match(r"pandoc (\d+(?:\.\d+)+)", tools["pandoc"]["version"])
+    crossref = re.search(r"built with Pandoc v(\d+(?:\.\d+)+)", tools["pandoc-crossref"]["version"])
+    if pandoc and crossref and pandoc[1] != crossref[1]:
+        raise ManuscriptError(f"pandoc-crossref was built for Pandoc {crossref[1]}, but Pandoc {pandoc[1]} is selected")
     try:
         packages = {name: metadata.version(name) for name in ("jsonschema", "PyYAML", "matplotlib")}
     except metadata.PackageNotFoundError as exc:
@@ -1259,6 +1336,9 @@ def render(formats: str) -> None:
     errors = generate(check=False)
     if errors:
         raise ManuscriptError("generation failed:\n- " + "\n- ".join(errors))
+    errors = validate_document_structure() + validate_references_and_labels() + validate_claim_ledger()
+    if errors:
+        raise ManuscriptError("render preflight failed:\n- " + "\n- ".join(errors))
     selected = list(FORMATS) if formats == "all" else [formats]
     for fmt in selected:
         render_format(fmt)

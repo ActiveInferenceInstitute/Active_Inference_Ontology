@@ -88,8 +88,10 @@ Run the gates that cover your changes:
 ```
 
 `./run.sh manuscript` checks the stored publication artifacts and their render
-receipts in place. See the [build and validation guide](docs/development/build-and-validation.md)
-for figure verification and the toolchain required to render a fresh copy.
+receipts in place. The [manuscript guide](docs/manuscript/README.md) covers the
+publication toolchain and figure verification. The
+[native Template guide](docs/manuscript/TEMPLATE.md) covers running upstream
+Stage 03 and its PDF validator.
 Measured arm wall time and the test and term counts are recorded in the
 [generated gate report](docs/_generated/gate.md).
 

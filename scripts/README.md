@@ -50,6 +50,12 @@ and output hash/size. A manifest refresh cannot certify old unbound outputs.
 Partial rendering preserves the original records for untouched formats.
 Render in an admitted disposable copy and publish only under integration custody.
 
+## Native Template render
+
+`render_template.py` stages the resolved sections and figures for the pinned
+upstream renderer. Follow the [Template render guide](../docs/manuscript/TEMPLATE.md)
+to produce PDF, HTML, DOCX, and EPUB in a separate output directory.
+
 ## Gate scripts
 
 - `check_docs.py` — the documentation gate behind `./run.sh docs`: relative links and

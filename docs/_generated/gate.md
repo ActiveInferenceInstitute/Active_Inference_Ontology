@@ -6,46 +6,46 @@
     {
       "arm": "deps",
       "status": "pass",
-      "wall_seconds": 0.58
+      "wall_seconds": 1.02
     },
     {
       "arm": "lint",
       "status": "pass",
-      "wall_seconds": 0.07
+      "wall_seconds": 0.1
     },
     {
       "arm": "ontology",
       "status": "pass",
-      "wall_seconds": 1.69
+      "wall_seconds": 2.26
     },
     {
       "arm": "manuscript",
       "status": "pass",
-      "wall_seconds": 1.99
+      "wall_seconds": 2.42
     },
     {
       "arm": "full",
       "status": "pass",
-      "wall_seconds": 27.66
+      "wall_seconds": 32.9
     },
     {
       "arm": "docs",
       "status": "pass",
-      "wall_seconds": 0.46
+      "wall_seconds": 0.48
     },
     {
       "arm": "fast",
       "status": "pass",
-      "wall_seconds": 6.77
+      "wall_seconds": 7.0
     },
     {
       "arm": "gnn",
       "status": "pass",
-      "wall_seconds": 3.93
+      "wall_seconds": 4.23
     }
   ],
   "counts": {
-    "regression_tests": 82,
+    "regression_tests": 86,
     "terms": 429
   },
   "excluded_arms": {
@@ -53,7 +53,7 @@
     "bench": "measures the other arms; measuring itself is meaningless",
     "render": "needs the Pandoc/XeLaTeX/qpdf toolchain and rewrites publication bytes"
   },
-  "generated": "2026-12-03T17:09:22+00:00",
+  "generated": "2026-12-03T17:24:16+00:00",
   "host": {
     "machine": "x86_64",
     "python": "3.12.14",
@@ -78,21 +78,21 @@ metadata block above and the tables below are written by that script, and
 `./run.sh docs` fails when the recorded arm list or counts drift from the
 repository.
 
-- Measured: 2026-12-03T17:09:22+00:00
+- Measured: 2026-12-03T17:24:16+00:00
 - Host: Linux x86_64, Python 3.12.14
 
 ## Arms
 
 | Arm | Public job | Wall time (s) | Result | Runs |
 | --- | --- | ---: | --- | --- |
-| `deps` | gate | 0.58 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
-| `lint` | gate | 0.07 | pass | `ruff check`, policy in `ruff.toml` |
-| `ontology` | gate | 1.69 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
-| `manuscript` | gate | 1.99 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
-| `full` | gate | 27.66 | pass | `python -m unittest discover -s tests -v` |
-| `docs` | gate | 0.46 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
-| `fast` | local | 6.77 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
-| `gnn` | gnn-conformance | 3.93 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
+| `deps` | gate | 1.02 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
+| `lint` | gate | 0.10 | pass | `ruff check`, policy in `ruff.toml` |
+| `ontology` | gate | 2.26 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
+| `manuscript` | gate | 2.42 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
+| `full` | gate | 32.90 | pass | `python -m unittest discover -s tests -v` |
+| `docs` | gate | 0.48 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
+| `fast` | local | 7.00 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
+| `gnn` | gnn-conformance | 4.23 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
 
 Wall time is one run per arm on the host above, including the interpreter
 startup of each command in the arm. It is a measurement, not a budget.
@@ -103,7 +103,7 @@ environment also pays the cost of downloading and installing dependencies.
 
 | Measurement | Value | Source |
 | --- | ---: | --- |
-| Regression tests | 82 | `unittest` discovery in a child interpreter |
+| Regression tests | 86 | `unittest` discovery in a child interpreter |
 | Source terms | 429 | `ontology.source.json` |
 
 ## Not measured here
