@@ -8,16 +8,16 @@
 ![Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.](../figures/term_network.png){#fig:term-network width=96% alt="Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."}
 
 
-# A guide to the release data {#sec:reading-guide .unnumbered .unlisted}
+# One record across the release {#sec:reading-guide .unnumbered .unlisted}
 
-![Five source fields by curation list and overall. Cell bars show the populated proportion, including 40 of 429 records with connection prose. The footer identifies where to look up the same term by stable ID.](../figures/reading_guide.png){#fig:reading-guide width=96% alt="A coverage matrix compares tags, definitions, examples, and connection notes. The footer identifies the canonical source, structured export, and offline browser as three ways to find the same term."}
+![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.](../figures/reading_guide.png){#fig:reading-guide width=96% alt="Accuracy is the inverse of Uncertainty is the stored note. Arrows lead to inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."}
 
 
 # Abstract {#sec:abstract .unnumbered}
 
 Researchers and software need a stable way to cite the Active Inference Ontology and trace its graph back to the historical terms list. We describe a versioned vocabulary that assigns persistent identifiers, preserves connection prose and spreadsheet provenance, and publishes checked JSON, CSV, browser, and manuscript artifacts. We assess how much of the source is documented, how the migration produces directed links, and which publication properties can be verified from the release.
 
-Release v5 (May 25, 2023) contains 429 terms and 238 directed mentions. Connection prose appears in 40 records. Reproducing the published lexical rule yields the stored graph. In a sensitivity analysis that keeps only maximal matching spans within each note, 172 edges remain. The downstream Generalized Notation Notation bridge resolves 15 of 64 declared labels under its normalization rule, compared with 8 under case folding and whitespace collapse alone. The release and manuscript manifests bind archived files, generated outputs, and render inputs to their recorded digests. These measurements establish the vocabulary's publication and reuse boundary and identify where semantic review remains necessary.
+Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 15 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. The article makes these patterns and their limits available as a baseline for review.
 
 **Keywords** Active inference, controlled vocabulary, ontology engineering, data provenance, reproducible publication
 
@@ -29,7 +29,7 @@ Active inference connects accounts of perception and action with mathematical to
 The Active Inference Ontology publishes the Institute's May 25, 2023 content release as a versioned controlled vocabulary [@activeinferenceontology2023]. The structured source separates term identity, display label, curation status, descriptions, connections, and provenance. The vocabulary portrait in [@fig:vocabulary-portrait] shows how tag coverage varies across the curation lists. This article presents the source and its projections as a data descriptor and evaluates three questions.
 
 1. **Coverage.** Which descriptive fields are recorded, and how does their availability vary among curation lists? We report populated fields against a denominator of source records within each list and across the release.
-2. **Graph and mapping sensitivity.** Can we recover the recorded links from the connection prose, and how sensitive are counts to overlapping matches? We reapply the published rule, compare a variant that discards contained spans, and measure how many downstream labels resolve under two normalization rules.
+2. **Graph structure and sensitivity.** How do mentions run among the curation lists, given unequal list sizes and note coverage? We reconstruct the stored graph, compare incoming counts with an outdegree-preserving uniform-target reference, and repeat the lexical analysis with a rule that discards contained spans. We also measure how many downstream labels resolve under two normalizations.
 3. **Release integrity.** Which properties can a consumer verify from a checkout? We describe the checks on source shape, artifact bytes, history, and the four manuscript render receipts.
 
 [@sec:methods] defines these measurements. [@sec:results] reports them for the current release, and [@sec:discussion] explains what they support for curation and downstream reuse.
@@ -108,6 +108,19 @@ A migrated `mentions` edge runs from the term whose prose supplied the match to 
 
 We measure agreement by comparing the reconstructed and stored target sets for each source term. Incident coverage counts distinct nodes with at least one incoming or outgoing edge. An isolated record has neither. A reciprocal pair consists of two distinct records with a directed edge in each direction, counted once per unordered pair. The focal view in [@sec:results] selects every edge incident on `term-active-inference`, places each distinct neighbor once by stable ID, and excludes links between neighbors. Its location bars give the fraction of all terms incident to any graph edge and of all graph edges incident to the focal term.
 
+### Directed counts by curation list
+
+A mixing matrix tabulates directed edges by categorical attributes at their endpoints [@newman2003]. We use curation-list membership as the attribute. For each source list $A$ and target list $B$, cell $C_{AB}$ counts stored `mentions` from $A$ to $B$. Row totals count outgoing edges and column totals count incoming edges. An observed cell's row share is its count divided by the number of outgoing edges from that list. A row with no outgoing edges has an undefined share.
+
+To separate list size and source-note activity from target allocation, we hold each source's observed mention outdegree $d_s$ fixed. As a descriptive reference, consider choosing $d_s$ distinct targets uniformly from its $N-1$ other terms. Let $n_B$ be the number of terms in list $B$. Excluding the source itself gives the expectation in [@eq:mixing-reference].
+
+$$
+\operatorname{E}[C_{AB}^{\mathrm{ref}}]
+  = \sum_{s\in A} d_s\,\frac{n_B-\mathbf{1}\{s\in B\}}{N-1}.
+$$ {#eq:mixing-reference}
+
+Summing the expectation over source lists gives the reference incoming count for $B$. This comparison preserves the observed concentration of outgoing edges among sources. The uniform draw treats all remaining term IDs as equally available targets, regardless of their labels or use in prose. It defines an allocation reference on this release.
+
 ### Sensitivity to nested label matches
 
 We compared the release rule with an alternative that keeps only maximal match spans in each case-folded note. Let $S_t$ contain the eligible occurrences $(j,a,b)$ for target identifier $j$ and half-open character interval $[a,b)$ after excluding the source identifier. We remove an occurrence when any other eligible interval properly contains it, then deduplicate targets. [@eq:maximal-mentions] formalizes the rule. Partially overlapping intervals can both remain, and a target can survive through an occurrence elsewhere in the same note.
@@ -119,7 +132,7 @@ M_t^\star &= \{j : (j,a,b)\in S_t^\star\}.
 \end{aligned}
 $$ {#eq:maximal-mentions}
 
-We keep the source, canonical labels, case folding, boundaries, and deduplication rule fixed. The comparison counts retained edges, removed edges, and source records whose target sets change. Both lexical comparisons in this article are generated by `scripts/manuscript_analysis.py` from the checked ontology source and GNN bridge.
+We keep the source, canonical labels, case folding, boundaries, and deduplication rule fixed. We compare retained and removed edges, affected source records, and the number of retained edges targeting Core. The directed counts and lexical comparisons are generated by `scripts/manuscript_analysis.py` from the checked ontology source and GNN bridge.
 
 ## Downstream label resolution
 
@@ -147,7 +160,7 @@ Core terms must have a tag, primary definition, and correct example. These requi
 
 The publication workflow in [@fig:pipeline] connects source records, validation, and downstream artifacts.
 
-![Release and manuscript build steps in two lanes. Arrows trace dependencies from the ontology source through validation. The release lane records 7 current artifact digests in releases.json. The manuscript lane uses the verified release inputs and records four format receipts.](../figures/pipeline_provenance.png){#fig:pipeline width=92% alt="The upper lane builds the data release and checks its manifest. The lower lane renders four formats and records a receipt for each. An arrow carries verified release evidence to the lower lane."}
+![Separate verification paths for the ontology release and manuscript. Arrows trace release projections and hashes, then the four manuscript renders and their per-format receipts.](../figures/pipeline_provenance.png){#fig:pipeline width=92% alt="The upper lane checks and projects the canonical source, then verifies release hashes. The lower lane uses checked release evidence and authored text to render and verify PDF, HTML, DOCX, and EPUB."}
 
 For artifact $k$, $D_k$ denotes the data inputs and $C_k$ the applicable configuration, templates, and toolchain. [@eq:deterministic-generation] distinguishes the generator $F_k$, the emitted byte sequence $b_k$, and its SHA-256 identity $H_k$ [@nistshs2015].
 
@@ -179,6 +192,10 @@ The release manifest binds the source, CSV, JSON export, browser, three schemas,
 When strict release validation passes, each edge in the checked JSON export corresponds to a valid relation row in the checked source, and each listed current or archived file matches its recorded digest. The validator reconstructs the export from the source rows in [@eq:typed-graph], compares the emitted bytes, and recomputes the file digests in [@eq:manifest-integrity].
 :::
 
+```{=latex}
+\clearpage
+```
+
 
 # Coverage, Connectivity, and Release Integrity {#sec:results}
 
@@ -199,7 +216,7 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 : Profile of the current ontology release. {#tbl:profile}
 
 
-![Tag coverage among the 429 source records. One bar per curation list encodes total records and the tagged share. Direct labels show tagged counts, per-list denominators, and percentages. Core is 64 of 64, Entailed 0 of 73, and Supplement 10 of 292.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement is the largest list and nearly all its records lack a tag. Every Core term is tagged, while no Entailed term is tagged."}
+![Each list's share of all 429 source records and of the 74 with tags. Paired marks compare the two denominators on a common percentage scale.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
 [@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
@@ -240,13 +257,27 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 : Explicit relation types in the current graph. {#tbl:relations}
 
 
-[@fig:relations] shows the directed one-hop neighborhood of Active Inference. The query selects the stable ID `term-active-inference` and retains its 3 incoming and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth. [@fig:term-network] presents the same selection. Edge directions record which term's prose supplied the match.
+[@fig:term-network] shows the one-hop neighborhood of `term-active-inference`. It has 3 incoming edges and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth.
 
-![One-hop neighborhood of Active Inference in the released JSON graph. Arrows run from each connection note's owner to the mentioned term. Locator bars compare 128 connected terms with 429 total terms and 11 focal edges with 238 total edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Active Inference sits between 3 sources and 8 targets. The two groups share Policy, giving 10 distinct neighbors."}
+## Directional structure across curation lists
+
+[@tbl:relation-mixing] and [@fig:relations] show both endpoints of every mention. Core supplies 212 outgoing edges and receives 111 incoming edges. Given each source's observed outdegree and the list sizes, the uniform-target reference would allocate 35.1 incoming edges to Core. Entailed receives 48 edges despite supplying none. Overall, 131 of 238 edges connect different lists.
+
+| Source list | Core | Entailed | Supplement | Outgoing |
+|---|---:|---:|---:|---:|
+| Core | 99 | 42 | 71 | 212 |
+| Entailed | 0 | 0 | 0 | 0 |
+| Supplement | 12 | 6 | 8 | 26 |
+| Incoming | 111 | 48 | 79 | 238 |
+
+: Directed mention counts by source and target curation list. {#tbl:relation-mixing}
+
+
+![The 238 stored mentions by source and target curation list. Cells report counts and shares of each source row. Tone encodes row share, and margins report exact totals. Core supplies 212 edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Core receives the largest number of mentions. Entailed receives 48 edges, and its outgoing row is empty of mentions."}
 
 ## Sensitivity to lexical choices
 
-Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. In the v5 focal note for Active Inference, the target `Model` is lost because its occurrence is contained in `Generative Model`. The published graph retains both. This comparison isolates the treatment of contained spans and makes visible the dependence of graph statistics on that choice.
+Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
 The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
 
@@ -284,17 +315,17 @@ The historical entries in [@tbl:releases] and [@fig:release] identify earlier sp
 
 ## Reasoning with a lexical graph
 
-The graph records language used in curated connection prose. In release v5, for example, the connection record for `Expected Free Energy` contains its own label. The self-edge rule suppresses a loop, while independent boundary matches yield links to `Free Energy`, `free`, and `energy`. A reader can explain each edge from the text. Its presence supplies evidence that a label occurs, and domain scholarship still determines how the corresponding concepts are related [@dacosta2020; @parr2022]. This is why the graph is useful for navigation and review even when the vocabulary lacks a curated hierarchy.
+Reading the note alongside its edges helps explain the mixing matrix. The Core record `Accuracy` says “Accuracy is the inverse of Uncertainty” in [@fig:reading-guide]. The extractor produces a Core-to-Core edge to `Uncertainty` and a Core-to-Entailed edge to `inverse`. Both edges document a string match. A curated inverse relation would require a separate interpretation of how the terms are used. The scientific literature helps a reviewer make this distinction when the same words name different objectives, as in variational and expected free energy [@dacosta2020; @parr2022].
 
 The sensitivity analysis makes the matching decision explicit. Keeping nested labels preserves every independently reproducible text hit and can yield separate entries for a longer phrase and its constituent words. Keeping only maximal spans prioritizes the most specific observed expression but can drop a potentially useful shorter term. The retained-edge counts measure sensitivity to the lexical rule. Estimating precision or recall would require independent judgments about intended terms and a protocol for resolving disagreements.
 
-Sparse text also constrains interpretation. Some records can appear as targets while having no prose from which to generate outgoing edges. The unequal distribution of notes across lists makes degree and reciprocity dependent on documentation opportunities. Reciprocity counts two lexical matches in opposite directions and can be inspected in the notes. Semantic symmetry would require independent domain curation. The focal network was selected around a named stable identifier and illustrates the graph contract.
+The Core target concentration exceeds the allocation expected from list size and observed source activity under the uniform reference. That gap prioritizes inspection of Core label usage in the recorded notes. The reference gives equally available status to every eligible target, while actual labels differ in length, overlap, and how often authors use them. Documentation is also uneven across lists. It gives Entailed terms the possibility of being targets without supplying evidence for outgoing edges. The matrix therefore characterizes directional lexical exposure in the released artifact. Claims about semantic centrality or assortative preference would require a study with independently defined relations, comparable documentation opportunities, and an appropriate statistical model [@newman2003].
 
 ## Reuse, provenance, and quality
 
 Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].
 
-The checks in [@prop:release-integrity] tie the structured release to its source and recorded bytes. They support comparison of the same artifacts and make stale projections visible. The manifests establish byte agreement with a reference whose origin a consumer can identify and verify. A changed checkout that replaces both files and their digests can still be internally consistent, so cite a reviewable repository revision or archive reference independently of the downloaded bytes.
+The checks in [@prop:release-integrity] tie the structured release to its source and recorded bytes. An internally consistent set of hashes establishes integrity relative to a reference. For reproducibility, cite a reviewable repository revision or archive reference that identifies the inputs independently of the downloaded copy [@nasem2019].
 
 ## Scope of the snapshot and future curation
 
@@ -305,7 +336,7 @@ The source contract can carry curated relation types such as `broader`, `narrowe
 
 # A Baseline for Auditable Ontology Curation {#sec:conclusion}
 
-The current release gives the Active Inference community a versioned vocabulary with stable identities, traceable descriptive records, a directed lexical graph, and verified publication artifacts. Coverage is uneven across lists and connection prose is concentrated in a small fraction of records. These are measured properties of the snapshot and provide a baseline for future curation.
+The current release links stable term identities to their spreadsheet provenance, connection notes, and published artifacts. Directed mentions concentrate on Core targets even after accounting for list size and when contained label matches are suppressed. Cross-list mentions remain common, and Entailed terms illustrate how records can be visible as targets without contributing notes. Together these findings identify where lexical exposure and documentation warrant separate review.
 
 Downstream consumers can pin the publication, join records by identifier, and inspect the prose behind individual graph edges. Curators can use the same evidence to prioritize missing documentation and review proposed semantic relations. Both uses benefit from keeping the cited vocabulary, its graph projection, and the checks that establish their byte identity available together.
 
@@ -323,7 +354,7 @@ This manuscript edition is dated 2026-12-03 and describes the ontology content r
 
 The ontology gate strictly validates the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. `./run.sh gnn` checks conformance against the pinned downstream parser.
 
-![The 7 current artifact entries in releases.json. Each row gives the artifact kind, path, and first 12 hexadecimal characters of its SHA-256 digest. The manifest supplies full digests for verification.](../figures/validation_integrity.png){#fig:validation width=88% alt="The digest inventory lists the canonical source, JSON and CSV exports, browser, and three schema files. The footer reports 429 terms, 8 tags, and 238 relations."}
+![Digest checks in releases.json, grouped by evidence type. The panel separates 7 current files from 13 historical files and reports the current manifest's validation summary.](../figures/validation_integrity.png){#fig:validation width=88% alt="Current digest checks are grouped into one source, three projections, and three schemas. Historical hashes have a separate check. The summary reports 429 terms, 8 tags, and 238 relations."}
 
 ## Rebuild all four editions
 
@@ -346,7 +377,7 @@ The manuscript manifest records input hashes, generated figure and resolved sect
 
 ## Inspect and cite the release
 
-[@fig:reading-guide] shows which data fields readers can inspect and how they relate to the publication artifacts. The browser at `site/index.html` embeds the export projection computed from `ontology.source.json`. After locating a term, use its stable ID to find the record in `ontology.json` and its source provenance. The manuscript adds measured summaries of the same release. The CSV supports spreadsheet use and carries the original eight-column projection.
+[@fig:reading-guide] traces `term-accuracy` from the source note and row to its two exported links and browser record. The browser at `site/index.html` embeds the projection computed from `ontology.source.json`. The same ID locates the full record in `ontology.json`. The CSV provides the original eight-column spreadsheet projection. To audit a cell in [@tbl:relation-mixing], resolve both IDs for each `mentions` edge and count their ordered pair of curation lists, using the checked source as in `scripts/manuscript_analysis.py`.
 
 Cite the archived content release with its version-specific DOI [@activeinferenceontology2023]. When relying on a generated v2 artifact, include its repository revision and recorded digest. The contents of `releases.json` identify release filenames and full digests. Give the stable ID and the release version when a reader needs to recover a particular term.
 

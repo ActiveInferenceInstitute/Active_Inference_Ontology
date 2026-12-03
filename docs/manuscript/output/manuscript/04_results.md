@@ -17,7 +17,7 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 : Profile of the current ontology release. {#tbl:profile}
 
 
-![Tag coverage among the 429 source records. One bar per curation list encodes total records and the tagged share. Direct labels show tagged counts, per-list denominators, and percentages. Core is 64 of 64, Entailed 0 of 73, and Supplement 10 of 292.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement is the largest list and nearly all its records lack a tag. Every Core term is tagged, while no Entailed term is tagged."}
+![Each list's share of all 429 source records and of the 74 with tags. Paired marks compare the two denominators on a common percentage scale.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
 [@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
@@ -58,13 +58,27 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 : Explicit relation types in the current graph. {#tbl:relations}
 
 
-[@fig:relations] shows the directed one-hop neighborhood of Active Inference. The query selects the stable ID `term-active-inference` and retains its 3 incoming and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth. [@fig:term-network] presents the same selection. Edge directions record which term's prose supplied the match.
+[@fig:term-network] shows the one-hop neighborhood of `term-active-inference`. It has 3 incoming edges and 8 outgoing edges across 10 distinct neighbors. Incoming sources are Policy, Preference, Prior. Outgoing targets are active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth.
 
-![One-hop neighborhood of Active Inference in the released JSON graph. Arrows run from each connection note's owner to the mentioned term. Locator bars compare 128 connected terms with 429 total terms and 11 focal edges with 238 total edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Active Inference sits between 3 sources and 8 targets. The two groups share Policy, giving 10 distinct neighbors."}
+## Directional structure across curation lists
+
+[@tbl:relation-mixing] and [@fig:relations] show both endpoints of every mention. Core supplies 212 outgoing edges and receives 111 incoming edges. Given each source's observed outdegree and the list sizes, the uniform-target reference would allocate 35.1 incoming edges to Core. Entailed receives 48 edges despite supplying none. Overall, 131 of 238 edges connect different lists.
+
+| Source list | Core | Entailed | Supplement | Outgoing |
+|---|---:|---:|---:|---:|
+| Core | 99 | 42 | 71 | 212 |
+| Entailed | 0 | 0 | 0 | 0 |
+| Supplement | 12 | 6 | 8 | 26 |
+| Incoming | 111 | 48 | 79 | 238 |
+
+: Directed mention counts by source and target curation list. {#tbl:relation-mixing}
+
+
+![The 238 stored mentions by source and target curation list. Cells report counts and shares of each source row. Tone encodes row share, and margins report exact totals. Core supplies 212 edges.](../figures/relation_structure.png){#fig:relations width=82% alt="Core receives the largest number of mentions. Entailed receives 48 edges, and its outgoing row is empty of mentions."}
 
 ## Sensitivity to lexical choices
 
-Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. In the v5 focal note for Active Inference, the target `Model` is lost because its occurrence is contained in `Generative Model`. The published graph retains both. This comparison isolates the treatment of contained spans and makes visible the dependence of graph statistics on that choice.
+Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
 The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
 

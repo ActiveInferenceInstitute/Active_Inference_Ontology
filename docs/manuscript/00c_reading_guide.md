@@ -1,3 +1,3 @@
-# A guide to the release data {#sec:reading-guide .unnumbered .unlisted}
+# One record across the release {#sec:reading-guide .unnumbered .unlisted}
 
-![Five source fields by curation list and overall. Cell bars show the populated proportion, including {{CONNECTION_TEXT_COUNT}} of {{TERM_COUNT}} records with connection prose. The footer identifies where to look up the same term by stable ID.](output/figures/reading_guide.png){#fig:reading-guide width=96% alt="A coverage matrix compares tags, definitions, examples, and connection notes. The footer identifies the canonical source, structured export, and offline browser as three ways to find the same term."}
+![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.](output/figures/reading_guide.png){#fig:reading-guide width=96% alt="Accuracy is the inverse of Uncertainty is the stored note. Arrows lead to inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."}

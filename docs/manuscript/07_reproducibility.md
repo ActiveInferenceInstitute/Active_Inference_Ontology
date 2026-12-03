@@ -11,7 +11,7 @@ This manuscript edition is dated {{MANUSCRIPT_DATE}} and describes the ontology 
 
 The ontology gate strictly validates the source, release manifest, and generated projections, including the GNN bridge. After an approved source edit, regenerate the JSON, CSV, site, and GNN projections with `build`, `export-csv`, `site`, and `gnn-terms`, then run `sync-manifest` and repeat the ontology gate. `./run.sh gnn` checks conformance against the pinned downstream parser.
 
-![The {{CURRENT_ARTIFACT_COUNT}} current artifact entries in releases.json. Each row gives the artifact kind, path, and first 12 hexadecimal characters of its SHA-256 digest. The manifest supplies full digests for verification.](output/figures/validation_integrity.png){#fig:validation width=88% alt="The digest inventory lists the canonical source, JSON and CSV exports, browser, and three schema files. The footer reports {{TERM_COUNT}} terms, {{TAG_COUNT}} tags, and {{RELATION_COUNT}} relations."}
+![Digest checks in releases.json, grouped by evidence type. The panel separates {{CURRENT_ARTIFACT_COUNT}} current files from {{ARCHIVED_ARTIFACT_COUNT}} historical files and reports the current manifest's validation summary.](output/figures/validation_integrity.png){#fig:validation width=88% alt="Current digest checks are grouped into one source, three projections, and three schemas. Historical hashes have a separate check. The summary reports {{TERM_COUNT}} terms, {{TAG_COUNT}} tags, and {{RELATION_COUNT}} relations."}
 
 ## Rebuild all four editions
 
@@ -34,6 +34,6 @@ The manuscript manifest records input hashes, generated figure and resolved sect
 
 ## Inspect and cite the release
 
-[@fig:reading-guide] shows which data fields readers can inspect and how they relate to the publication artifacts. The browser at `site/index.html` embeds the export projection computed from `ontology.source.json`. After locating a term, use its stable ID to find the record in `ontology.json` and its source provenance. The manuscript adds measured summaries of the same release. The CSV supports spreadsheet use and carries the original eight-column projection.
+[@fig:reading-guide] traces `term-accuracy` from the source note and row to its two exported links and browser record. The browser at `site/index.html` embeds the projection computed from `ontology.source.json`. The same ID locates the full record in `ontology.json`. The CSV provides the original eight-column spreadsheet projection. To audit a cell in [@tbl:relation-mixing], resolve both IDs for each `mentions` edge and count their ordered pair of curation lists, using the checked source as in `scripts/manuscript_analysis.py`.
 
 Cite the archived content release with its version-specific DOI [@activeinferenceontology2023]. When relying on a generated v2 artifact, include its repository revision and recorded digest. The contents of `releases.json` identify release filenames and full digests. Give the stable ID and the release version when a reader needs to recover a particular term.

@@ -28,15 +28,11 @@ class ManuscriptCoverTests(unittest.TestCase):
         self.assertTrue(all(line == line.rstrip() for line in svg.splitlines()))
         root = ET.fromstring(svg)
         texts = [element.text for element in root.iter("{http://www.w3.org/2000/svg}text")]
-        self.assertEqual(
-            texts[2:8], ["3", "canonical terms", "2", "directed mentions",
-                         "3", "terms with a mention edge"]
-        )
+        self.assertEqual(texts[2:8], ["2", "directed mentions", "3", "Terms", "3", "Terms with edges"])
         self.source["terms"][1]["relations"].clear()
         revised = ET.fromstring(cover_bytes(self.source, "svg"))
         revised_texts = [element.text for element in revised.iter("{http://www.w3.org/2000/svg}text")]
-        self.assertEqual(revised_texts[4:8], ["1", "directed mentions", "2",
-                                             "terms with a mention edge"])
+        self.assertEqual(revised_texts[2:8], ["1", "directed mentions", "3", "Terms", "2", "Terms with edges"])
 
     def test_pdf_has_no_raster_images_and_png_is_generated_on_request(self) -> None:
         pdf = cover_bytes(self.source, "pdf")

@@ -140,6 +140,8 @@ Follow [`docs/curation/workflow.md`](docs/curation/workflow.md) and the
 [release sequence](docs/release/workflow.md): align approved release metadata,
 regenerate every projection, synchronize the current manifest, then validate.
 Historical files and their recorded hashes remain immutable.
+For dated manuscript editions and standalone downloads, see the
+[GitHub publication guide](docs/release/publication.md).
 
 For citation, include the Zenodo DOI (concept DOI 10.5281/zenodo.7430332),
 content release, source filename, and repository commit or tag.

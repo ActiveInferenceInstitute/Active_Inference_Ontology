@@ -6,7 +6,7 @@ The source contains {{TERM_COUNT}} terms distributed across three lists ({{LIST_
 
 {{TABLE_PROFILE}}
 
-![Tag coverage among the {{TERM_COUNT}} source records. One bar per curation list encodes total records and the tagged share. Direct labels show tagged counts, per-list denominators, and percentages. Core is 64 of 64, Entailed 0 of 73, and Supplement 10 of 292.](output/figures/term_composition.png){#fig:composition width=82% alt="Supplement is the largest list and nearly all its records lack a tag. Every Core term is tagged, while no Entailed term is tagged."}
+![Each list's share of all {{TERM_COUNT}} source records and of the {{TAGGED_TERM_COUNT}} with tags. Paired marks compare the two denominators on a common percentage scale.](output/figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
 [@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
@@ -26,13 +26,19 @@ The graph contains {{RELATION_COUNT}} directed edges of type `mentions` [@tbl:re
 
 {{TABLE_RELATIONS}}
 
-[@fig:relations] shows the directed one-hop neighborhood of Active Inference. The query selects the stable ID `term-active-inference` and retains its {{EGO_INCOMING_COUNT}} incoming and {{EGO_OUTGOING_COUNT}} outgoing edges across {{EGO_NEIGHBOR_COUNT}} distinct neighbors. Incoming sources are {{EGO_INCOMING_LABELS}}. Outgoing targets are {{EGO_OUTGOING_LABELS}}. [@fig:term-network] presents the same selection. Edge directions record which term's prose supplied the match.
+[@fig:term-network] shows the one-hop neighborhood of `term-active-inference`. It has {{EGO_INCOMING_COUNT}} incoming edges and {{EGO_OUTGOING_COUNT}} outgoing edges across {{EGO_NEIGHBOR_COUNT}} distinct neighbors. Incoming sources are {{EGO_INCOMING_LABELS}}. Outgoing targets are {{EGO_OUTGOING_LABELS}}.
 
-![One-hop neighborhood of Active Inference in the released JSON graph. Arrows run from each connection note's owner to the mentioned term. Locator bars compare {{GRAPH_TERM_COUNT}} connected terms with {{TERM_COUNT}} total terms and {{EGO_EDGE_COUNT}} focal edges with {{RELATION_COUNT}} total edges.](output/figures/relation_structure.png){#fig:relations width=82% alt="Active Inference sits between {{EGO_INCOMING_COUNT}} sources and {{EGO_OUTGOING_COUNT}} targets. The two groups share Policy, giving {{EGO_NEIGHBOR_COUNT}} distinct neighbors."}
+## Directional structure across curation lists
+
+[@tbl:relation-mixing] and [@fig:relations] show both endpoints of every mention. Core supplies {{MENTION_CORE_SOURCE_COUNT}} outgoing edges and receives {{MENTION_CORE_TARGET_COUNT}} incoming edges. Given each source's observed outdegree and the list sizes, the uniform-target reference would allocate {{MENTION_CORE_TARGET_EXPECTED}} incoming edges to Core. Entailed receives {{MENTION_ENTAILED_TARGET_COUNT}} edges despite supplying none. Overall, {{MENTION_CROSS_LIST_COUNT}} of {{RELATION_COUNT}} edges connect different lists.
+
+{{TABLE_RELATION_MIXING}}
+
+![The {{RELATION_COUNT}} stored mentions by source and target curation list. Cells report counts and shares of each source row. Tone encodes row share, and margins report exact totals. Core supplies {{MENTION_CORE_SOURCE_COUNT}} edges.](output/figures/relation_structure.png){#fig:relations width=82% alt="Core receives the largest number of mentions. Entailed receives {{MENTION_ENTAILED_TARGET_COUNT}} edges, and its outgoing row is empty of mentions."}
 
 ## Sensitivity to lexical choices
 
-Under the maximal-span rule in [@eq:maximal-mentions], {{LONGEST_MENTION_EDGE_COUNT}} edges remain. The variant removes {{LONGEST_MENTION_REMOVED_COUNT}} edges and changes the target sets of {{LONGEST_MENTION_CHANGED_TERM_COUNT}} of the {{CONNECTION_TEXT_COUNT}} source records with prose. In the v5 focal note for Active Inference, the target `Model` is lost because its occurrence is contained in `Generative Model`. The published graph retains both. This comparison isolates the treatment of contained spans and makes visible the dependence of graph statistics on that choice.
+Under the maximal-span rule in [@eq:maximal-mentions], {{LONGEST_MENTION_EDGE_COUNT}} edges remain. The variant removes {{LONGEST_MENTION_REMOVED_COUNT}} edges and changes the target sets of {{LONGEST_MENTION_CHANGED_TERM_COUNT}} of the {{CONNECTION_TEXT_COUNT}} source records with prose. Core still receives {{LONGEST_MENTION_CORE_TARGET_COUNT}} edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
 The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. Under the baseline that retains punctuation and collapses whitespace, {{GNN_CASEFOLD_RESOLVED_COUNT}} labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
 

@@ -49,6 +49,9 @@ class ManuscriptPipelineTests(unittest.TestCase):
         )
         self.assertEqual(variables["LONGEST_MENTION_EDGE_COUNT"], 172)
         self.assertEqual(variables["GNN_CASEFOLD_RESOLVED_COUNT"], 8)
+        self.assertEqual(variables["mixing"]["outgoing"], {"Core": 212, "Entailed": 0, "Supplement": 26})
+        self.assertEqual(variables["mixing"]["incoming"], {"Core": 111, "Entailed": 48, "Supplement": 79})
+        self.assertIn("| Incoming | 111 | 48 | 79 | 238 |", variables["TABLE_RELATION_MIXING"])
 
     def test_refresh_uses_local_day_and_checks_replay_the_recorded_edition(self) -> None:
         class TestClock(datetime):
@@ -202,7 +205,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(len(pages[:6]), 6)
         expected = (
             "The Active Inference Ontology", "Vocabulary portrait", "A directed term network",
-            "A guide to the release data", "Contents", "Abstract",
+            "One record across the release", "Contents", "Abstract",
         )
         for page, heading in zip(pages[:6], expected, strict=True):
             self.assertIn(heading, page)
@@ -311,6 +314,8 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             "    raise SystemExit(0)\n"
             "if pathlib.Path('render-failure').exists():\n"
             "    raise SystemExit(17)\n"
+            "if pathlib.Path('render-content-warning').exists():\n"
+            "    print('[WARNING] Could not fetch resource fixture.png', file=sys.stderr)\n"
             "args = sys.argv[1:]\n"
             "target = pathlib.Path(args[args.index('--output') + 1])\n"
             "config = pathlib.Path(args[args.index('--metadata-file') + 1])\n"
@@ -461,6 +466,16 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         self.assertIn("missing manuscript source section", errors)
         self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
+    def test_failed_visual_generation_preserves_previous_edition(self) -> None:
+        pipeline = self.pipeline
+        paths = pipeline.generated_files()
+        before = {path: path.read_bytes() for path in paths}
+        with patch.object(pipeline, "figure_bytes", side_effect=pipeline.ManuscriptError("figure fixture failed")):
+            result, errors = self.invoke("generate", "--date", "2026-11-26")
+        self.assertEqual(result, 2)
+        self.assertIn("figure fixture failed", errors)
+        self.assertEqual({path: path.read_bytes() for path in paths}, before)
+
     def test_failed_or_changed_input_render_preserves_previous_publication(self) -> None:
         result, errors = self.invoke("render", "--format", "html")
         self.assertEqual(result, 0, errors)
@@ -472,6 +487,7 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         before = {path: path.read_bytes() for path in paths}
         for flag, message in (
             ("render-failure", "rendering failed"),
+            ("render-content-warning", "rendering degraded manuscript content"),
             ("change-render-input", "changed during rendering"),
         ):
             with self.subTest(flag=flag):

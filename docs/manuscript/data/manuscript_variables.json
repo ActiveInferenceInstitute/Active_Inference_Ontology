@@ -1,4 +1,5 @@
 {
+  "ARCHIVED_ARTIFACT_COUNT": 13,
   "CONNECTION_TEXT_COUNT": 40,
   "CURRENT_ARTIFACT_COUNT": 7,
   "EGO_EDGE_COUNT": 11,
@@ -20,9 +21,15 @@
   "HISTORICAL_RELEASE_COUNT": 4,
   "LIST_COUNTS": "Core=64, Entailed=73, Supplement=292",
   "LONGEST_MENTION_CHANGED_TERM_COUNT": 24,
+  "LONGEST_MENTION_CORE_TARGET_COUNT": 84,
   "LONGEST_MENTION_EDGE_COUNT": 172,
   "LONGEST_MENTION_REMOVED_COUNT": 66,
   "MANUSCRIPT_DATE": "2026-12-03",
+  "MENTION_CORE_SOURCE_COUNT": 212,
+  "MENTION_CORE_TARGET_COUNT": 111,
+  "MENTION_CORE_TARGET_EXPECTED": "35.1",
+  "MENTION_CROSS_LIST_COUNT": 131,
+  "MENTION_ENTAILED_TARGET_COUNT": 48,
   "MENTION_MISMATCH_COUNT": 0,
   "MISSING_CONNECTIONS": 389,
   "MISSING_CORRECT_EXAMPLE": 359,
@@ -41,6 +48,7 @@
   "TABLE_COVERAGE_BY_LIST": "| List | Terms | Tag | Primary def. | Correct ex. | Incorrect ex. | Connection text |\n|---|---:|---:|---:|---:|---:|---:|\n| Core | 64 | 64 | 64 | 64 | 64 | 36 |\n| Entailed | 73 | 0 | 6 | 0 | 0 | 0 |\n| Supplement | 292 | 10 | 34 | 6 | 6 | 4 |\n\n: Populated fields by curation list. {#tbl:coverage-by-list}\n",
   "TABLE_PROFILE": "| Measure | Value |\n|---|---:|\n| Terms | 429 |\n| Explicit relations | 238 |\n| Distinct tags | 8 |\n| Core terms | 64 |\n| Entailed terms | 73 |\n| Supplement terms | 292 |\n| Published terms | 429 |\n\n: Profile of the current ontology release. {#tbl:profile}\n",
   "TABLE_RELATIONS": "| Relation type | Edges |\n|---|---:|\n| mentions | 238 |\n\n: Explicit relation types in the current graph. {#tbl:relations}\n",
+  "TABLE_RELATION_MIXING": "| Source list | Core | Entailed | Supplement | Outgoing |\n|---|---:|---:|---:|---:|\n| Core | 99 | 42 | 71 | 212 |\n| Entailed | 0 | 0 | 0 | 0 |\n| Supplement | 12 | 6 | 8 | 26 |\n| Incoming | 111 | 48 | 79 | 238 |\n\n: Directed mention counts by source and target curation list. {#tbl:relation-mixing}\n",
   "TABLE_RELEASES": "| Release | Label | Date | State |\n|---|---|---|---|\n| v1 | Terms list candidate | not recorded | archived |\n| v2 | T2.D1.L1.E1 | not recorded | archived |\n| v3 | Version 3 | not recorded | archived |\n| v4 | 12-12-2022 snapshot | 2022-12-12 | archived |\n| v5 | May 25, 2023 | 2023-05-25 | current |\n\n: Release lineage recorded by the manifest. {#tbl:releases}\n",
   "TAGGED_TERM_COUNT": 74,
   "TAG_COUNT": 8,
@@ -48,8 +56,14 @@
   "analysis": {
     "GNN_CASEFOLD_RESOLVED_COUNT": 8,
     "LONGEST_MENTION_CHANGED_TERM_COUNT": 24,
+    "LONGEST_MENTION_CORE_TARGET_COUNT": 84,
     "LONGEST_MENTION_EDGE_COUNT": 172,
-    "LONGEST_MENTION_REMOVED_COUNT": 66
+    "LONGEST_MENTION_REMOVED_COUNT": 66,
+    "MENTION_CORE_SOURCE_COUNT": 212,
+    "MENTION_CORE_TARGET_COUNT": 111,
+    "MENTION_CORE_TARGET_EXPECTED": "35.1",
+    "MENTION_CROSS_LIST_COUNT": 131,
+    "MENTION_ENTAILED_TARGET_COUNT": 48
   },
   "counts": {
     "edges": 238,
@@ -209,6 +223,40 @@
     "incorrectExample": 359,
     "primaryDefinition": 325,
     "tag": 355
+  },
+  "mixing": {
+    "counts": {
+      "Core": {
+        "Core": 99,
+        "Entailed": 42,
+        "Supplement": 71
+      },
+      "Entailed": {
+        "Core": 0,
+        "Entailed": 0,
+        "Supplement": 0
+      },
+      "Supplement": {
+        "Core": 12,
+        "Entailed": 6,
+        "Supplement": 8
+      }
+    },
+    "incoming": {
+      "Core": 111,
+      "Entailed": 48,
+      "Supplement": 79
+    },
+    "lists": [
+      "Core",
+      "Entailed",
+      "Supplement"
+    ],
+    "outgoing": {
+      "Core": 212,
+      "Entailed": 0,
+      "Supplement": 26
+    }
   },
   "relations": {
     "mentions": 238
