@@ -1,10 +1,11 @@
 # Active Inference Ontology — Scoped Worklog (TO-DO)
 
 - **Owner:** Active Inference Institute (Daniel Ari Friedman, daniel@activeinference.institute)
-- **Status:** GNN–FEP shared reader adopted at v5.1.0 (PR #13, `6a9208c`); see Completed below.
+- **Status:** GNN pin at v6.0.0 (`574a43ed`); the GNN–FEP shared reader was adopted at v5.1.0
+  (PR #13, `6a9208c`); see Completed below.
   Hosted gates cannot execute in this organization (billing lock), so local arms are the only
   executed gate; see Open / deferred.
-- **Last reviewed:** 2026-11-12
+- **Last reviewed:** 2026-12-06
 
 > Convention note: this file is deliberately named `TO-DO.md` (hyphenated) so it does not
 > collide with the repository's `TODO.md`-absence gate in
@@ -45,6 +46,12 @@ by a domain curator; both are restated with owner and blocker under Open / defer
      proposal for alias-aware mentions and native typed relations is recorded in
      `docs/curation/future-curation-relations.md`. Any expansion remains a domain-curator decision (Option A/B
      in that proposal); it is not auto-applied because it would change curated edge counts.
+
+## Completed / Closed (2026-12-06 GNN v6.0.0 pin)
+
+The GNN pin advances to `v6.0.0` (`574a43ed25670d52e1e6c0a8418ab25cb2f47041`). The GNN
+ontology vocabulary file is byte-identical between v5.4.0 and v6.0.0, so `GNN/declared-labels.json`
+changes only its release, commit and audit date, and the generated bridge is unchanged.
 
 ## Completed / Closed (2026-11-12 GNN–FEP reader adoption)
 
