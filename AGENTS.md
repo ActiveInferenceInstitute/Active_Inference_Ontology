@@ -28,7 +28,8 @@ Orientation for AI agents and automation working in this repository.
 ## Commands (from the repository root)
 
 `run.sh` is the only definition of the gate commands; the public workflow calls the
-same arms.
+same arms. Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
+`./run.sh all` on a local checkout is the acceptance evidence.
 
 ```bash
 ./run.sh             # default: the fast inner-loop selection

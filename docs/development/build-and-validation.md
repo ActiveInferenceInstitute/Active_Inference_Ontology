@@ -62,7 +62,9 @@ its jobs, with `ubuntu-24.04` and Python 3.12.
 Use `./run.sh all` after dependency setup to run the local acceptance suite.
 The [regression suite guide](../../tests/README.md) describes the test modules,
 and the [GNN conformance guide](../../.github/GNN.md) explains the pinned job.
-Use workflow run results to establish hosted acceptance.
+Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
+the local `./run.sh all` result is the acceptance evidence. Once hosted runs are available again,
+use workflow run results to establish hosted acceptance.
 
 ## Validation coverage
 
