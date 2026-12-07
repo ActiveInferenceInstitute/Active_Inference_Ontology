@@ -68,7 +68,8 @@ guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation
 Builds and ordinary structural checks use only Python 3.11+. Strict validation also
 uses the JSON Schema validator pinned in `requirements-ci.txt`.
 
-[`run.sh`](run.sh) runs the same checks as the public workflow. To set up a dedicated
+[`run.sh`](run.sh) runs the same checks as the public workflow. Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
+`./run.sh all` is the acceptance gate. To set up a dedicated
 environment and run the fast checks, use these commands from the repository root.
 
 ```bash
