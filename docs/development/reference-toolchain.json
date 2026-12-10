@@ -1,0 +1,26 @@
+{
+  "fingerprint": "b5211f8704d223ef",
+  "fonts": {
+    "DejaVu Sans bold": {
+      "file": "matplotlib:fonts/ttf/DejaVuSans-Bold.ttf",
+      "sha256": "b184b89e3c1075f22f6b71575b6fc20d4972b3cfd3b23322ca6fd596dcaef167"
+    },
+    "DejaVu Sans normal": {
+      "file": "matplotlib:fonts/ttf/DejaVuSans.ttf",
+      "sha256": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22"
+    },
+    "DejaVu Serif bold": {
+      "file": "matplotlib:fonts/ttf/DejaVuSerif-Bold.ttf",
+      "sha256": "c3753f2ed6bc673f15846dc45addbeb3b9c872f32fb18fd53a21f1bef1ed7676"
+    },
+    "DejaVu Serif normal": {
+      "file": "matplotlib:fonts/ttf/DejaVuSerif.ttf",
+      "sha256": "107244956e9962b9e96faccdc551825e0ae0898ae13737133e1b921a2fd35ffa"
+    }
+  },
+  "freetype": "2.14.3",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "platform": "Linux-x86_64",
+  "python": "3.12.16"
+}

@@ -82,7 +82,19 @@ arm_docs() {
 
 arm_manuscript() {
   # Never refresh hashes or regenerate inputs before checking published evidence.
-  "$PY" scripts/manuscript.py check
+  # Figure PNG bytes are compared only on the reference rasterizer (see
+  # docs/development/reference-toolchain.json); elsewhere the portable check applies.
+  # An explicit MANUSCRIPT_PORTABLE_CHECK setting always wins.
+  if [[ -z "${MANUSCRIPT_PORTABLE_CHECK+set}" ]]; then
+    if "$PY" scripts/reference_toolchain.py --check; then
+      MANUSCRIPT_PORTABLE_CHECK=0 "$PY" scripts/manuscript.py check
+    else
+      printf '%s: not the reference rasterizer; figure bytes not compared (MANUSCRIPT_PORTABLE_CHECK=1)\n' "$PROG" >&2
+      MANUSCRIPT_PORTABLE_CHECK=1 "$PY" scripts/manuscript.py check
+    fi
+  else
+    "$PY" scripts/manuscript.py check
+  fi
 }
 
 arm_render() {
