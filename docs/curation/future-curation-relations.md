@@ -1,6 +1,9 @@
 # Future Curation: Typed Relations and Alias-Aware Mention Extraction
 
-**Status** Proposed for curator and domain review.
+**Status** Declined (owner, 2026-12-09): mention relations stay exact-phrase only. Neither
+option below is adopted; the exact-phrase contract and its regression test
+(`test_mention_relations_are_exact_word_boundary_and_conservative`) stay. This page is kept as
+the record of what was considered.
 **Owner:** Active Inference Institute (semantic curation lead + release maintainer).
 **Last updated:** 2026-08-01
 

@@ -317,18 +317,21 @@ manuscript gates pass on the canonical checks.
   are installed on this host and the arm was executed in the 2026-11-12 gate pass (Major #8 above).
   The committed rendered bytes stay the published artifacts and are deliberately not rewritten.
 
+## Completed (2026-12-09 owner decisions)
+
+- **Reference rasterizer selected.** The owner chose the Institute workstation (host
+  `institute`) as the reference rasterizer. Its toolchain and fingerprint are recorded in
+  `docs/development/reference-toolchain.json` and
+  `docs/development/build-and-validation.md`; two regenerations there reproduce every committed
+  figure byte-for-byte (digests in that page), so the committed PNGs are the reference set
+  unchanged. `./run.sh manuscript` byte-compares figures on that toolchain and falls back to the
+  portable check elsewhere.
+- **Mention relations stay exact-phrase.** The owner declined options A/B in
+  `docs/curation/future-curation-relations.md` (marked declined); the regression test
+  `test_mention_relations_are_exact_word_boundary_and_conservative` is unchanged.
+
 ## Open / deferred
 
-- **Reference-toolchain figure qualification remains open.** The manuscript arm
-  now checks existing artifacts read-only, before any regeneration. Portable
-  checking intentionally excludes raw PNG-byte equality, not render provenance
-  or other freshness. Closing cross-host figure reproducibility still requires
-  the maintainer to select the reference rasterizer and retain its actual
-  byte-comparison evidence; local regenerated PNGs must not replace the reference.
-- **Alias-aware mentions and native typed relations.** Nothing in the repository decides this:
-  either option changes curated edge counts, and both are scoped with their controls in
-  `docs/curation/future-curation-relations.md`. Owner: domain curator (Daniel Ari Friedman); needs a
-  curation decision, not code.
 - **Both hosted jobs, and CodeQL default setup, are blocked before any step runs.** Runs
   `43258257237` (push to `main`, 2026-11-12) and `43258258062` (CodeQL) both annotate "The job was
   not started because your account is locked due to a billing issue", so `gate`,
@@ -349,6 +352,8 @@ all four manuscript formats were rendered and validated in a separate content
 copy. Existing publication overlays and historical records were not replaced.
 These checks do not close curator decisions, reference-rasterizer selection,
 generated gate-report refresh, or hosted acceptance.
+(The curator and reference-rasterizer decisions were made on 2026-12-09; see
+"Completed (2026-12-09 owner decisions)".)
 
 ## Canonical sidecar regeneration (2026-11-16)
 
@@ -359,3 +364,4 @@ completeness validation passed; the sidecar revision is now `1.2.4`.
 The seven existing publication-overlay paths remain unchanged and unaccepted.
 This closes the projection-producer hold, not the stale measured gate inventory,
 manuscript provenance, reference-rasterizer, curator or hosted acceptance holds.
+(Reference-rasterizer and curator holds closed 2026-12-09; see above.)

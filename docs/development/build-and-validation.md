@@ -100,11 +100,49 @@ place. For re-rendering, follow the
 
 ### Figure byte checks and host portability
 
-On a host with different figure rasterization, use
-`MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript` to skip rerendering the
-stored figures and cover assets during the check. The stored hashes and
-render receipts are still verified. Portable figure tests in `./run.sh full`
-use the same setting.
+The reference rasterizer is the Institute workstation (host `institute`,
+Arch Linux/Omarchy, kernel 7.3.6), chosen by the owner on 2026-12-09. Its
+toolchain is recorded in [`reference-toolchain.json`](reference-toolchain.json)
+by `scripts/reference_toolchain.py` (fingerprint `b5211f8704d223ef`):
+
+| Component | Version |
+| --- | --- |
+| Platform | Linux x86_64 |
+| Python | 3.12.16 |
+| matplotlib | 3.11.2 (pinned in `requirements-manuscript.txt`) |
+| NumPy | 2.5.5 |
+| FreeType | 2.14.3 (bundled with the matplotlib wheel) |
+| Fonts | DejaVu Sans and DejaVu Serif, regular and bold, bundled with matplotlib (sha256 in the JSON) |
+
+`./run.sh manuscript` runs `scripts/reference_toolchain.py --check` first. On
+the reference toolchain it byte-compares every regenerated figure and cover
+asset with the committed files. On any other host it prints a notice and
+falls back to `MANUSCRIPT_PORTABLE_CHECK=1`, which skips rerendering the
+stored figures and cover assets; the stored hashes and render receipts are
+still verified. Setting `MANUSCRIPT_PORTABLE_CHECK` explicitly (to `0` or `1`)
+overrides the automatic choice. Portable figure tests in `./run.sh full` use
+the portable setting.
+
+Evidence (2026-12-09, reference host): two runs of `scripts/manuscript.py generate`
+left every committed figure unchanged, and both produced these sha256 digests:
+
+| File | sha256 |
+| --- | --- |
+| `cover.png` | `f6b28f414357b8e6cfef3d55cb1a407ae97c4d7d8d4aff5618a26f35571bbec4` |
+| `cover.pdf` | `983f0601747ee65b92655a939932ed6fc8778bd0df191382fb196ea36969f635` |
+| `cover.svg` | `711dff27881c7eb82df2ab822b5de5c73f20e7d69f25b05e18f25a5bf6acdc10` |
+| `metadata_completeness.png` | `8c2c4b867c264f968aa3c54fa72d0c762a2adc4fae748012a1cddd31da0225eb` |
+| `pipeline_provenance.png` | `dae8328dcb69cbb4cd2a742d8d03c87ee2bf7fde1d719a31e61fe79d541b9c20` |
+| `reading_guide.png` | `aecad21ad9cbd2d407d7aa82fb52fbd9dcd3ced14a236a14c5e398537e1eba2e` |
+| `relation_structure.png` | `630f5ab4a5d139a629c0fedecaeb515328c8eca3794f96096c58013572bbd4df` |
+| `release_history.png` | `bbe20cf9cc315ec093a5d02de03d79453d6bd3a043d67715fa8bc53c04fd4150` |
+| `term_composition.png` | `064e7f81e596c4da1b0bb4a1022ba5eb286135141eb9cfe8b23445af9c29a8ce` |
+| `term_network.png` | `1abb1013110d2fa356d0e56677266eb9852043797c2a1f972d52e1c322bd7cb1` |
+| `validation_integrity.png` | `580228522a3dc09c7e81f843f610c91cc8ee9d4afae0f10c541dfb9e18bb9d11` |
+| `vocabulary_portrait.png` | `ece3cc5b505ab18c407866ba6ca57843e7540c7b052e6b27abf74d002ec51ebf` |
+
+The committed figures are therefore the reference set as they stand; no PNG
+was replaced.
 See the [manuscript guide](../manuscript/README.md) for figure fingerprints, hashes,
 and receipts.
 
