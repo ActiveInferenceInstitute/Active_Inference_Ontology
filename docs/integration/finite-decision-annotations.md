@@ -105,3 +105,61 @@ either report. Its posterior cannot be computed by dividing the row by its mass.
 Always reporting A incurs five errors in ten cases. Reporting A, B, A, A
 after readings 0, 1, 2, 3 incurs three. The improvement of 1/5 is the
 difference between these two average losses under this joint distribution.
+
+## Two readings or two copies of one reading?
+
+Suppose two GNN variables carry the annotations `o1=Observation` and
+`o2=Observation`. Both resolve to `term-observation`. To calculate a
+posterior after seeing both values, the model also needs their joint
+likelihood given the hidden class. Two acquisition procedures illustrate
+why the term IDs alone leave that likelihood undetermined.
+
+- Take two readings from the same hidden class using the same sensor.
+  If their errors are independent conditional on the class, the joint
+  likelihood of readings `i,j` is `K[i,s] * K[j,s]`.
+- Store one reading twice, for example by copying an event into a second
+  table. The joint likelihood is `K[i,s]` when `i == j` and zero otherwise.
+  The acquisition ID in the host data identifies the shared event.
+
+| Acquisition procedure | Probability of seeing (0, 0) | Posterior P(A given 0, 0) | Minimum expected error over all reading pairs |
+| --- | ---: | ---: | ---: |
+| Two conditionally independent readings | 1/5 | 9/10 | 13/50 |
+| One reading recorded twice | 2/5 | 3/4 | 3/10 |
+
+For two independent zeros, the A and B joint masses are 9/50 and 1/50.
+Their ratio gives posterior odds of nine to one. A copied zero still has
+the original odds of three to one. Averaged over all possible pairs,
+a fresh independent reading reduces error by 1/25. Copying the reading
+preserves the original error. The conditional independence here is an
+assumption of the two-readings model.
+
+Run this block after the preceding example. It uses the same prior, sensor
+and loss matrix, including the zero-prior class. The checks sum out the
+second coordinate to verify that both procedures give back the original
+single-reading experiment.
+
+```python
+from itertools import product
+
+readings = range(len(sensor))
+classes = range(len(prior))
+for copied, expected in (
+    (False, (Fraction(1, 5), Fraction(9, 10), Fraction(13, 50))),
+    (True, (Fraction(2, 5), Fraction(3, 4), Fraction(3, 10))),
+):
+    pairs = {
+        (i, j): [
+            prior[s] * sensor[i][s] * (int(i == j) if copied else sensor[j][s])
+            for s in classes
+        ]
+        for i, j in product(readings, repeat=2)
+    }
+    for i, s in product(readings, classes):
+        assert sum(pairs[i, j][s] for j in readings) == prior[s] * sensor[i][s]
+    pair_risk = sum(
+        min(sum(row[s] * loss[s][a] for s in classes) for a in actions)
+        for row in pairs.values()
+    )
+    zeros = pairs[0, 0]
+    assert (sum(zeros), zeros[0] / sum(zeros), pair_risk) == expected
+```
