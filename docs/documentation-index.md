@@ -23,6 +23,7 @@ This index lists the topic pages and related repository references. The
 
 - [Integration index](integration/README.md)
 - [Downstream integration](integration/downstream-integration.md) for JSON import, the offline browser, and the GNN bridge contract.
+- [Finite decision annotations](integration/finite-decision-annotations.md) works through a GNN crosswalk and a count-based decision.
 - [GNN bridge](../GNN/README.md) and [parser conformance](../.github/GNN.md).
 - [SUMO integration](integration/sumo-integration.md) and [mapping contract](integration/sumo-mapping-contract.md).
 
