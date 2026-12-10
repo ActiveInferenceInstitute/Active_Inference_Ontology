@@ -36,7 +36,7 @@
     "inputs": [
       {
         "path": ".github/gnn-pin.json",
-        "sha256": "874277cb2a2be9bf54aa897b334398f945500ce6009fd54964c03fd9c5da12ba"
+        "sha256": "b9089b65987cd51fbe56c37a3bc38abf046e582f642c43e3b6d98f1dca937cc9"
       },
       {
         "path": "GNN/act_inf_ontology_terms.json",
@@ -44,7 +44,7 @@
       },
       {
         "path": "GNN/declared-labels.json",
-        "sha256": "f5e089075dc7c919b48fec75743fa506f5ad66b92d740b23f653dab5dc863048"
+        "sha256": "698de0c8526cc865625014f5695b41bff6986b7973b01063dd6b32f77a5f0bd1"
       },
       {
         "path": "docs/manuscript/00_abstract.md",
@@ -314,7 +314,7 @@
         "matplotlib": "3.11.2"
       },
       "platform": "Linux/x86_64",
-      "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+      "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
       "tools": {
         "pandoc": {
           "sha256": "10a980df73e7fea52904375d4de731c4ed61fd1c45fa0900facd2a5972ff0ee1",
@@ -333,5 +333,5 @@
     "sha256": "b54ef5745f759c35cef4623038e9f0c894481a5c43d0f83fb186b95e46f34abf"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "81d4ebff9211db3567fc33c12ba8be805ee8e563da719adb12f529c4f6c9c37b"
+  "sha256": "d42e7a720c8cbe00ec8afdcd079bcc683c1b114bb2a6974a77982d07982b4740"
 }
