@@ -315,7 +315,15 @@ manuscript gates pass on the canonical checks.
   `docs/manuscript/output/manuscript`, `docs/manuscript/output/figures/figure_registry.json`).
 - `./run.sh render` needs Pandoc 3.13, `pandoc-crossref` 0.3.26, XeLaTeX and qpdf 12.4.2; all four
   are installed on this host and the arm was executed in the 2026-11-12 gate pass (Major #8 above).
-  The committed rendered bytes stay the published artifacts and are deliberately not rewritten.
+  The committed rendered bytes stay the published artifacts and are deliberately not rewritten,
+  except to rebind provenance when a render input changes. 2026-12-09 (owner decision, issue
+  Active_Inference_Ontology/004): the GNN v6 pin (#34) changed `.github/gnn-pin.json` and
+  `GNN/declared-labels.json`, both render inputs, so `./run.sh manuscript` failed on main. Re-rendered
+  with the edition date pinned (`--date 2026-12-03`) using Pandoc 3.12.1 and pandoc-crossref 0.3.26,
+  the same binaries the previous receipts record (identical Pandoc SHA-256), plus XeTeX from TeX Live
+  2026 on Arch. HTML, DOCX and EPUB bytes are unchanged (receipts only). The PDF bytes changed
+  (different XeTeX build); it keeps 19 pages and identical extracted text. `artifact-manifest.json`
+  was regenerated.
 
 ## Completed (2026-12-09 owner decisions)
 
