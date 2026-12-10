@@ -163,3 +163,112 @@ for copied, expected in (
     zeros = pairs[0, 0]
     assert (sum(zeros), zeros[0] / sum(zeros), pair_risk) == expected
 ```
+
+## Which counts preserve the posterior?
+
+For a fixed number of conditionally independent readings of the same
+class, let `d` be the number of zeros minus the number of ones. Reading 0
+multiplies the A-to-B odds by 3, reading 1 multiplies them by 1/3,
+and reading 2 leaves them unchanged. The prior odds are one. Therefore
+the posterior odds after any positive-probability history are `3**d`.
+Readings 0, 1 and 2 in any order give the same posterior as reading 2
+alone. Reporting A is optimal when `d > 0`, B when `d < 0`, and either
+when `d == 0`. Class C has zero prior, and reading 3 has zero probability
+at both positive-prior classes.
+
+Here `d` is a sufficient statistic for the hidden class. A downstream
+consumer may store it as a derived model field while retaining acquisition
+IDs for deduplication. The observation term supplies the vocabulary. The
+sensor probabilities and sampling assumptions justify this compression.
+
+| Number of records | Possible ordered histories of independent readings | Possible balances | Optimal error, independent readings | Optimal error, copies of one reading |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 1 | 1 | 1/2 | 1/2 |
+| 1 | 3 | 3 | 3/10 | 3/10 |
+| 2 | 9 | 5 | 13/50 | 3/10 |
+| 3 | 27 | 7 | 51/250 | 3/10 |
+| 4 | 81 | 9 | 217/1250 | 3/10 |
+| 5 | 243 | 11 | 903/6250 | 3/10 |
+
+Continue from the first example. Track the joint mass of each balance and
+class. At each balance, reporting the more probable class incurs error
+equal to the smaller joint mass. At horizon zero there is one empty
+history. Repeated copies of one identified acquisition always use its
+single likelihood factor.
+
+```python
+from collections import defaultdict
+
+steps = {0: 1, 1: -1, 2: 0}
+active = (0, 1)
+assert prior[2] == 0 and all(sensor[3][s] == 0 for s in active)
+masses = {(0, s): prior[s] for s in active}
+expected_errors = ("1/2", "3/10", "13/50", "51/250", "217/1250", "903/6250")
+
+for n, expected in enumerate(expected_errors):
+    assert sum(masses.values()) == 1
+    error = Fraction(0)
+    for balance in range(-n, n + 1):
+        a, b = (masses[balance, s] for s in active)
+        assert a / b == Fraction(3) ** balance
+        error += min(a, b)
+    assert error == Fraction(expected)
+    following = defaultdict(Fraction)
+    for (balance, s), mass_at_balance in masses.items():
+        for reading, step in steps.items():
+            following[balance + step, s] += mass_at_balance * sensor[reading][s]
+    masses = following
+```
+
+## When should the decision maker buy one more reading?
+
+Suppose the first reading is available for free. Before reporting A or B,
+the decision maker may buy one fresh reading for **1/25** of the loss of
+a wrong report. Keep the same hidden class and conditional independence
+assumption. To decide whether to buy, compare the conditional error of
+stopping with the expected error of the best report after the next reading.
+Paying is worthwhile where that reduction exceeds the price. The action
+annotation identifies a model choice. The price and the allowed sequence
+of choices belong to this particular decision problem.
+
+| First reading | Chance | Error if stopping | Expected error with a fresh reading, before price | Reduction | Choice at 1/25 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 0 | 2/5 | 1/4 | 1/4 | 0 | Report A |
+| 1 | 2/5 | 1/4 | 1/4 | 0 | Report B |
+| 2 | 1/5 | 1/2 | 3/10 | 1/5 | Buy |
+
+After 0 or 1, a single contrary reading can at most bring the posterior to
+a tie. The original report is still optimal there. After 2 the posterior
+is tied, so a fresh reading can change the preferred report. Buying only
+after 2 gives error **13/50** and expected acquisition cost
+`(1/5)(1/25) = 1/125`, for a total of **67/250**. Always stopping costs
+3/10. Always buying also costs 3/10 once its price is included. A copied
+reading leaves the posterior unchanged at every reachable first reading.
+
+The following check continues from the first example. At each of the three
+reachable first readings, a policy can stop with either report, or buy and
+choose a report at each of the three reachable second readings. This gives
+1,000 complete policies. The losses below include the probability of reaching
+each branch, so summing them yields the expected cost before either reading.
+
+```python
+from itertools import product
+
+price = Fraction(1, 25)
+reachable = (0, 1, 2)
+branches = []
+for i in reachable:
+    row = [d * p for d, p in zip(prior, sensor[i])]
+    stop = [sum(w * loss[s][a] for s, w in enumerate(row)) for a in actions]
+    buy = [
+        price * sum(row) + sum(
+            w * sensor[j][s] * loss[s][a]
+            for j, a in zip(reachable, reports)
+            for s, w in enumerate(row)
+        )
+        for reports in product(actions, repeat=len(reachable))
+    ]
+    assert (min(buy) < min(stop)) == (i == 2)
+    branches.append(stop + buy)
+assert min(map(sum, product(*branches))) == Fraction(67, 250)
+```
