@@ -8,7 +8,7 @@ and typed relation records.
 - **Content release:** v5 (May 25, 2023)
 - **Source contract:** `active-inference-ontology/source/v2`
 - **Export contract:** `active-inference-ontology/export/v2`
-- **Live website:** <https://coda.io/@active-inference-institute/active-inference-ontology-website>
+- **Live website (Superhuman Docs):** <https://coda.io/@active-inference-institute/active-inference-ontology-website>
 - **Institute information:** <https://www.activeinference.org/home>
 - **Citation:** [10.5281/zenodo.7430332](https://doi.org/10.5281/zenodo.7430332) (Zenodo concept DOI; see [`CITATION.cff`](CITATION.cff))
 
