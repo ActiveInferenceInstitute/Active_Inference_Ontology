@@ -13,7 +13,7 @@
 \vfill
 {\sffamily\bfseries\large Vocabulary \quad / \quad Directed graph \quad / \quad Model semantics\par}
 \vspace{0.05in}
-{\sffamily\color[HTML]{343434} Content release v5\quad\textbullet\quad Manuscript date 2026-12-12\par}
+{\sffamily\color[HTML]{343434} Content release v5\quad\textbullet\quad Manuscript date 2026-12-13\par}
 \end{titlepage}
 \setcounter{page}{2}
 ```
@@ -119,7 +119,7 @@
 
 Researchers and software need a stable way to cite the Active Inference Ontology and trace its graph back to the historical terms list. We describe a versioned vocabulary that assigns persistent identifiers, preserves connection prose and spreadsheet provenance, and publishes checked JSON, CSV, browser, and manuscript artifacts. We assess how much of the source is documented, how the migration produces directed links, and which publication properties can be verified from the release.
 
-Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 15 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. A binary state-space example shows why mapping names alone leaves scientific choices open. Changing the candidate future belief can lower generalized free energy while expected free energy stays fixed. We supply stable IDs, equations and an executable example for checking such distinctions.
+Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 15 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. A binary state-space example shows why mapping names alone leaves scientific choices open. Changing the candidate future belief can lower generalized free energy while expected free energy stays fixed. A second test compares controlled models over every finite observation sequence. A one-state coin and a two-state sensor pass this test yet assign different expected free energies to the same experiment. A sensor with memory agrees on each first reading and fails on the second.
 
 **Keywords** Active inference, controlled vocabulary, ontology engineering, data provenance, reproducible publication
 
@@ -245,6 +245,22 @@ A_x &= \{(t,j):t\in T,\ g(\ell_{t,j})=g(x)\},\\
 $$ {#eq:gnn-match}
 
 A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed. We tally the four combinations of the two match decisions for each label, then count distinct stable IDs among the resolved bridge entries. Removing spaces can merge two previously distinct keys, so a baseline match need not survive the change.
+
+## From matched names to predictions under intervention
+
+Predictive state representations characterize a system by tests of its future behavior [@singh2003tests]. To ask whether two finite models agree on all such observations, we adapt the reachable-space method for probabilistic automata [@kiefer2011language]. In each model an action $a$ precedes a report $y$. Use a row prior $p$ and rational joint kernels $T_{a,y}(i,j)$ for the next state $j$ and report $y$ given current state $i$ and imposed action $a$. For each $a,i$ the sum over $j,y$ is one. Treating actions as interventions removes the need to posit a sampling distribution over controls.
+
+For a finite sequence $w$ of action and report pairs, multiply the corresponding kernels in order. [@eq:trace-test] compares the two resulting masses even if the numbers of hidden states differ.
+
+$$
+\begin{aligned}
+r_w&=(p_L T^L_w,\ p_R T^R_w),\\
+r_{ws}&=r_w\,\mathrm{diag}(T^L_s,T^R_s),\\
+\Delta(w)&=r_w(\mathbf{1}_L,-\mathbf{1}_R)^\top .
+\end{aligned}
+$$ {#eq:trace-test}
+
+Start with the empty word. Evaluate the difference in breadth-first order, extending each row only if it increases the rational span. A dependent row remains a linear combination of earlier rows after any common suffix. Thus a shortest, lexicographically first distinguishing word cannot have a discarded prefix. Its proper prefixes are independent and lie in the null hyperplane of the difference functional. With $D$ states across the two models, its length is at most $D-1$. If the search exhausts the queue, replay the retained words and check that their span contains the initial row, is closed under every symbol and annihilates the difference. These properties imply agreement at every finite length by induction.
 
 ## Measuring coverage and checking artifacts
 
@@ -381,6 +397,12 @@ The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 
 
 [@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 7 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 49 under neither rule. The bridge reaches 14 distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
 
+## A repeat reading distinguishes memory from independent noise
+
+A one-state process tosses a fair coin at each step. A second process stores a bit, replaces it with a fresh fair bit at every step and reports the new bit. Both accept the controls hold and reset. Starting from a uniform bit, the paired rows for the empty sequence and a hold followed by zero are $(1,1/2,1/2)$ and $(1/2,1/2,0)$. Their difference is the row for a hold followed by one. Under either action every successor is a multiple of one of the two report rows. The two retained rows certify equal observation probabilities at every length by [@eq:trace-test].
+
+Now let hold preserve the stored bit and let reset draw a new one. Every one-step probability still agrees. Two holds yielding two zeros have masses $1/4$ for the coin and $1/2$ for the persistent bit. A single reset between readings removes this difference. The control sequence is part of the evidence.
+
 ## Archived releases and current integrity
 
 The historical entries in [@tbl:releases] and [@fig:release] identify earlier spreadsheets and other archived materials. The current entry identifies the structured release v5. [@tbl:artifacts] shows filenames and SHA-256 prefixes. The release manifest stores the full digests evaluated by the check in [@prop:release-integrity]. [@fig:validation] shows the source contract, release counts, and digest evidence.
@@ -445,6 +467,12 @@ For the example in [@fig:reading-guide], use joint masses $(1/4,1/4)$ and a unif
 
 The three records have distinct identifiers. The reviewed GNN declarations bind the variational and expected labels. They lack a declaration for generalized free energy. A consumer can carry that identifier separately with the equation and conditioning information. Generalized coordinates describe a state representation and alone imply no choice of objective.
 
+## Which quantities survive a change of latent representation?
+
+The agreement in [@eq:trace-test] extends to controllers that sample actions from the same law given the public history. For each sequence, multiply the two equal probabilities by the same product of action probabilities. A controller with private access to the hidden bit need not satisfy this premise.
+
+Return to the two equivalent models. A single zero has probability $1/2$ in both, so exact-posterior $F$ in [@eq:three-objectives] is $\log 2$ nats. Uniform preferences make the outcome risk zero in both. Given the next hidden state, the coin still carries $\log 2$ nats of ambiguity while the fresh bit determines the reading. The two $G$ values are therefore $\log 2$ and zero. An implementation may preserve every observable prediction and change what counts as information about a latent variable. Transferring a policy score requires checking that variable, the objective and its conditioning law.
+
 ## Reuse, provenance, and quality
 
 Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].
@@ -469,7 +497,7 @@ The binary model gives a practical test for a proposed correspondence. Keep the 
 
 ## Verify the data and its projections
 
-This manuscript edition is dated 2026-12-12 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
+This manuscript edition is dated 2026-12-13 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
 ./run.sh deps
@@ -502,6 +530,10 @@ The manuscript manifest records input hashes, generated figure and resolved sect
 ## Reproduce the state-space example
 
 Run `python3 scripts/free_energy_example.py` to recover the three term identifiers, the pinned label bindings and the scores in [@fig:reading-guide]. The manuscript uses the same calculation for the figure and numerical discussion. Compare the joint masses, reset law, sensor orientation, preference normalization and candidate in [@eq:three-objectives] before comparing scores from another implementation.
+
+## Replay the controlled experiments
+
+Run `python3 -m scripts.trace_equivalence` from the source root. The report checks seven labels against the reader revision and exported identifiers. It gives basis words for the fresh bit and a distinguishing word with both exact masses for the persistent bit. Run `python3 -m unittest discover -s tests -p test_trace_equivalence.py` for direct enumeration of small hidden paths, altered certificates and the two objective values. This example compares mathematical kernels. Native parsers require a separate test of axis order, control timing and observation semantics.
 
 ## Inspect and cite the release
 

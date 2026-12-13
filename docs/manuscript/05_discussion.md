@@ -33,6 +33,12 @@ For the example in [@fig:reading-guide], use joint masses $(1/4,1/4)$ and a unif
 
 The three records have distinct identifiers. The reviewed GNN declarations bind the variational and expected labels. They lack a declaration for generalized free energy. A consumer can carry that identifier separately with the equation and conditioning information. Generalized coordinates describe a state representation and alone imply no choice of objective.
 
+## Which quantities survive a change of latent representation?
+
+The agreement in [@eq:trace-test] extends to controllers that sample actions from the same law given the public history. For each sequence, multiply the two equal probabilities by the same product of action probabilities. A controller with private access to the hidden bit need not satisfy this premise.
+
+Return to the two equivalent models. A single zero has probability $1/2$ in both, so exact-posterior $F$ in [@eq:three-objectives] is $\log 2$ nats. Uniform preferences make the outcome risk zero in both. Given the next hidden state, the coin still carries $\log 2$ nats of ambiguity while the fresh bit determines the reading. The two $G$ values are therefore $\log 2$ and zero. An implementation may preserve every observable prediction and change what counts as information about a latent variable. Transferring a policy score requires checking that variable, the objective and its conditioning law.
+
 ## Reuse, provenance, and quality
 
 Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].

@@ -28,7 +28,7 @@
       "alt": "A radial map of the vocabulary. A red arc marks Core, black marks Entailed and gray marks Supplement. Curves join the endpoints of stored mentions. Core receives 111 of 238 mentions despite accounting for 64 of 429 terms.",
       "image": "assets/cover.png"
     },
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "description": "A study of term coverage, directed mentions, GNN label resolution and three distinct free energy functionals.",
     "frontmatter": [
       "00a_vocabulary.md",
