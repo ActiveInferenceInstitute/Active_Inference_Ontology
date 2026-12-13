@@ -91,15 +91,20 @@ def analysis_variables(
         for term in terms
         for label in (term["term"], *term["aliases"])
     )
-    casefold_resolved = sum(
-        label_counts[casefold_key(label)] == 1 for label in declared_bridge["declared"]
-    )
+    declared = declared_bridge["declared"]
+    baseline = {label for label in declared if label_counts[casefold_key(label)] == 1}
+    bridge = {label for label, row in declared.items() if row["status"] == "resolved"}
     return {
         "LONGEST_MENTION_EDGE_COUNT": kept_edges,
         "LONGEST_MENTION_CORE_TARGET_COUNT": kept_core_targets,
         "LONGEST_MENTION_REMOVED_COUNT": removed_edges,
         "LONGEST_MENTION_CHANGED_TERM_COUNT": changed_terms,
-        "GNN_CASEFOLD_RESOLVED_COUNT": casefold_resolved,
+        "GNN_CASEFOLD_RESOLVED_COUNT": len(baseline),
+        "GNN_SHARED_COUNT": len(baseline & bridge),
+        "GNN_BRIDGE_ONLY_COUNT": len(bridge - baseline),
+        "GNN_CASEFOLD_ONLY_COUNT": len(baseline - bridge),
+        "GNN_NEITHER_COUNT": len(declared.keys() - (bridge | baseline)),
+        "GNN_TARGET_COUNT": len({declared[label]["id"] for label in bridge}),
         "MENTION_CORE_SOURCE_COUNT": core_outgoing,
         "MENTION_CORE_TARGET_COUNT": mixing["incoming"].get("Core", 0),
         "MENTION_ENTAILED_TARGET_COUNT": mixing["incoming"].get("Entailed", 0),

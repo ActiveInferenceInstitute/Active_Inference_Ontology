@@ -1,0 +1,3 @@
+# Matching GNN labels {#sec:gnn-bridge .unnumbered .unlisted}
+
+![Each mark represents one declared GNN label. The bridge resolves {{GNN_RESOLVED_COUNT}} labels to {{GNN_TARGET_COUNT}} distinct ontology IDs. The baseline preserves punctuation and word boundaries.](output/figures/gnn_bridge.png){#fig:gnn-bridge width=96% alt="Among {{GNN_DECLARED_COUNT}} labels, {{GNN_SHARED_COUNT}} match under both rules, {{GNN_BRIDGE_ONLY_COUNT}} under the bridge alone, {{GNN_CASEFOLD_ONLY_COUNT}} under the baseline alone and {{GNN_NEITHER_COUNT}} under neither. Preference and Preferences converge on term-preference."}

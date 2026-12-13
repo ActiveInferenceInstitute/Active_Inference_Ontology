@@ -53,7 +53,7 @@ The generator draws the cover map from the canonical ontology source.
 `paper.cover.image` names the staged cover path used by the native renderer,
 and `paper.cover.alt` describes the drawing in [config.yaml](config.yaml).
 Each `paper.frontmatter` file provides one heading with `.unnumbered .unlisted`
-and one labeled opening figure. Keep body figures in the numbered section
+and one labeled opening figure. The [four opening figures](README.md#cover-and-opening-figures) occupy pages 2 through 5. Keep body figures in the numbered section
 that discusses them. Use the same figure syntax in both places.
 
 ```markdown

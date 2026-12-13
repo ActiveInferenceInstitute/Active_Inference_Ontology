@@ -13,7 +13,7 @@
 \vfill
 {\sffamily\bfseries\large Active Inference Institute\par}
 \vspace{0.05in}
-{\sffamily\color[HTML]{4C6070} Content release v5\quad\textbullet\quad Manuscript date 2026-12-03\par}
+{\sffamily\color[HTML]{4C6070} Content release v5\quad\textbullet\quad Manuscript date 2026-12-12\par}
 \end{titlepage}
 \setcounter{page}{2}
 ```
@@ -75,7 +75,30 @@
 
 # One record across the release {#sec:reading-guide .unnumbered .unlisted}
 
-![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.](../figures/reading_guide.png){#fig:reading-guide alt="Accuracy is the inverse of Uncertainty is the stored note. Arrows lead to inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."}
+![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.](../figures/reading_guide.png){#fig:reading-guide alt="The note reads “Accuracy is the inverse of Uncertainty”. Below it, the two extracted targets are inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."}
+
+```{=latex}
+\end{minipage}
+\end{lrbox}
+\ifdim\dimexpr\ht\ontologypagebox+\dp\ontologypagebox\relax>\textheight
+  \PackageError{ontology}{Visual frontmatter exceeds one page}{Shorten the plate heading or caption.}
+\fi
+\noindent\usebox{\ontologypagebox}
+\clearpage
+```
+
+```{=latex}
+\clearpage
+\thispagestyle{empty}
+\begin{lrbox}{\ontologypagebox}
+\begin{minipage}{\textwidth}
+\floatplacement{figure}{H}
+\setkeys{Gin}{width=\linewidth,height=0.76\textheight,keepaspectratio}
+```
+
+# Matching GNN labels {#sec:gnn-bridge .unnumbered .unlisted}
+
+![Each mark represents one declared GNN label. The bridge resolves 15 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries.](../figures/gnn_bridge.png){#fig:gnn-bridge alt="Among 64 labels, 8 match under both rules, 7 under the bridge alone, 0 under the baseline alone and 49 under neither. Preference and Preferences converge on term-preference."}
 
 ```{=latex}
 \end{minipage}
@@ -221,7 +244,7 @@ A_x &= \{(t,j):t\in T,\ g(\ell_{t,j})=g(x)\},\\
 \end{aligned}
 $$ {#eq:gnn-match}
 
-A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed.
+A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed. We tally the four combinations of the two match decisions for each label, then count distinct stable IDs among the resolved bridge entries. Removing spaces can merge two previously distinct keys, so a baseline match need not survive the change.
 
 ## Measuring coverage and checking artifacts
 
@@ -354,7 +377,9 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 
 Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
-The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
+The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
+
+[@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 7 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 49 under neither rule. The bridge reaches 14 distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
 
 ## Archived releases and current integrity
 
@@ -417,7 +442,7 @@ Downstream consumers can pin the publication, join records by identifier, and in
 
 ## Verify the data and its projections
 
-This manuscript edition is dated 2026-12-03 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
+This manuscript edition is dated 2026-12-12 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
 ./run.sh deps

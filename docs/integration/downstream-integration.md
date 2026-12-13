@@ -133,6 +133,8 @@ and verify its installation origin, bundled vocabulary digest and URI values,
 parsed term set, and bridge freshness. The `gnn-conformance` workflow job runs
 the same gate. See the [conformance guide](../../.github/GNN.md).
 
+The [label matching study](gnn-matching.md) tests how many declarations resolve under each rule and counts unique ontology targets.
+
 ### Declared GNN identifiers
 
 Join a resolved GNN entry to the ontology using its stable `id`. GNN's bundled
