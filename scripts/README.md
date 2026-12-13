@@ -87,3 +87,10 @@ Run `python3 -m scripts.experiment_design` for [exact feedback and fixed experim
 ## `control_budget.py`
 
 Run `python3 -m scripts.control_budget` to reproduce the [control budget example](../docs/integration/control-budget.md) with unequal prior odds and dependent cues.
+
+## Model resolution
+
+Run `python3 -m scripts.trace_approximation` for [record errors](../docs/integration/trace-approximation.md)
+and `python3 -m scripts.functional_projection` for [signed cost changes](../docs/integration/functional-projection.md).
+Both examples use the Python standard library. The GNN arm separately
+checks the finite representations with the pinned reader.
