@@ -2,8 +2,9 @@
 {
   "authors": [
     {
-      "name": "Active Inference Institute",
-      "orcid_status": "not applicable to a group author"
+      "affiliation": "Active Inference Institute",
+      "name": "Daniel Ari Friedman",
+      "orcid": "0000-0001-6232-9096"
     }
   ],
   "keywords": [

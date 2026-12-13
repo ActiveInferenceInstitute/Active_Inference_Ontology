@@ -457,6 +457,10 @@ def pandoc_metadata(config: dict[str, Any]) -> dict[str, Any]:
     if isinstance(result.get("date"), date):
         result["date"] = result["date"].isoformat()
     result.update(author=[author["name"] for author in authors], lang=metadata["language"])
+    affiliations = [author["affiliation"] for author in authors if "affiliation" in author]
+    if any(not isinstance(value, str) or not value.strip() for value in affiliations):
+        raise ManuscriptError("each author affiliation must be a nonempty string")
+    result["affiliation"] = list(dict.fromkeys(affiliations))
     for key in ("geometry", "documentclass", "fontsize"):
         if key in metadata:
             result[key] = metadata[key]
@@ -542,6 +546,7 @@ def pdf_reader_source(sections: dict[str, str], metadata: dict[str, Any], values
     title = latex_text(metadata["title"])
     subtitle = latex_text(metadata.get("subtitle", ""))
     author = latex_text(", ".join(metadata["author"]))
+    institution = latex_text(", ".join(metadata.get("affiliation", [])))
     publication_date = latex_text(metadata.get("date", ""))
     release = latex_text(values["release"]["version"])
     cover = COVER_PDF.relative_to(ROOT).as_posix()
@@ -551,8 +556,9 @@ def pdf_reader_source(sections: dict[str, str], metadata: dict[str, Any], values
 \thispagestyle{{empty}}
 \centering
 \vspace*{{0.20in}}
-{{\sffamily\bfseries\fontsize{{13}}{{17}}\selectfont\color[HTML]{{B41218}} \MakeUppercase{{{author}}}\par}}
-\vspace{{0.24in}}
+{{\sffamily\bfseries\fontsize{{13}}{{17}}\selectfont\color[HTML]{{B41218}} {author}\par}}
+{{\sffamily\fontsize{{11}}{{14}}\selectfont\color[HTML]{{343434}} {institution}\par}}
+\vspace{{0.09in}}
 {{\bfseries\fontsize{{32}}{{39}}\selectfont\color[HTML]{{111111}} {title}\par}}
 \vspace{{0.13in}}
 {{\sffamily\fontsize{{17}}{{22}}\selectfont\color[HTML]{{343434}} {subtitle}\par}}
@@ -711,7 +717,10 @@ def generate(*, check: bool = False, edition_date: str | None = None) -> list[st
         "</div>\n"
     )
     cover_docx = f'![{alternative}](../figures/{COVER_PNG.name}){{width=94%}}\n'
+    affiliation = ", ".join(metadata["affiliation"])
     combined = "\n\n".join(resolved_sections.values()).rstrip() + "\n"
+    if affiliation:
+        combined = f"*Affiliation* {affiliation}\n\n" + combined
     text_outputs = {
         EDITION_PATH: canonical_json(edition),
         NATIVE_CONFIG: "# Project-resolved config\n" + canonical_json(native_config),

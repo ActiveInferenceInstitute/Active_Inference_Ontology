@@ -235,6 +235,18 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(docx.read_bytes()[:2], b"PK")
         self.assertEqual(epub.read_bytes()[:2], b"PK")
         self.assertGreater(pdf.stat().st_size, 1000)
+        metadata = json.loads(manuscript.PANDOC_METADATA.read_text(encoding="utf-8"))
+        author = "Daniel Ari Friedman"
+        institute = "Active Inference Institute"
+        self.assertEqual(metadata["author"], [author])
+        self.assertEqual(metadata["affiliation"], [institute])
+        web = html.read_text(encoding="utf-8")
+        self.assertIn(f'<meta name="author" content="{author}"', web)
+        self.assertIn(institute, web)
+        for path, metadata_xml in ((docx, "docProps/core.xml"), (epub, "EPUB/content.opf")):
+            with self.subTest(format=path.suffix), zipfile.ZipFile(path) as archive:
+                properties = ElementTree.fromstring(archive.read(metadata_xml))
+                self.assertEqual([e.text for e in properties.findall(".//{*}creator")], [author])
 
     @unittest.skipUnless(shutil.which("pdftotext"), "Poppler pdftotext is needed to inspect physical PDF pages")
     def test_pdf_cover_and_visual_plates_use_the_first_five_pages(self) -> None:
@@ -251,6 +263,8 @@ class ManuscriptPipelineTests(unittest.TestCase):
         for page, heading in zip(pages[:7], expected, strict=True):
             self.assertIn(heading, page)
         self.assertIn("Manuscript date " + manuscript.read_edition()["date"], pages[0])
+        self.assertIn("Daniel Ari Friedman", pages[0])
+        self.assertIn("Active Inference Institute", pages[0])
         for index, page in enumerate(pages[1:5], start=1):
             self.assertIn(f"Figure {index}:", page)
 
@@ -311,6 +325,8 @@ class ManuscriptPipelineTests(unittest.TestCase):
         hyperlink = styles.find('.//w:style[@w:styleId="Hyperlink"]//w:color', namespaces)
         self.assertEqual(hyperlink.get(word + "val"), "A31319")
         text = "".join(element.text or "" for element in document.findall(".//w:t", namespaces))
+        self.assertIn("Daniel Ari Friedman", text)
+        self.assertIn("Active Inference Institute", text)
         self.assertIn("Gruber 1993", text)
         self.assertNotRegex(text, r"\[@[A-Za-z]")
         targets = {

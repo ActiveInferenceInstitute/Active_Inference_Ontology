@@ -1,5 +1,9 @@
 # Active Inference Ontology Manuscript
 
+**Daniel Ari Friedman**
+
+Active Inference Institute
+
 This directory contains the template-compatible source for the ontology data
 descriptor. Edit the ordered Markdown sections, the bibliography, the preamble,
 or the claim ledger as appropriate. The renderer resolves variables and

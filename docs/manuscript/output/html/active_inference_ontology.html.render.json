@@ -100,7 +100,7 @@
       },
       {
         "path": "docs/manuscript/config.yaml",
-        "sha256": "430142f02c31dc9772fa8d37242830898229a816383e6dc97ed5a83a45354c1e"
+        "sha256": "c9ab97be8590aa973f9b34b05fce63bf51bfc666942231499b81965a9caebcb0"
       },
       {
         "path": "docs/manuscript/data/claim_ledger.yaml",
@@ -220,7 +220,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/combined.md",
-        "sha256": "9a511a90a5e06e985a0426850d9c23a70b50df671a576ccb0a6526efdce71e50"
+        "sha256": "e6a0f77adaf4a4dde9127ba40ef8ede0935738c80de17d601d9896c51e56a286"
       },
       {
         "path": "docs/manuscript/output/manuscript/cover.html",
@@ -236,11 +236,11 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/pandoc.yaml",
-        "sha256": "acdc3c89e74fd678ddea984ad19b0b7975fe61af332855f6383936f0d1d288fe"
+        "sha256": "8fadefda00ce2d5d5a3f88e7377191976075d49460fca0dc2035eb0cbf1d7365"
       },
       {
         "path": "docs/manuscript/output/manuscript/pdf.md",
-        "sha256": "667bbf7c0db25614aef8bc19ae7522f34bb0d70e016c106a027903229d207dad"
+        "sha256": "d432e2ca0e581f9002935b16479814e430764c6f682904dca35325cfb5d1c59d"
       },
       {
         "path": "docs/manuscript/output/manuscript/preamble.tex",
@@ -248,7 +248,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/template.yaml",
-        "sha256": "3eb23e17a85fced7c5076ee9e71cd34c9d8fc9ced6d88fe371daa6f53411696c"
+        "sha256": "2432e76968d73c4fcd08ad5259b45670c9eb2d294f1b30428e3baff5921ef4d0"
       },
       {
         "path": "docs/manuscript/preamble.md",
@@ -304,7 +304,7 @@
       },
       {
         "path": "scripts/manuscript.py",
-        "sha256": "2947dc5b8b2cc63e54039c27d4a9d85761927106544b9d5609cce41c0d42cbcd"
+        "sha256": "505ba349e626baac8b46addacfd1234bc999fabc846d20204cf5fb77a180b06c"
       },
       {
         "path": "scripts/manuscript_analysis.py",
@@ -344,10 +344,10 @@
     }
   },
   "output": {
-    "bytes": 1640329,
+    "bytes": 1640370,
     "path": "docs/manuscript/output/html/active_inference_ontology.html",
-    "sha256": "449d1ad3ee3f7c8b2bd4bec3e160ead92e204833f3780e89fadb3a04bf291c8e"
+    "sha256": "d87464414cbf2d2582ef2fab24c9f4595b00cbc6da8c392900df3c51ac544ed2"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "2a07b13357a89c70c5d9278446e7feab95bb3e6e0e628bafb0a86a290a1f21f2"
+  "sha256": "15fec6ebfc6f1a09713c37fbcb3362535a35138ca8a87dbe1f74f81e6687b1bf"
 }
