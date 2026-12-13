@@ -55,3 +55,9 @@ The tests load `schemas/source-v2.json`, `schemas/export-v2.json`, and
 The [experiment tests](test_experiment_design.py) compare exact feedback planning with exhaustive enumeration of depth-three decision trees.
 
 The [control budget tests](test_control_budget.py) enumerate causal binary trees and verify optimal decisions under unequal priors.
+
+The [approximation tests](test_trace_approximation.py) compare feedback
+experiments with coupling bounds and enumerate short continuous-mixture
+records. The [projection tests](test_functional_projection.py) check the
+signed cost identities and forbidden inputs. The parser-only
+[model checks](gnn_midpoints.py) run under `./run.sh gnn`.

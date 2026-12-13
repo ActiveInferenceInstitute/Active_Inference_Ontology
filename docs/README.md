@@ -11,6 +11,7 @@ and verify the artifacts published from each release.
 | Load the JSON, upgrade a consumer, or connect GNN or SUMO | [Integration guides](integration/README.md). |
 | Compare state-space models across implementations | [Sensor, dynamics and inference checks](integration/state-space-models.md). |
 | Can two finite models agree at every horizon? | [Exact controlled trace probabilities](integration/trace-equivalence.md). |
+| Can a lower-resolution model preserve measurements and costs? | [Bound the record error](integration/trace-approximation.md) and [compute three separate cost changes](integration/functional-projection.md). |
 | Can feedback improve model identification? | [A sharp bound and exact decision trees](integration/adaptive-experiments.md). |
 | Compare variational, expected and generalized free energy | [Three functionals and a worked example](integration/free-energy-functionals.md). |
 | Understand IDs, fields, schema versions, or the graph | [Data reference](reference/README.md). |

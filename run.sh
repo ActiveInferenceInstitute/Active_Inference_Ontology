@@ -105,7 +105,9 @@ arm_render() {
 arm_gnn() {
   "$PY" -m pip install --disable-pip-version-check --requirement requirements-gnn.txt
   "$PY" scripts/validate_gnn_conformance.py --install
-  "$PY" -m unittest tests.gnn_bootstrap -v
+  "$PY" -m unittest tests.gnn_bootstrap tests.gnn_midpoints -v
+  "$PY" -m gnn.cli validate --strict GNN/reflect-2.gnn.md
+  "$PY" -m gnn.cli validate --strict GNN/reflect-4.gnn.md
   "$PY" -m gnn.importers check --repo . --require-pointer \
     --workflow .github/workflows/ontology.yml --job gnn-conformance
   "$PY" scripts/ontology.py gnn-terms --check

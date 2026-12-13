@@ -26,6 +26,8 @@ This index lists the topic pages and related repository references. The
 - [GNN matching](integration/gnn-matching.md) reproduces the two lexical rules and the shared-ID example on manuscript page 5.
 - [State-space models](integration/state-space-models.md) checks time ordering, sensor orientation and posterior updates.
 - [Controlled experiments](integration/trace-equivalence.md) gives a finite certificate of agreement or a shortest distinguishing sequence.
+- [Approximate traces](integration/trace-approximation.md) compares native GNN models and a continuous sensor under feedback.
+- [Projecting three costs](integration/functional-projection.md) tests which scores change after grouping hidden states.
 - [Adaptive measurements](integration/adaptive-experiments.md) bounds the gain from choosing controls after seeing a report.
 - [Control budgets](integration/control-budget.md) connects unequal prior odds to the number of available control sequences.
 - [Free energy functionals](integration/free-energy-functionals.md) distinguishes VFE, EFE and GFE with a numerical counterexample.

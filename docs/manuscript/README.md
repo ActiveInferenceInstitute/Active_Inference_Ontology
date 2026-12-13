@@ -6,6 +6,14 @@ or the claim ledger as appropriate. The renderer resolves variables and
 cross-references from the ontology release data. See the [documentation index](../documentation-index.md)
 and the [build and validation guide](../development/build-and-validation.md).
 
+## Mathematical supplement
+
+[State resolution, observation sequences and three free energy functionals](representation-resolution.md)
+extends the discussion with a finite error certificate, a continuous sensor
+and projection identities. The separate supplement includes links to the
+native GNN models and reproducible numerical results. The four stored
+formats below contain the original data descriptor.
+
 ## Read the stored manuscript
 
 | Format | Manuscript | Render receipt |
