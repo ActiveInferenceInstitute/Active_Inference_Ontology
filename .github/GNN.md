@@ -15,7 +15,7 @@ The canonical pin is [`.github/gnn-pin.json`](gnn-pin.json) with schema
 | `repository` | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
 | `revision` | `574a43ed25670d52e1e6c0a8418ab25cb2f47041` |
 | `tag` | `v6.0.0` |
-| `recorded` | `2026-11-30` |
+| `recorded` | `2026-12-06` |
 
 The arm installs the parser-side dependency file (`requirements-gnn.txt`).
 The bootstrap uses the raw `repository` and `revision` from the pin to install
@@ -40,15 +40,17 @@ The shared-reader cutover began with `v5.1.0` after the previous `v5.0.3`
 pin at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`. The current
 `v6.0.0` pin retains the same shared-reader contract.
 The bootstrap needs only the pin's two install fields because an empty
-environment has no reader yet. `python -m unittest tests.gnn_bootstrap -v`
+environment has no reader yet. `python -m unittest tests.gnn_bootstrap tests.gnn_midpoints -v`
 checks that the raw pair agrees with the shared reader and exercises the
 installation-provenance and URI checks.
 
 ## What the job parses
 
 1. [`gnn-pin.json`](gnn-pin.json), [this pointer](GNN.md), and any `*.gnn.md`
-   specifications: `gnn.importers check` owns their validation. The ontology carries
-   a vocabulary bridge rather than a generative-model specification.
+   specifications: `gnn.importers check` owns their validation. The two [midpoint models](../docs/integration/trace-approximation.md)
+   also pass strict CLI validation. The [parser regression](../tests/gnn_midpoints.py)
+   checks the clock, graph, axes, parameters, and stable vocabulary bindings,
+   then reconstructs every rational joint probability from the parsed tensors.
 2. [`../GNN/declared-labels.json`](../GNN/declared-labels.json) records the reviewed
    labels and their upstream URI values, with the repository, commit, tag,
    vocabulary path, and SHA-256 digest.
@@ -60,9 +62,9 @@ installation-provenance and URI checks.
    `term-…` identifier or `unresolved` with no identifier.
 
 The step that follows is `python3 scripts/ontology.py gnn-terms --check`, which proves the
-committed bridge is still the deterministic projection of the canonical source. This
-records vocabulary and pin conformance, not a claim that the repository contains a
-generative model.
+committed bridge is still the deterministic projection of the canonical source. The two examples exercise the
+mapping of a finite sensor to the ontology. Their numerical checks apply
+to those specified representations only.
 
 ## Workflow environment
 

@@ -27,6 +27,15 @@ contract is in
 
 The [free energy example](../docs/integration/free-energy-functionals.md) distinguishes a published concept from a declared parser label.
 
+## Finite sensor models
+
+[Two cells](reflect-2.gnn.md) and [four cells](reflect-4.gnn.md) model a
+persistent probability of success under hold and reflection controls. The
+[experiment](../docs/integration/trace-approximation.md) compares their
+record laws with each other and with a continuous latent state. Both
+specifications use observable labels and dyadic parameters so the
+[parser checks](../tests/gnn_midpoints.py) compare every entry exactly.
+
 ## Pinned parser conformance
 
 [`../.github/gnn-pin.json`](../.github/gnn-pin.json) names the reviewed GNN

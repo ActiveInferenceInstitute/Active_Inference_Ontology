@@ -1,7 +1,7 @@
-# Parser-side dependencies for the `gnn` gate arm. The pinned GNN release imports
-# psutil from its observability module, so the arm installs this file before the
-# pin itself. It stays separate from `requirements-ci.txt`: the ontology gate
-# environment must not carry parser-only dependencies. `-r requirements-ci.txt`
-# keeps one consistent environment for the arm.
+# The observability module imports psutil. Importing the Markdown model
+# reader also loads the schema reader and its required XML dependency.
+# Use the full YAML reader for the workflow pointer.
 -r requirements-ci.txt
 psutil==7.2.2
+defusedxml==0.7.1
+PyYAML==6.0.4
