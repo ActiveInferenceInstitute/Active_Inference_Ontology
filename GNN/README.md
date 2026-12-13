@@ -25,6 +25,8 @@ matching spellings leave the label `unresolved` with a null target. GNN's
 contract is in
 [`docs/integration/downstream-integration.md`](../docs/integration/downstream-integration.md).
 
+The [free energy example](../docs/integration/free-energy-functionals.md) distinguishes a published concept from a declared parser label.
+
 ## Pinned parser conformance
 
 [`../.github/gnn-pin.json`](../.github/gnn-pin.json) names the reviewed GNN

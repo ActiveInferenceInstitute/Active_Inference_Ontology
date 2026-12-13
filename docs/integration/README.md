@@ -6,6 +6,7 @@
   for Python and JavaScript, instructions for the standalone browser, and the GNN
   bridge's consumer contract.
 - [GNN matching](gnn-matching.md) reproduces the two lexical rules and the shared-ID example on manuscript page 5.
+- [Free energy functionals](free-energy-functionals.md) connects VFE, EFE and GFE to distinct IDs and tests when their scores differ.
 - [Finite decision annotations](finite-decision-annotations.md) joins model symbols to published term IDs
   and calculates how repeated independent measurements or copies of one reading affect decision error.
 - [Migration to export v2](../release/migration-v2.md) lists the field changes for
