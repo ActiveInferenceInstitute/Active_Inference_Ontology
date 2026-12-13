@@ -9,6 +9,7 @@
 - [State-space models](state-space-models.md) compares categorical, Gaussian, switching and sampled representations.
 - [Controlled experiments](trace-equivalence.md) gives a finite certificate of agreement or a shortest distinguishing sequence.
 - [Adaptive measurements](adaptive-experiments.md) bounds the gain from choosing controls after seeing a report.
+- [Control budgets](control-budget.md) connects unequal prior odds to the number of available control sequences.
 - [Free energy functionals](free-energy-functionals.md) connects VFE, EFE and GFE to distinct IDs and tests when their scores differ.
 - [Finite decision annotations](finite-decision-annotations.md) joins model symbols to published term IDs
   and calculates how repeated independent measurements or copies of one reading affect decision error.
