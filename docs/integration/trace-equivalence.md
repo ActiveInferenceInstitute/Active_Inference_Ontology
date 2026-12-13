@@ -108,3 +108,5 @@ to joint controlled kernels. [Predictive state representations](https://mlanthol
 motivate describing a system through tests of its future behavior.
 
 For unequal models, [design the next measurement](adaptive-experiments.md) to compare a fixed experiment with a controller that sees earlier reports.
+
+[Bound approximation errors](trace-approximation.md) when the exact test finds a distinguishing word.

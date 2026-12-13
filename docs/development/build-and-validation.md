@@ -52,7 +52,7 @@ its jobs, with `ubuntu-24.04` and Python 3.12.
 | `./run.sh full` | The complete regression suite. |
 | `./run.sh docs` | Local links, anchors, index coverage, and gate report inventory. |
 | `./run.sh manuscript` | Read-only publication freshness and render provenance. |
-| `./run.sh gnn` | The pinned GNN parser and its vocabulary, bridge, and pointer conformance. Requires network access to install. |
+| `./run.sh gnn` | The pinned GNN parser and its vocabulary, bridge, pointer and [two model checks](../../tests/gnn_midpoints.py). Requires network access to install. |
 | `./run.sh render` | Render all publication formats with the [disposable checkout workflow](../manuscript/README.md#rendering-from-a-disposable-checkout). |
 | `./run.sh bench` | Measure the component arms and regenerate the [gate report](../_generated/gate.md). |
 | `./run.sh all` | Runs lint, ontology, manuscript, full, docs, and GNN checks. |

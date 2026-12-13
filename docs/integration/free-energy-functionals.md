@@ -109,3 +109,5 @@ python3 -m unittest tests.test_free_energy_example -v
 
 The example uses one outcome distribution per state. Transpose an
 outcome-by-state matrix before passing its rows to these functions.
+
+[Group hidden states](functional-projection.md) to test which costs survive a change of resolution.
