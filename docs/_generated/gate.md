@@ -6,46 +6,46 @@
     {
       "arm": "deps",
       "status": "pass",
-      "wall_seconds": 0.56
+      "wall_seconds": 0.76
     },
     {
       "arm": "lint",
       "status": "pass",
-      "wall_seconds": 0.06
+      "wall_seconds": 0.07
     },
     {
       "arm": "ontology",
       "status": "pass",
-      "wall_seconds": 1.3
+      "wall_seconds": 1.39
     },
     {
       "arm": "manuscript",
       "status": "pass",
-      "wall_seconds": 0.65
+      "wall_seconds": 0.71
     },
     {
       "arm": "full",
       "status": "pass",
-      "wall_seconds": 31.33
+      "wall_seconds": 33.78
     },
     {
       "arm": "docs",
       "status": "pass",
-      "wall_seconds": 1.04
+      "wall_seconds": 1.12
     },
     {
       "arm": "fast",
       "status": "pass",
-      "wall_seconds": 5.48
+      "wall_seconds": 5.88
     },
     {
       "arm": "gnn",
       "status": "pass",
-      "wall_seconds": 2.57
+      "wall_seconds": 2.91
     }
   ],
   "counts": {
-    "regression_tests": 109,
+    "regression_tests": 113,
     "terms": 429
   },
   "excluded_arms": {
@@ -53,7 +53,7 @@
     "bench": "measures the other arms; measuring itself is meaningless",
     "render": "needs the Pandoc/XeLaTeX/qpdf toolchain and rewrites publication bytes"
   },
-  "generated": "2026-12-13T17:42:43+00:00",
+  "generated": "2026-12-13T18:11:56+00:00",
   "host": {
     "machine": "arm64",
     "python": "3.12.16",
@@ -78,21 +78,21 @@ metadata block above and the tables below are written by that script, and
 `./run.sh docs` fails when the recorded arm list or counts drift from the
 repository.
 
-- Measured: 2026-12-13T17:42:43+00:00
+- Measured: 2026-12-13T18:11:56+00:00
 - Host: Darwin arm64, Python 3.12.16
 
 ## Arms
 
 | Arm | Public job | Wall time (s) | Result | Runs |
 | --- | --- | ---: | --- | --- |
-| `deps` | gate | 0.56 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
-| `lint` | gate | 0.06 | pass | `ruff check`, policy in `ruff.toml` |
-| `ontology` | gate | 1.30 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
-| `manuscript` | gate | 0.65 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
-| `full` | gate | 31.33 | pass | `python -m unittest discover -s tests -v` |
-| `docs` | gate | 1.04 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
-| `fast` | local | 5.48 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
-| `gnn` | gnn-conformance | 2.57 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
+| `deps` | gate | 0.76 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
+| `lint` | gate | 0.07 | pass | `ruff check`, policy in `ruff.toml` |
+| `ontology` | gate | 1.39 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
+| `manuscript` | gate | 0.71 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
+| `full` | gate | 33.78 | pass | `python -m unittest discover -s tests -v` |
+| `docs` | gate | 1.12 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
+| `fast` | local | 5.88 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
+| `gnn` | gnn-conformance | 2.91 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
 
 Wall time is one run per arm on the host above, including the interpreter
 startup of each command in the arm. It is a measurement, not a budget.
@@ -103,7 +103,7 @@ environment also pays the cost of downloading and installing dependencies.
 
 | Measurement | Value | Source |
 | --- | ---: | --- |
-| Regression tests | 109 | `unittest` discovery in a child interpreter |
+| Regression tests | 113 | `unittest` discovery in a child interpreter |
 | Source terms | 429 | `ontology.source.json` |
 
 ## Not measured here

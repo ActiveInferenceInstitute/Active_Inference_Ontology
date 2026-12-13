@@ -83,3 +83,7 @@ Run `python3 -m scripts.trace_equivalence` to compare finite rational models und
 ## `experiment_design.py`
 
 Run `python3 -m scripts.experiment_design` for [exact feedback and fixed experiments](../docs/integration/adaptive-experiments.md) on finite controlled kernels.
+
+## `control_budget.py`
+
+Run `python3 -m scripts.control_budget` to reproduce the [control budget example](../docs/integration/control-budget.md) with unequal prior odds and dependent cues.
