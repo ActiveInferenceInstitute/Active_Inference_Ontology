@@ -3,8 +3,9 @@
 \thispagestyle{empty}
 \centering
 \vspace*{0.20in}
-{\sffamily\bfseries\fontsize{13}{17}\selectfont\color[HTML]{B41218} \MakeUppercase{Active Inference Institute}\par}
-\vspace{0.24in}
+{\sffamily\bfseries\fontsize{13}{17}\selectfont\color[HTML]{B41218} Daniel Ari Friedman\par}
+{\sffamily\fontsize{11}{14}\selectfont\color[HTML]{343434} Active Inference Institute\par}
+\vspace{0.09in}
 {\bfseries\fontsize{32}{39}\selectfont\color[HTML]{111111} The Active Inference Ontology\par}
 \vspace{0.13in}
 {\sffamily\fontsize{17}{22}\selectfont\color[HTML]{343434} From vocabulary records to state-space models\par}

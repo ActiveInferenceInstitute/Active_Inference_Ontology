@@ -12,8 +12,9 @@ paper:
     - "00d_gnn_bridge.md"
 
 authors:
-  - name: "Active Inference Institute"
-    orcid_status: "not applicable to a group author"
+  - name: "Daniel Ari Friedman"
+    affiliation: "Active Inference Institute"
+    orcid: "0000-0001-6232-9096"
 
 publication:
   repository_url: "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology"
