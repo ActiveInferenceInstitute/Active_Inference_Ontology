@@ -14,14 +14,14 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Arc, Circle, PathPatch
 from matplotlib.path import Path
 
-INK = "#15283A"
-PAPER = "#FAF9F5"
-MUTED = "#425867"
-RULE = "#BBCACD"
-LIST_COLORS = {"Core": "#18766F", "Entailed": "#587AA8", "Supplement": "#B37840"}
+INK = "#111111"
+PAPER = "#FFFFFF"
+MUTED = "#3B3B3B"
+RULE = "#909090"
+LIST_COLORS = {"Core": "#B41218", "Entailed": "#111111", "Supplement": "#7A7A7A"}
 WIDTH, HEIGHT = 14.4, 10.0
 PDF_WIDTH = 7.0
-GRAPH_X, GRAPH_Y, RADIUS = 9.85, 5.13, 3.57
+GRAPH_X, GRAPH_Y, RADIUS = 9.85, 5.19, 3.46
 
 
 def radial_layout(terms: list[dict[str, Any]]) -> tuple[
@@ -78,7 +78,7 @@ def draw_graph(
             [Path.MOVETO, Path.CURVE4, Path.CURVE4, Path.CURVE4],
         )
         color = LIST_COLORS.get(layout[source_id], MUTED)
-        ax.add_patch(PathPatch(curve, fill=False, edgecolor=color, linewidth=0.55, alpha=0.32))
+        ax.add_patch(PathPatch(curve, fill=False, edgecolor=color, linewidth=0.78, alpha=0.35))
 
     for term in terms:
         term_id = term["id"]
@@ -94,7 +94,7 @@ def draw_graph(
         rail = Arc(
             (GRAPH_X, GRAPH_Y), rail_size, rail_size,
             theta1=math.degrees(end + gap), theta2=math.degrees(start - gap),
-            color=LIST_COLORS.get(name, MUTED), linewidth=2.7, capstyle="round",
+            color=LIST_COLORS.get(name, MUTED), linewidth=3.2, capstyle="round",
         )
         ax.add_patch(rail)
     return arcs
@@ -111,6 +111,8 @@ def cover_bytes(source: dict[str, Any], fmt: str) -> bytes:
     ]
     incident = Counter(endpoint for edge in edges for endpoint in edge)
     release = source["release"]["version"]
+    core = {term["id"] for term in terms if term["list"] == "Core"}
+    core_hits = sum(target in core for _, target in edges)
     description = "One dot per term, grouped by curation list, with a curve for each stored mention."
     metadata = {
         "svg": {"Title": f"Vocabulary and mention graph, {release}", "Description": description, "Date": None},
@@ -135,34 +137,26 @@ def cover_bytes(source: dict[str, Any], fmt: str) -> bytes:
         arcs = draw_graph(ax, terms, edges, incident)
 
         ax.add_line(Line2D([0.65, WIDTH - 0.65], [9.43, 9.43], color=RULE, linewidth=0.8))
-        ax.text(0.72, 8.67, "The release graph", color=INK, fontfamily="DejaVu Serif",
-                fontsize=33, weight="bold")
-        ax.text(0.75, 8.12, f"Active Inference Ontology • {release}", color=MUTED, fontsize=14)
-        ax.text(0.69, 6.53, f"{len(edges):,}", color=INK, fontsize=69, weight="bold", va="baseline")
-        ax.text(0.75, 5.94, "directed mentions", color=MUTED, fontsize=19, va="baseline")
-        for x, value, label in ((0.75, len(terms), "Terms"), (2.85, len(incident), "Terms with edges")):
-            ax.text(x, 4.83, f"{value:,}", color=INK, fontsize=30, weight="bold", va="baseline")
-            ax.text(x, 4.38, label, color=MUTED, fontsize=14, va="baseline")
-        ax.add_line(Line2D([0.72, 4.88], [3.71, 3.71], color=RULE, linewidth=0.65))
-        ax.text(0.72, 3.19, "Curation lists", color=INK, fontsize=15, weight="bold")
+        red = LIST_COLORS["Core"]
+        ax.text(.69, 8.64, f"RELEASE  /  {release}", color=red, fontsize=18, weight="bold")
+        ax.text(.58, 7.06, f"{len(terms):,}", color=INK, fontsize=92, weight="bold")
+        ax.text(.72, 6.53, "terms in the vocabulary", color=INK, fontsize=21)
+        for x, value, label in ((.70, len(edges), "Mentions"), (3.05, len(incident), "Linked terms")):
+            ax.text(x, 5.24, f"{value:,}", color=red, fontsize=44, weight="bold")
+            ax.text(x, 4.82, label, color=INK, fontsize=18)
+        ax.add_line(Line2D([.72, 5.26], [4.29, 4.29], color=RULE, linewidth=.9))
+        ax.text(.72, 3.73, "Curation list", color=MUTED, fontsize=16, weight="bold")
+        ax.text(5.22, 3.73, "Terms", color=MUTED, fontsize=16, ha="right", weight="bold")
         for index, (name, count, _, _) in enumerate(arcs):
-            y = 2.68 - 0.48 * index
-            ax.plot([0.73, 0.98], [y, y], color=LIST_COLORS.get(name, MUTED), linewidth=2.7)
-            ax.text(1.12, y, name, color=INK, fontsize=14, va="center")
-            ax.text(4.88, y, f"{count:,}", color=INK, fontsize=14, ha="right", va="center")
-
-        ax.add_line(Line2D([0.65, WIDTH - 0.65], [1.08, 1.08], color=RULE, linewidth=0.8))
-        ax.text(
-            0.72, 0.67,
-            "One dot per term. Colored arcs mark curation lists. Curves connect mention endpoints.",
-            color=INK, fontsize=13,
-        )
-        ax.text(
-            0.72, 0.36,
-            "Larger dots have a mention edge. The focal network shows its edge directions.",
-            color=MUTED, fontsize=11,
-        )
-
+            y = 3.17 - .60 * index
+            ax.plot([.74, 1.14], [y, y], color=LIST_COLORS.get(name, MUTED), linewidth=4.5)
+            ax.text(1.36, y, name, color=INK, fontsize=18, va="center")
+            ax.text(5.22, y, f"{count:,}", color=INK, fontsize=18, ha="right", va="center")
+        ax.add_line(Line2D([.65, WIDTH - .65], [1.35, 1.35], color=RULE, linewidth=.9))
+        ax.text(.72, .87, f"Core contains {len(core)} of {len(terms)} terms and receives "
+                f"{core_hits} of {len(edges)} directed mentions.", color=INK, fontsize=18, weight="bold")
+        ax.text(.72, .39, "Each dot is a term. Larger dots touch a curve. Each curve joins the two ends of a mention.",
+                color=MUTED, fontsize=15)
         for label in ax.texts:
             label.set_fontsize(label.get_fontsize() * scale)
         for line in ax.lines:
