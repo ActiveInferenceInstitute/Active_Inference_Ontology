@@ -113,3 +113,5 @@ designs. For a related asymptotic setting, see Nitinawarat, Atia and
 Veeravalli, [Controlled Sensing for Multihypothesis Testing](https://arxiv.org/abs/1205.0858).
 The construction here has memory, a clock in the hidden state, and a
 fixed finite horizon. Its proof uses the partition above.
+
+The [control budget result](control-budget.md) gives a bound for unequal priors and an exact solution for correlated cues.
