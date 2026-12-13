@@ -106,3 +106,5 @@ The linear test specializes the [probabilistic automata equivalence
 algorithm](https://warwick.ac.uk/fac/sci/dcs/people/andrzej_murawski/papers/cav11.pdf)
 to joint controlled kernels. [Predictive state representations](https://mlanthology.org/icml/2003/singh2003icml-learning/)
 motivate describing a system through tests of its future behavior.
+
+For unequal models, [design the next measurement](adaptive-experiments.md) to compare a fixed experiment with a controller that sees earlier reports.
