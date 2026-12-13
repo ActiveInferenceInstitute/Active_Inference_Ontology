@@ -4,10 +4,12 @@
   ],
   "colorlinks": true,
   "date": "2026-12-12",
-  "description": "The ontology data model, deterministic exports, release integrity, and reproduction procedure.",
+  "description": "A study of term coverage, directed mentions, GNN label resolution and three distinct free energy functionals.",
   "geometry": "margin=0.68in",
   "keywords": [
     "active inference",
+    "state-space models",
+    "free energy functionals",
     "ontology engineering",
     "knowledge representation",
     "reproducible data",
@@ -18,6 +20,6 @@
   "lang": "en-US",
   "link-citations": true,
   "linkReferences": true,
-  "subtitle": "A versioned vocabulary and reproducible release pipeline",
+  "subtitle": "From vocabulary records to state-space models",
   "title": "The Active Inference Ontology"
 }

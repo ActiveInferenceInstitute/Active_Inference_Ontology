@@ -56,10 +56,10 @@ The manuscript date is typeset from the edition metadata.
 
 | PDF page | Content |
 | --- | --- |
-| 1 | Generated ontology map, article title, and edition date. |
+| 1 | Title, edition date, record and edge counts, graph and concentration of incoming mentions in Core. |
 | 2 | [Vocabulary portrait](00a_vocabulary.md) with tagged and untagged records by curation list, plus counts by tag. |
 | 3 | [Directed term network](00b_network.md) with the one-hop neighborhood around **Active Inference** and its scale relative to the release graph. |
-| 4 | [Release reading guide](00c_reading_guide.md) with the Accuracy note, its two outgoing mentions and the stable-ID lookup path. |
+| 4 | [Release reading guide](00c_reading_guide.md) with the Accuracy note, its two outgoing mentions and three distinct free energy scores. |
 | 5 | [Matching GNN labels](00d_gnn_bridge.md) with one symbol per declaration, both normalization rules and a shared stable ID. |
 
 The four opening figure pages follow the ordered `paper.frontmatter` sources
@@ -67,6 +67,14 @@ in [config.yaml](config.yaml). Each contains one primary figure with a separate
 caption. The local PDF renderer reads body margins from `metadata.geometry`.
 The native Template renderer applies the geometry setting from
 [preamble.md](preamble.md). Keep those values aligned when adjusting the margins.
+
+The cover and figures use black and gray on white, with red accents.
+Counts, labels and shapes also identify the comparisons. On page 4 the
+[finite example](../../scripts/free_energy_example.py) supplies the costs in
+nats. Its source is part of each render receipt. The
+[discussion](05_discussion.md) derives the effect of changing the candidate
+law. The [state-space guide](../integration/state-space-models.md) checks
+sensor orientation with a second, asymmetric example.
 
 The network figure shows every recorded incident `mentions` edge for the focal
 term. Arrows run from the source term with a connection note to the term it names.

@@ -36,6 +36,10 @@ class ManuscriptPipelineTests(unittest.TestCase):
     def test_generated_variables_preserve_release_counts(self) -> None:
         variables = json.loads(manuscript.VARIABLES_PATH.read_text(encoding="utf-8"))
         self.assertEqual(variables["TERM_COUNT"], 429)
+        self.assertEqual(variables["VFE_NATS"], "0.693147")
+        self.assertEqual(variables["EFE_NATS"], "0.143841")
+        self.assertEqual(variables["GFE_NATS"], "0.823959")
+        self.assertIn(manuscript.FUNCTIONAL_PROGRAM, manuscript.render_input_paths())
         self.assertEqual(variables["RELATION_COUNT"], 238)
         self.assertEqual(variables["TAG_COUNT"], 8)
         self.assertEqual(variables["lists"], {"Core": 64, "Entailed": 73, "Supplement": 292})
@@ -121,6 +125,20 @@ class ManuscriptPipelineTests(unittest.TestCase):
         # structural check instead: PNG signature, the body or opening canvas at 160 dpi,
         # and 8-bit RGBA samples.
         import struct
+
+        import numpy as np
+        from PIL import Image
+
+        # Both the cover and diagrams use neutral inks and one red accent.
+        # The two low channels of the red ink differ by six levels.
+        for path in [manuscript.COVER_PNG, *(
+            manuscript.FIGURES / f"{name}.png" for name, *_ in manuscript.FIGURE_SPECS
+        )]:
+            with self.subTest(figure=path.name), Image.open(path) as image:
+                r, g, b = np.moveaxis(np.asarray(image.convert("RGB"), dtype=np.int16), -1, 0)
+                self.assertTrue(np.all(r >= np.maximum(g, b)))
+                self.assertLessEqual(np.abs(g - b).max(), 6)
+                self.assertGreater((r - g).max(), 100)
 
         for name, _, section in manuscript.FIGURE_SPECS:
             path = manuscript.FIGURES / f"{name}.png"
@@ -280,12 +298,18 @@ class ManuscriptPipelineTests(unittest.TestCase):
     def test_rendered_docx_preserves_bookmarks_math_and_figure_alternatives(self) -> None:
         with zipfile.ZipFile(manuscript.publication_path("docx")) as archive:
             document = ElementTree.fromstring(archive.read("word/document.xml"))
+            styles = ElementTree.fromstring(archive.read("word/styles.xml"))
         namespaces = {
             "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
             "m": "http://schemas.openxmlformats.org/officeDocument/2006/math",
             "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
         }
         word = "{" + namespaces["w"] + "}"
+        colors = styles.findall(".//w:style//w:color", namespaces)
+        self.assertEqual({c.get(word + "val") for c in colors}, {"A31319", "111111"})
+        self.assertFalse(any(c.get(word + "themeColor") for c in colors))
+        hyperlink = styles.find('.//w:style[@w:styleId="Hyperlink"]//w:color', namespaces)
+        self.assertEqual(hyperlink.get(word + "val"), "A31319")
         text = "".join(element.text or "" for element in document.findall(".//w:t", namespaces))
         self.assertIn("Gruber 1993", text)
         self.assertNotRegex(text, r"\[@[A-Za-z]")
@@ -333,7 +357,7 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         self.tools.mkdir()
         program = (
             "#!" + sys.executable + "\n"
-            "import pathlib, sys\n"
+            "import pathlib, sys, zipfile\n"
             "if '--version' in sys.argv:\n"
             "    print('fixture renderer 1.0')\n"
             "    raise SystemExit(0)\n"
@@ -344,7 +368,12 @@ class ManuscriptProvenanceTests(unittest.TestCase):
             "args = sys.argv[1:]\n"
             "target = pathlib.Path(args[args.index('--output') + 1])\n"
             "config = pathlib.Path(args[args.index('--metadata-file') + 1])\n"
-            "target.write_bytes(b'publication\\n' + pathlib.Path(args[0]).read_bytes() + config.read_bytes())\n"
+            "if target.suffix == '.docx':\n"
+            "    with zipfile.ZipFile(target, 'w') as z:\n"
+            "        z.writestr('word/styles.xml', '<w:styles/>')\n"
+            "        z.writestr('word/document.xml', pathlib.Path(args[0]).read_bytes())\n"
+            "else:\n"
+            "    target.write_bytes(b'publication\\n' + pathlib.Path(args[0]).read_bytes() + config.read_bytes())\n"
             "if pathlib.Path('change-render-input').exists():\n"
             "    config.write_text(config.read_text() + '\\nkeywords: [changed]\\n')\n"
         )

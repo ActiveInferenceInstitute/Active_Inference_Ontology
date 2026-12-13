@@ -48,6 +48,7 @@ COVER_ASSETS = (COVER_SVG, COVER_PDF, COVER_PNG)
 COVER_PROGRAM = ROOT / "scripts" / "manuscript_cover.py"
 FIGURE_PROGRAM = ROOT / "scripts" / "manuscript_figures.py"
 ANALYSIS_PROGRAM = ROOT / "scripts" / "manuscript_analysis.py"
+FUNCTIONAL_PROGRAM = ROOT / "scripts" / "free_energy_example.py"
 FORMALISM_FILTER = ROOT / "scripts" / "filters" / "formalism.lua"
 GNN_BRIDGE = ROOT / "GNN" / "act_inf_ontology_terms.json"
 FRONTMATTER_FILES = ("00a_vocabulary.md", "00b_network.md", "00c_reading_guide.md", "00d_gnn_bridge.md")
@@ -257,6 +258,7 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
             "focalNeighbors": len(incoming | outgoing),
             "mentionMismatches": mention_mismatches,
         },
+        "functionalExample": load_local_program(FUNCTIONAL_PROGRAM).report()["functionals"],
         "gnn": bridge["counts"],
         "gnnMatches": {
             label: row["id"] for label, row in bridge["declared"].items() if row["status"] == "resolved"
@@ -526,7 +528,7 @@ def cover_alternative(config: dict[str, Any]) -> str:
         raise ManuscriptError("paper.cover.alt must describe the cover illustration")
     frontmatter = paper.get("frontmatter")
     if frontmatter != list(FRONTMATTER_FILES):
-        raise ManuscriptError("paper.frontmatter must list the three authored visual plates in reading order")
+        raise ManuscriptError("paper.frontmatter must list the four authored visual plates in reading order")
     return alternative.strip()
 
 
@@ -548,18 +550,18 @@ def pdf_reader_source(sections: dict[str, str], metadata: dict[str, Any], values
 \begin{{titlepage}}
 \thispagestyle{{empty}}
 \centering
-\vspace*{{0.34in}}
-{{\sffamily\bfseries\fontsize{{13}}{{17}}\selectfont\color[HTML]{{117C75}} ONTOLOGY DATA DESCRIPTOR\par}}
+\vspace*{{0.20in}}
+{{\sffamily\bfseries\fontsize{{13}}{{17}}\selectfont\color[HTML]{{B41218}} \MakeUppercase{{{author}}}\par}}
 \vspace{{0.24in}}
-{{\sffamily\bfseries\fontsize{{35}}{{41}}\selectfont\color[HTML]{{12283D}} {title}\par}}
+{{\bfseries\fontsize{{32}}{{39}}\selectfont\color[HTML]{{111111}} {title}\par}}
 \vspace{{0.13in}}
-{{\sffamily\fontsize{{17}}{{22}}\selectfont\color[HTML]{{4C6070}} {subtitle}\par}}
+{{\sffamily\fontsize{{17}}{{22}}\selectfont\color[HTML]{{343434}} {subtitle}\par}}
 \vfill
 \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{{{cover}}}
 \vfill
-{{\sffamily\bfseries\large {author}\par}}
+{{\sffamily\bfseries\large Vocabulary \quad / \quad Directed graph \quad / \quad Model semantics\par}}
 \vspace{{0.05in}}
-{{\sffamily\color[HTML]{{4C6070}} Content release {release}\quad\textbullet\quad Manuscript date {publication_date}\par}}
+{{\sffamily\color[HTML]{{343434}} Content release {release}\quad\textbullet\quad Manuscript date {publication_date}\par}}
 \end{{titlepage}}
 \setcounter{{page}}{{2}}
 ```
@@ -625,6 +627,7 @@ def variables_for_source(values: dict[str, Any], edition: dict[str, str]) -> dic
         "EGO_INCOMING_LABELS": ", ".join(values["graph"]["incomingFocalLabels"]),
         "EGO_OUTGOING_LABELS": ", ".join(values["graph"]["outgoingFocalLabels"]),
         "MENTION_MISMATCH_COUNT": values["graph"]["mentionMismatches"],
+        **{f"{key}_NATS": f"{entry['nats']:.6f}" for key, entry in values["functionalExample"].items()},
         "GNN_DECLARED_COUNT": values["gnn"]["declaredLabels"],
         "GNN_RESOLVED_COUNT": values["gnn"]["resolvedDeclaredLabels"],
         "GNN_UNRESOLVED_COUNT": values["gnn"]["unresolvedDeclaredLabels"],
@@ -699,7 +702,10 @@ def generate(*, check: bool = False, edition_date: str | None = None) -> list[st
     pdf = pdf_reader_source(resolved_sections, metadata, values)
     cover = COVER_SVG.relative_to(ROOT).as_posix()
     cover_html = (
-        '<style>math[display="block"] { display: block math; max-inline-size: 100%; overflow-x: auto; }</style>\n'
+        '<style>html,body { color-scheme:light; color:#111; background:white; } '
+        'a:any-link { color:#a31319; text-underline-offset:.13em; } '
+        'h1,h2,h3 { color:#111; } h1 { border-top:2px solid #b41218; padding-top:.4em; } '
+        'math[display="block"] { display: block math; max-inline-size: 100%; overflow-x: auto; }</style>\n'
         '<div class="edition-cover" style="margin:2em auto;max-width:42em;">'
         f'<img src="{cover}" alt="{html.escape(alternative, quote=True)}" style="display:block;max-width:100%;height:auto;">'
         "</div>\n"
@@ -1040,7 +1046,7 @@ def render_input_paths() -> list[Path]:
     paths.extend(MANUSCRIPT / name for name in (
         *FRONTMATTER_FILES, *SECTION_FILES, "config.yaml", "preamble.md", "references.bib", "data/claim_ledger.yaml",
     ))
-    paths.extend((COVER_PROGRAM, FIGURE_PROGRAM, ANALYSIS_PROGRAM, FORMALISM_FILTER))
+    paths.extend((COVER_PROGRAM, FIGURE_PROGRAM, ANALYSIS_PROGRAM, FUNCTIONAL_PROGRAM, FORMALISM_FILTER))
     paths.extend(generated_files())
     return sorted(set(paths))
 
@@ -1465,6 +1471,8 @@ def render_format(fmt: str, *, inputs_sha256: str | None = None) -> None:
             raise ManuscriptError(f"{fmt} rendering produced no publication")
         if fmt == "pdf":
             normalize_pdf(staged, tools["qpdf"])
+        elif fmt == "docx":
+            normalize_docx(staged)
         elif fmt == "epub":
             normalize_epub(staged)
         if staged.stat().st_size == 0:
@@ -1538,6 +1546,23 @@ def normalize_pdf(path: Path, qpdf: str) -> None:
             temporary_path.unlink()
 
 
+def normalize_docx(path: Path) -> None:
+    """Replace inherited Office accent colors while retaining all native document structures."""
+    temporary = path.with_suffix(".editorial.docx")
+    with zipfile.ZipFile(path) as source, zipfile.ZipFile(temporary, "w") as target:
+        styles = source.read("word/styles.xml")
+        for entry in source.infolist():
+            content = source.read(entry)
+            if entry.filename == "word/styles.xml":
+                def ink(match: re.Match[bytes]) -> bytes:
+                    red = b'w:styleId="Hyperlink"' in match[0]
+                    color = b"A31319" if red else b"111111"
+                    return re.sub(rb"<w:color\b[^>]*/>", b'<w:color w:val="' + color + b'"/>', match[0])
+                content = re.sub(rb"<w:style\b[^>]*>.*?</w:style>", ink, styles, flags=re.S)
+            target.writestr(entry, content)
+    temporary.replace(path)
+
+
 def normalize_epub(path: Path) -> None:
     day = parse_edition_date(read_edition()["date"])
     zip_date = (day.year, day.month, day.day, 0, 0, 0)
@@ -1550,6 +1575,8 @@ def normalize_epub(path: Path) -> None:
         for name in names:
             contents[name] = archive.read(name)
     for name, content in list(contents.items()):
+        if name.endswith(".css"):
+            contents[name] += b"\nbody { color:#111; background:white; } a, a:visited { color:#a31319; }\n"
         if name.endswith(".opf") or name.endswith(".ncx"):
             contents[name] = re.sub(rb"urn:uuid:[0-9a-fA-F-]+", uuid.encode("ascii"), content)
     cover_pages = [name for name in contents if PurePosixPath(name).name == "cover.xhtml"]
