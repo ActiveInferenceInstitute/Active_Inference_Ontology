@@ -51,3 +51,5 @@ not depend on a host's Git configuration or in-tree `.venv`.
 
 The tests load `schemas/source-v2.json`, `schemas/export-v2.json`, and
 `schemas/manifest-v2.json` by name. Keep those filenames stable.
+
+The [experiment tests](test_experiment_design.py) compare exact feedback planning with exhaustive enumeration of depth-three decision trees.
