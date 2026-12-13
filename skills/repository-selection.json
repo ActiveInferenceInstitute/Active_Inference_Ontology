@@ -1,0 +1,34 @@
+{
+  "schema": "aii-host-skill-bundle/v1",
+  "host_repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
+  "host_baseline": "e10c400c5891e028ea734f705a4f064f2c0c2f9c",
+  "skills_source": {
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
+    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
+  },
+  "selected_ids": [
+    "aii-trace-research-claim"
+  ],
+  "selection": {
+    "repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
+    "revision": "3f05b8f09cca594818e43220bad021f5382e3fec",
+    "url": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/3f05b8f09cca594818e43220bad021f5382e3fec/docs/curation/README.md",
+    "direct_skills": [
+      "aii-trace-research-claim"
+    ],
+    "prerequisite_skills": [],
+    "routes": [
+      {
+        "route_id": "repo-343477486",
+        "revision": "3f05b8f09cca594818e43220bad021f5382e3fec",
+        "url": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/3f05b8f09cca594818e43220bad021f5382e3fec/docs/curation/README.md",
+        "runtime": null,
+        "skills": [
+          "aii-trace-research-claim"
+        ],
+        "qualification": "reference",
+        "run_ids": []
+      }
+    ]
+  }
+}
