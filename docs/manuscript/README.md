@@ -59,9 +59,10 @@ The manuscript date is typeset from the edition metadata.
 | 1 | Generated ontology map, article title, and edition date. |
 | 2 | [Vocabulary portrait](00a_vocabulary.md) with tagged and untagged records by curation list, plus counts by tag. |
 | 3 | [Directed term network](00b_network.md) with the one-hop neighborhood around **Active Inference** and its scale relative to the release graph. |
-| 4 | [Release reading guide](00c_reading_guide.md) with field coverage by curation list and a stable-ID lookup path. |
+| 4 | [Release reading guide](00c_reading_guide.md) with the Accuracy note, its two outgoing mentions and the stable-ID lookup path. |
+| 5 | [Matching GNN labels](00d_gnn_bridge.md) with one symbol per declaration, both normalization rules and a shared stable ID. |
 
-The three opening figure pages follow the ordered `paper.frontmatter` sources
+The four opening figure pages follow the ordered `paper.frontmatter` sources
 in [config.yaml](config.yaml). Each contains one primary figure with a separate
 caption. The local PDF renderer reads body margins from `metadata.geometry`.
 The native Template renderer applies the geometry setting from
@@ -80,7 +81,7 @@ digest prefixes for quick identification. Compare the full digests in the
 [release manifest](../../releases.json). [Source contract](../reference/source-data-contract.md)
 
 The sensitivity analyses compare lexical mention extraction under two overlap
-rules and GNN label resolution under two normalizers. See the
+rules and GNN label resolution under two normalizers. [Recompute the page 5 counts](../integration/gnn-matching.md) to check the label comparison. See the
 [methods](03_methods.md) for the comparison rules and the
 [computed variables](data/manuscript_variables.json) for the measured results.
 
@@ -176,6 +177,35 @@ and verifies the finished artifacts. Use `.venv/bin/python scripts/manuscript.py
 --format html` for a format-specific preview. To qualify a publication, run the
 full render and review the resulting artifacts and receipts together.
 
+### Separate generation and typesetting
+
+When the [reference rasterizer](../development/build-and-validation.md)
+and publishing tools run on different hosts, first generate an edition in
+a disposable reference copy. Verify it without portable mode.
+
+```bash
+python scripts/reference_toolchain.py --check
+python scripts/manuscript.py generate
+MANUSCRIPT_PORTABLE_CHECK=0 python scripts/manuscript.py generate --check
+```
+
+Save the printed **Render inputs SHA-256** independently. Transfer the complete
+source and generated files without modification. On the typesetting host,
+use that recorded digest as `digest` in the command below.
+
+```bash
+MANUSCRIPT_PORTABLE_CHECK=1 python scripts/manuscript.py render --format all --inputs-sha256 "${digest:?missing reference digest}"
+MANUSCRIPT_PORTABLE_CHECK=1 ./run.sh manuscript
+```
+
+This mode keeps the recorded edition date. It checks the input paths and
+their file hashes before rendering and again for each format, then renders
+fresh publications and receipts. The digest identifies bytes. It cannot
+authenticate the machine that generated them. Verify the transferred
+publications and receipts on the reference copy with
+`MANUSCRIPT_PORTABLE_CHECK=0 ./run.sh manuscript` before accepting them.
+For a single host use the ordinary full render above.
+
 ## Toolchain
 
 Install Pandoc and a pandoc-crossref executable built for that exact Pandoc
@@ -213,12 +243,12 @@ Run the checks below from the publication checkout after rendering. Poppler's
 pdf=docs/manuscript/output/pdf/active_inference_ontology.pdf
 review_dir=$(mktemp -d)
 pdfinfo "$pdf"
-pdftoppm -f 1 -l 4 -r 144 -png "$pdf" "$review_dir/page"
-pdfimages -f 1 -l 4 -list "$pdf"
-pdftotext -f 1 -l 4 -layout "$pdf" "$review_dir/opening-pages.txt"
+pdftoppm -f 1 -l 5 -r 144 -png "$pdf" "$review_dir/page"
+pdfimages -f 1 -l 5 -list "$pdf"
+pdftotext -f 1 -l 5 -layout "$pdf" "$review_dir/opening-pages.txt"
 ```
 
-Open the four page images to check the cover, figure order, legibility, separate
+Open the five page images to check the cover, figure order, legibility, separate
 captions, and page edges. The image inventory lists the primary image on each
 figure page and may list that image's transparency mask separately. Inspect the
 local PDF's vector cover using the page preview. Review the body at its

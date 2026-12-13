@@ -39,7 +39,7 @@ FIGURE_RC: dict[str, Any] = {
     "text.color": NAVY,
     "text.hinting": "default",
 }
-PLATES = ("vocabulary_portrait", "term_network", "reading_guide")
+PLATES = ("vocabulary_portrait", "term_network", "reading_guide", "gnn_bridge")
 
 
 def title(fig: Any, heading: str, deck: str) -> None:
@@ -398,6 +398,53 @@ def reading_guide(fig: Any, values: dict[str, Any], source: dict[str, Any]) -> N
     footer(fig, "A mention records a matched term in prose. Its context remains in the source text.")
 
 
+def gnn_bridge(fig: Any, values: dict[str, Any]) -> None:
+    """Count declarations by both match decisions and show a shared stable ID."""
+    from math import ceil, sqrt
+
+    counts = values["analysis"]
+    total = values["gnn"]["declaredLabels"]
+    matches = values["gnnMatches"]
+    identifier = matches["Preference"]
+    if identifier != matches["Preferences"]:
+        raise ValueError("review the shared-ID example against the current GNN vocabulary")
+    groups = (
+        ("Both rules", "SHARED", NAVY, "o"),
+        ("Bridge only", "BRIDGE_ONLY", TEAL, "D"),
+        ("Baseline only", "CASEFOLD_ONLY", AMBER, "s"),
+        ("Neither rule", "NEITHER", MUTED, "o"),
+    )
+    title(fig, "Two rules for matching names",
+          "Both require a unique name or alias. The bridge also removes spaces and punctuation.")
+    ax = diagram(fig, (.06, .09, .88, .69))
+    ax.text(.0, .976, f"{total} declared labels", fontsize=12, weight="bold")
+    ax.text(.52, .976, "Unique match under", fontsize=12, weight="bold")
+    columns = max(ceil(sqrt(total)), 1)
+    start = 0
+    for index, (name, key, color, marker) in enumerate(groups):
+        count = counts[f"GNN_{key}_COUNT"]
+        style = {"marker": marker, "s": 79, "edgecolors": color, "linewidths": 1.1,
+                 "facecolors": IVORY if key == "NEITHER" else color}
+        positions = range(start, start + count)
+        ax.scatter([.026 + .42 * ((i % columns + .5) / columns) for i in positions],
+                   [.925 - .535 * ((i // columns + .5) / columns) for i in positions], **style)
+        start += count
+        y = .864 - index * .132
+        ax.scatter([.544], [y], **style)
+        ax.text(.595, y, name, va="center", fontsize=11)
+        ax.text(.98, y, str(count), fontsize=14, weight="bold", ha="right", va="center")
+    if start != total:
+        raise ValueError("GNN match groups must partition the declared labels")
+    ax.plot([0, 1], [.36, .36], color=RULE, linewidth=.9)
+    ax.text(0, .274, f"{len(matches)} matched labels reach {counts['GNN_TARGET_COUNT']} distinct IDs",
+            fontsize=13, weight="bold", color=TEAL)
+    for label, y in (("Preference", .155), ("Preferences", .022)):
+        box(ax, .0, y, .35, .098, label, background=PALE_TEAL, size=11)
+        arrow(ax, (.36, y + .049), (.575, .138), TEAL)
+    box(ax, .585, .067, .41, .142, identifier, background=NAVY, text=IVORY, size=11)
+    footer(fig, "A spelling match gives a candidate link. Check its meaning in the model before use.")
+
+
 def release_history(fig: Any, values: dict[str, Any]) -> None:
     title(fig, "Evidence across releases", "Artifact counts summarize files tracked for each release in manifest order.")
     ax = diagram(fig, (.06, .28, .88, .48))
@@ -482,6 +529,8 @@ def figure_bytes(name: str, values: dict[str, Any], source: dict[str, Any]) -> b
             metadata_completeness(fig, values)
         elif name == "reading_guide":
             reading_guide(fig, values, source)
+        elif name == "gnn_bridge":
+            gnn_bridge(fig, values)
         elif name == "release_history":
             release_history(fig, values)
         elif name == "validation_integrity":

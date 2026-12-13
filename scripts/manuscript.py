@@ -50,7 +50,7 @@ FIGURE_PROGRAM = ROOT / "scripts" / "manuscript_figures.py"
 ANALYSIS_PROGRAM = ROOT / "scripts" / "manuscript_analysis.py"
 FORMALISM_FILTER = ROOT / "scripts" / "filters" / "formalism.lua"
 GNN_BRIDGE = ROOT / "GNN" / "act_inf_ontology_terms.json"
-FRONTMATTER_FILES = ("00a_vocabulary.md", "00b_network.md", "00c_reading_guide.md")
+FRONTMATTER_FILES = ("00a_vocabulary.md", "00b_network.md", "00c_reading_guide.md", "00d_gnn_bridge.md")
 SECTION_FILES = [
     "00_abstract.md",
     "01_introduction.md",
@@ -73,7 +73,7 @@ REQUIRED_SECTIONS = (
     "sec:reproducibility",
     "sec:references",
 )
-FRONTMATTER_LABELS = ("sec:vocabulary-portrait", "sec:term-network", "sec:reading-guide")
+FRONTMATTER_LABELS = ("sec:vocabulary-portrait", "sec:term-network", "sec:reading-guide", "sec:gnn-bridge")
 FORBIDDEN_HEADING_CODES = (
     (84, 79, 68, 79),
     (70, 73, 88, 77, 69),
@@ -258,6 +258,9 @@ def flatten_variables(source: dict[str, Any], export: dict[str, Any], manifest: 
             "mentionMismatches": mention_mismatches,
         },
         "gnn": bridge["counts"],
+        "gnnMatches": {
+            label: row["id"] for label, row in bridge["declared"].items() if row["status"] == "resolved"
+        },
         "mixing": mixing,
         "analysis": analysis.analysis_variables(source, bridge, mixing=mixing),
         "missing": report["missing"],
@@ -387,6 +390,7 @@ FIGURE_SPECS: tuple[tuple[str, str, str], ...] = (
     ("vocabulary_portrait", "fig:vocabulary-portrait", FRONTMATTER_FILES[0]),
     ("term_network", "fig:term-network", FRONTMATTER_FILES[1]),
     ("reading_guide", "fig:reading-guide", FRONTMATTER_FILES[2]),
+    ("gnn_bridge", "fig:gnn-bridge", FRONTMATTER_FILES[3]),
     ("pipeline_provenance", "fig:pipeline", "03_methods.md"),
     ("term_composition", "fig:composition", "04_results.md"),
     ("relation_structure", "fig:relations", "04_results.md"),
@@ -1051,6 +1055,11 @@ def render_input_records() -> list[dict[str, str]]:
     return records
 
 
+def render_inputs_sha256(records: list[dict[str, str]]) -> str:
+    """Bind a handoff to every source path and generated input byte."""
+    return hashlib.sha256(canonical_json(records).encode("utf-8")).hexdigest()
+
+
 def render_environment() -> dict[str, str]:
     day = parse_edition_date(read_edition()["date"])
     epoch = int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp())
@@ -1422,12 +1431,14 @@ def validate_manifest(*, require_rendered: bool) -> list[str]:
     return validate_manifest_document(manifest, require_rendered=require_rendered)
 
 
-def render_format(fmt: str) -> None:
+def render_format(fmt: str, *, inputs_sha256: str | None = None) -> None:
     errors = validate_images()
     if errors:
         raise ManuscriptError("render image validation failed:\n- " + "\n- ".join(errors))
     tools, toolchain = render_toolchain(fmt)
     context = render_context(fmt, toolchain)
+    if inputs_sha256 is not None and render_inputs_sha256(context["inputs"]) != inputs_sha256:
+        raise ManuscriptError("render inputs differ from the checked generation")
     output_path = publication_path(fmt)
     if not output_path.resolve().is_relative_to(ROOT.resolve()):
         raise ManuscriptError(f"{fmt} publication path escapes repository")
@@ -1574,8 +1585,15 @@ def normalize_epub(path: Path) -> None:
     temporary.replace(path)
 
 
-def render(formats: str, *, edition_date: str | None = None) -> None:
-    errors = generate(check=False, edition_date=edition_date)
+def render(
+    formats: str, *, edition_date: str | None = None, inputs_sha256: str | None = None,
+) -> None:
+    if inputs_sha256 is not None:
+        if formats != "all" or edition_date is not None:
+            raise ManuscriptError("checked inputs require --format all and their original edition date")
+        if render_inputs_sha256(render_input_records()) != inputs_sha256:
+            raise ManuscriptError("render inputs differ from the checked generation")
+    errors = generate(check=inputs_sha256 is not None, edition_date=edition_date)
     if errors:
         raise ManuscriptError("generation failed:\n- " + "\n- ".join(errors))
     errors = validate_document_structure() + validate_references_and_labels() + validate_claim_ledger()
@@ -1583,7 +1601,7 @@ def render(formats: str, *, edition_date: str | None = None) -> None:
         raise ManuscriptError("render preflight failed:\n- " + "\n- ".join(errors))
     selected = list(FORMATS) if formats == "all" else [formats]
     for fmt in selected:
-        render_format(fmt)
+        render_format(fmt, inputs_sha256=inputs_sha256)
     # Preserve other formats' original receipts, including stale provenance.
     write_manifest(require_rendered=formats == "all")
 
@@ -1623,6 +1641,9 @@ def make_parser() -> argparse.ArgumentParser:
     render_parser = sub.add_parser("render")
     render_parser.add_argument("--format", choices=("all", "pdf", "html", "docx", "epub"), default="all")
     render_parser.add_argument("--date", help="override the edition date in YYYY-MM-DD format")
+    render_parser.add_argument(
+        "--inputs-sha256", help="render all formats from the exact input digest printed by generate --check",
+    )
     sub.add_parser("check")
     sub.add_parser("manifest")
     return parser
@@ -1635,10 +1656,15 @@ def main(argv: Iterable[str] | None = None) -> int:
             errors = generate(check=args.check, edition_date=args.date)
             if errors:
                 raise ManuscriptError("generation check failed:\n- " + "\n- ".join(errors))
-            print("Manuscript sources and figures are current." if args.check else "Generated manuscript variables, figures, and resolved source.")
+            if args.check:
+                print("Manuscript sources and figures are current.")
+                if os.environ.get("MANUSCRIPT_PORTABLE_CHECK") != "1":
+                    print("Render inputs SHA-256", render_inputs_sha256(render_input_records()))
+            else:
+                print("Generated manuscript variables, figures, and resolved source.")
             return 0
         if args.command == "render":
-            render(args.format, edition_date=args.date)
+            render(args.format, edition_date=args.date, inputs_sha256=args.inputs_sha256)
             print(f"Rendered manuscript format: {args.format}")
             return 0
         if args.command == "manifest":

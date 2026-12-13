@@ -4,7 +4,7 @@
     "figure_id": "vocabulary_portrait",
     "filename": "vocabulary_portrait.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "8d929018133c05bd289c456ea2f5942e30b962070aae48e8f58889f86f9a4202",
+    "input_sha256": "d1c433267fe66db167c86aaf5d49c6d66136bb57aae00b59b97d92464d795332",
     "label": "fig:vocabulary-portrait",
     "metadata": {
       "alt_text": "Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."
@@ -17,7 +17,7 @@
     "figure_id": "term_network",
     "filename": "term_network.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "cf00ad4a0632db23a646de0b7b60cc9d95bb71c3dfcab9ef3bef23ca66848b18",
+    "input_sha256": "839255dc496d6a749017e7abbeaf85cbf247adbb66a596668810ae30353c2dca",
     "label": "fig:term-network",
     "metadata": {
       "alt_text": "Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."
@@ -30,7 +30,7 @@
     "figure_id": "reading_guide",
     "filename": "reading_guide.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "af77a3166b860d701e11254a0e42f77f98ece7142bb47cc40ac2033f9280fdd2",
+    "input_sha256": "c7eb5eb9fcd1e89548e34b415bdc1b0348cfdeed3847a4fda92d35aa90295807",
     "label": "fig:reading-guide",
     "metadata": {
       "alt_text": "Accuracy is the inverse of Uncertainty is the stored note. Arrows lead to inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."
@@ -39,11 +39,24 @@
     "width": "0.96"
   },
   {
+    "caption": "Each mark represents one declared GNN label. The bridge resolves 15 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries.",
+    "figure_id": "gnn_bridge",
+    "filename": "gnn_bridge.png",
+    "generated_by": "scripts/manuscript_figures.py:figure_bytes",
+    "input_sha256": "a655cfd3d8e7130a8503ecef55a4881a2e535f27844d7085662211a24300f25f",
+    "label": "fig:gnn-bridge",
+    "metadata": {
+      "alt_text": "Among 64 labels, 8 match under both rules, 7 under the bridge alone, 0 under the baseline alone and 49 under neither. Preference and Preferences converge on term-preference."
+    },
+    "section": "00d_gnn_bridge.md",
+    "width": "0.96"
+  },
+  {
     "caption": "Separate verification paths for the ontology release and manuscript. Arrows trace release projections and hashes, then the four manuscript renders and their per-format receipts.",
     "figure_id": "pipeline_provenance",
     "filename": "pipeline_provenance.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "aed21d3bcb33200ccbe697c42cd2a274bc2cb0515699ab37dc6ac840d1989540",
+    "input_sha256": "3b6c3754f13f562f6908c5dce9eac9d9520102b50fd4df9cb0a35b7afd44708d",
     "label": "fig:pipeline",
     "metadata": {
       "alt_text": "The upper lane checks and projects the canonical source, then verifies release hashes. The lower lane uses checked release evidence and authored text to render and verify PDF, HTML, DOCX, and EPUB."
@@ -56,7 +69,7 @@
     "figure_id": "term_composition",
     "filename": "term_composition.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "6d45eb674c8ebb5b020bc5c0884916f1e7ad8799d0219a5e8a6113d98a280dfb",
+    "input_sha256": "09147c0c52f8b7bf1de9ba9f9b57efd6492302285ce46136756e186b3e30d80a",
     "label": "fig:composition",
     "metadata": {
       "alt_text": "Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."
@@ -69,7 +82,7 @@
     "figure_id": "relation_structure",
     "filename": "relation_structure.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "10f36826129a031cfcf02a19a1e23757a046ae1e0a82d04628649add8065d59f",
+    "input_sha256": "d69103a9884dae35966f9ff6fa0e44b8c3401e94d3ab11c7cac0b8e87a5f575a",
     "label": "fig:relations",
     "metadata": {
       "alt_text": "Core receives the largest number of mentions. Entailed receives 48 edges, and its outgoing row is empty of mentions."
@@ -82,7 +95,7 @@
     "figure_id": "metadata_completeness",
     "filename": "metadata_completeness.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "6395e4a454d2abd431bc2b492f26416311ee049d4bb4b37b13f8638ddc1e74e9",
+    "input_sha256": "cf99c51304ae27ad4d052a40d54b65ed6cabf4fd3a9449de0b800e4e0de6b1bd",
     "label": "fig:metadata",
     "metadata": {
       "alt_text": "Core has the highest coverage in all five fields. The last column pools all three curation lists."
@@ -95,7 +108,7 @@
     "figure_id": "release_history",
     "filename": "release_history.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "33962576e2684f50f8ccf386d8604727e192b62ad87e4d54f82602b6c748dd39",
+    "input_sha256": "1fbf0a5fb5000a1a3f6989e0998b5baf82442f3bfec56d3cca290c6ea0b41004",
     "label": "fig:release",
     "metadata": {
       "alt_text": "Among the archives, v3 has the most recorded files. The current structured release has the tallest bar. The first three archive dates are unrecorded."
@@ -108,7 +121,7 @@
     "figure_id": "validation_integrity",
     "filename": "validation_integrity.png",
     "generated_by": "scripts/manuscript_figures.py:figure_bytes",
-    "input_sha256": "5e9c1931cc7af9cf558177f2e81270c07ca9471526c397e5a81dab7dab7cf07c",
+    "input_sha256": "6793dc904fcc042ab6cb3437b37b54dc0cbe152b0f46d6f298444abf4086ad5c",
     "label": "fig:validation",
     "metadata": {
       "alt_text": "Current digest checks are grouped into one source, three projections, and three schemas. Historical hashes have a separate check. The summary reports 429 terms, 8 tags, and 238 relations."
