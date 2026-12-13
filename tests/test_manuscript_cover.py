@@ -26,13 +26,20 @@ class ManuscriptCoverTests(unittest.TestCase):
         with mpl.rc_context({"text.color": "red", "font.size": 24}):
             self.assertEqual(cover_bytes(self.source, "svg"), svg)
         self.assertTrue(all(line == line.rstrip() for line in svg.splitlines()))
-        root = ET.fromstring(svg)
-        texts = [element.text for element in root.iter("{http://www.w3.org/2000/svg}text")]
-        self.assertEqual(texts[2:8], ["2", "directed mentions", "3", "Terms", "3", "Terms with edges"])
+        def assert_counts(vector: bytes, edges: int, linked: int, core_hits: int) -> None:
+            root = ET.fromstring(vector)
+            texts = [element.text for element in root.iter("{http://www.w3.org/2000/svg}text")]
+            for label, value in (("terms in the vocabulary", 3), ("Mentions", edges), ("Linked terms", linked)):
+                self.assertEqual(texts[texts.index(label) - 1], str(value))
+            self.assertIn(
+                f"Core contains 1 of 3 terms and receives {core_hits} of {edges} directed mentions.", texts
+            )
+
+        assert_counts(svg, edges=2, linked=3, core_hits=0)
         self.source["terms"][1]["relations"].clear()
-        revised = ET.fromstring(cover_bytes(self.source, "svg"))
-        revised_texts = [element.text for element in revised.iter("{http://www.w3.org/2000/svg}text")]
-        self.assertEqual(revised_texts[2:8], ["1", "directed mentions", "3", "Terms", "2", "Terms with edges"])
+        assert_counts(cover_bytes(self.source, "svg"), edges=1, linked=2, core_hits=0)
+        self.source["terms"][1]["relations"].append({"type": "mentions", "target": "term-alpha"})
+        assert_counts(cover_bytes(self.source, "svg"), edges=2, linked=2, core_hits=1)
 
     def test_pdf_has_no_raster_images_and_png_is_generated_on_request(self) -> None:
         pdf = cover_bytes(self.source, "pdf")

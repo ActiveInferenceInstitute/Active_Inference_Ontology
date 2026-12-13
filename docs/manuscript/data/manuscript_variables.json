@@ -2,6 +2,7 @@
   "ARCHIVED_ARTIFACT_COUNT": 13,
   "CONNECTION_TEXT_COUNT": 40,
   "CURRENT_ARTIFACT_COUNT": 7,
+  "EFE_NATS": "0.143841",
   "EGO_EDGE_COUNT": 11,
   "EGO_INCOMING_COUNT": 3,
   "EGO_INCOMING_LABELS": "Policy, Preference, Prior",
@@ -9,6 +10,7 @@
   "EGO_OUTGOING_COUNT": 8,
   "EGO_OUTGOING_LABELS": "active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth",
   "FIGURE_ROOT": "../figures",
+  "GFE_NATS": "0.823959",
   "GNN_BRIDGE_ONLY_COUNT": 7,
   "GNN_CASEFOLD_ONLY_COUNT": 0,
   "GNN_CASEFOLD_RESOLVED_COUNT": 8,
@@ -58,6 +60,7 @@
   "TAGGED_TERM_COUNT": 74,
   "TAG_COUNT": 8,
   "TERM_COUNT": 429,
+  "VFE_NATS": "0.693147",
   "analysis": {
     "GNN_BRIDGE_ONLY_COUNT": 7,
     "GNN_CASEFOLD_ONLY_COUNT": 0,
@@ -154,6 +157,23 @@
       "termCount": 429
     },
     "version": "v5"
+  },
+  "functionalExample": {
+    "EFE": {
+      "nats": 0.14384103622589045,
+      "pinned_label": "ExpectedFreeEnergy",
+      "term_id": "term-expected-free-energy"
+    },
+    "GFE": {
+      "nats": 0.8239592165010823,
+      "pinned_label": null,
+      "term_id": "term-generalized-free-energy"
+    },
+    "VFE": {
+      "nats": 0.6931471805599453,
+      "pinned_label": "VariationalFreeEnergy",
+      "term_id": "term-variational-free-energy"
+    }
   },
   "gnn": {
     "declaredLabels": 64,

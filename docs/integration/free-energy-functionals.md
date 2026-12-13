@@ -20,6 +20,11 @@ case authorizes a fallback to a different term. Expressing a VFE model in
 generalized coordinates (`term-generalized-coordinates`) still leaves its
 objective as VFE.
 
+Before comparing scores, [check the state-space conventions](state-space-models.md)
+with an asymmetric observation model. The [paper](../manuscript/README.md#cover-and-opening-figures)
+places the three scores on page 4 and derives a candidate-dependent bound
+in the discussion.
+
 ## One policy, one observation and one future step
 
 The following finite example uses the decomposition in

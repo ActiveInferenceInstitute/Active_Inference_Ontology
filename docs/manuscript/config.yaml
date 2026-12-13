@@ -1,10 +1,10 @@
 paper:
   title: "The Active Inference Ontology"
-  subtitle: "A versioned vocabulary and reproducible release pipeline"
-  description: "The ontology data model, deterministic exports, release integrity, and reproduction procedure."
+  subtitle: "From vocabulary records to state-space models"
+  description: "A study of term coverage, directed mentions, GNN label resolution and three distinct free energy functionals."
   cover:
     image: "assets/cover.png"
-    alt: "A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions."
+    alt: "A radial map of the vocabulary. A red arc marks Core, black marks Entailed and gray marks Supplement. Curves join the endpoints of stored mentions. Core receives 111 of 238 mentions despite accounting for 64 of 429 terms."
   frontmatter:
     - "00a_vocabulary.md"
     - "00b_network.md"
@@ -30,6 +30,8 @@ rendering:
 
 keywords:
   - active inference
+  - state-space models
+  - free energy functionals
   - ontology engineering
   - knowledge representation
   - reproducible data

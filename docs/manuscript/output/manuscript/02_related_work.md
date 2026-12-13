@@ -2,7 +2,7 @@
 
 ## The role of domain scholarship
 
-Scientific usage can distinguish concepts whose names share words. For example, variational free energy is an objective for approximate posterior inference, whereas expected free energy is evaluated under predicted outcomes in accounts of policy selection [@blei2017; @dacosta2020; @parr2022]. These are useful distinctions for vocabulary curation. A shared phrase can motivate cross-reading, while the mathematical commitments require the cited models and their assumptions.
+Scientific usage can distinguish concepts whose names share words. For example, variational free energy is an objective for approximate posterior inference, whereas expected free energy is evaluated under predicted outcomes in accounts of policy selection [@blei2017; @dacosta2020; @parr2022]. Parr and Friston [@parr2019] also treat future outcomes as latent variables in a generalized objective. A model reader needs to know whether a distribution is conditioned on observations, propagated through a transition or supplied as a candidate for optimization. Even the same state variable can have different laws under filtering and smoothing because the latter can condition on later observations [@sarkka2023].
 
 ## Labels, relations, and axioms
 
