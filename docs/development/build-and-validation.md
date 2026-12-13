@@ -141,8 +141,7 @@ left every committed figure unchanged, and both produced these sha256 digests:
 | `validation_integrity.png` | `580228522a3dc09c7e81f843f610c91cc8ee9d4afae0f10c541dfb9e18bb9d11` |
 | `vocabulary_portrait.png` | `ece3cc5b505ab18c407866ba6ca57843e7540c7b052e6b27abf74d002ec51ebf` |
 
-The committed figures are therefore the reference set as they stand; no PNG
-was replaced.
+This table records the earlier edition. The [current figure registry](../manuscript/output/figures/figure_registry.json) also includes the GNN comparison.
 See the [manuscript guide](../manuscript/README.md) for figure fingerprints, hashes,
 and receipts.
 
