@@ -2,7 +2,8 @@
 {
   "authors": [
     {
-      "name": "Active Inference Institute"
+      "name": "Active Inference Institute",
+      "orcid_status": "not applicable to a group author"
     }
   ],
   "keywords": [
@@ -25,12 +26,13 @@
       "alt": "A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions.",
       "image": "assets/cover.png"
     },
-    "date": "2026-12-03",
+    "date": "2026-12-12",
     "description": "The ontology data model, deterministic exports, release integrity, and reproduction procedure.",
     "frontmatter": [
       "00a_vocabulary.md",
       "00b_network.md",
-      "00c_reading_guide.md"
+      "00c_reading_guide.md",
+      "00d_gnn_bridge.md"
     ],
     "subtitle": "A versioned vocabulary and reproducible release pipeline",
     "title": "The Active Inference Ontology"

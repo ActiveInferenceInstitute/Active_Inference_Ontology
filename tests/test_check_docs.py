@@ -20,7 +20,8 @@ class DocumentationCheckerTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        # Use a canonical root just like the CLI, including on hosts with a symlinked tempdir.
+        self.root = Path(temporary.name).resolve()
         original_root, original_index = checker.ROOT, checker.INDEX
         self.addCleanup(setattr, checker, "ROOT", original_root)
         self.addCleanup(setattr, checker, "INDEX", original_index)

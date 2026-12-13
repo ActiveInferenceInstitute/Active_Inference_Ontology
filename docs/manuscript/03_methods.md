@@ -87,7 +87,7 @@ A_x &= \{(t,j):t\in T,\ g(\ell_{t,j})=g(x)\},\\
 \end{aligned}
 $$ {#eq:gnn-match}
 
-A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed.
+A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed. We tally the four combinations of the two match decisions for each label, then count distinct stable IDs among the resolved bridge entries. Removing spaces can merge two previously distinct keys, so a baseline match need not survive the change.
 
 ## Measuring coverage and checking artifacts
 

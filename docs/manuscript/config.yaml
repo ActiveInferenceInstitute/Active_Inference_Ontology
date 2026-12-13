@@ -9,9 +9,11 @@ paper:
     - "00a_vocabulary.md"
     - "00b_network.md"
     - "00c_reading_guide.md"
+    - "00d_gnn_bridge.md"
 
 authors:
   - name: "Active Inference Institute"
+    orcid_status: "not applicable to a group author"
 
 publication:
   repository_url: "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology"
