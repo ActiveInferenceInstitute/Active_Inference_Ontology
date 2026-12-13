@@ -49,10 +49,33 @@ class FunctionalTests(unittest.TestCase):
         matched = example.generalized(observed, FAIR, FAIR, REVEAL, BIASED)
         changed = example.generalized(observed, BIASED, FAIR, REVEAL, BIASED)
         self.assertAlmostEqual(matched, observed + predictive)
-        self.assertNotAlmostEqual(changed, observed + predictive)
+        self.assertLess(changed, observed + predictive)
+        # Under a revealing sensor, the geometric mean minimizes the future term.
+        roots = tuple(math.sqrt(x * y) for x, y in zip(FAIR, BIASED))
+        normalizer = math.fsum(roots)
+        optimum = tuple(x / normalizer for x in roots)
+        best = example.generalized(observed, optimum, FAIR, REVEAL, BIASED)
+        self.assertAlmostEqual(best, observed - 2 * math.log(normalizer))
+        self.assertLess(best, changed)
+        # An uninformative sensor leaves only the extra state divergence.
+        blind = (FAIR, FAIR)
+        shifted = example.generalized(observed, BIASED, FAIR, blind, BIASED)
+        baseline = observed + example.expected(FAIR, blind, BIASED)
+        self.assertGreater(shifted, baseline)
+        self.assertAlmostEqual(shifted - baseline, example.variational(BIASED, FAIR))
         self.assertGreater(example.variational(BIASED, (0.25, 0.25)), observed)
 
     def test_ambiguity_and_support(self):
+        # A square, asymmetric sensor exposes transposition mistakes.
+        sensor = ((0.9, 0.2), (0.1, 0.8))
+        with self.assertRaises(ValueError):
+            example.expected(FAIR, sensor, BIASED)
+        by_state = tuple(zip(*sensor))
+        joint = (0.45, 0.1)
+        self.assertAlmostEqual(example.variational((9 / 11, 2 / 11), joint), -math.log(0.55))
+        risk = example.variational((0.55, 0.45), BIASED)
+        entropy = -sum(p * math.log(p) for row in by_state for p in row) / 2
+        self.assertAlmostEqual(example.expected(FAIR, by_state, BIASED), risk + entropy)
         noisy = example.expected(FAIR, (FAIR, FAIR), BIASED)
         self.assertAlmostEqual(noisy - example.expected(FAIR, REVEAL, BIASED), math.log(2))
         self.assertEqual(example.expected((1, 0), REVEAL, (1, 0)), 0)

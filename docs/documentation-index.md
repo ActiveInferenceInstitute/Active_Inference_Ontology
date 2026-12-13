@@ -24,6 +24,7 @@ This index lists the topic pages and related repository references. The
 - [Integration index](integration/README.md)
 - [Downstream integration](integration/downstream-integration.md) for JSON import, the offline browser, and the GNN bridge contract.
 - [GNN matching](integration/gnn-matching.md) reproduces the two lexical rules and the shared-ID example on manuscript page 5.
+- [State-space models](integration/state-space-models.md) checks time ordering, sensor orientation and posterior updates.
 - [Free energy functionals](integration/free-energy-functionals.md) distinguishes VFE, EFE and GFE with a numerical counterexample.
 - [Finite decision annotations](integration/finite-decision-annotations.md) works through a GNN crosswalk and a count-based decision.
 - [GNN bridge](../GNN/README.md) and [parser conformance](../.github/GNN.md).
