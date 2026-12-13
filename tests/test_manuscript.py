@@ -249,6 +249,8 @@ class ManuscriptPipelineTests(unittest.TestCase):
         alternative = manuscript.cover_alternative(manuscript.load_yaml(manuscript.MANUSCRIPT / "config.yaml"))
         self.assertIn(f'alt="{alternative}"', html)
         self.assertIn('src="data:image/svg+xml;base64,', html)
+        self.assertIn('math[display="block"]', html)
+        self.assertIn('overflow-x: auto', html)
         with zipfile.ZipFile(manuscript.publication_path("epub")) as archive:
             epub = "\n".join(
                 archive.read(name).decode("utf-8")
