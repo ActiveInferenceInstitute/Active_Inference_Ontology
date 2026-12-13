@@ -26,6 +26,7 @@ This index lists the topic pages and related repository references. The
 - [GNN matching](integration/gnn-matching.md) reproduces the two lexical rules and the shared-ID example on manuscript page 5.
 - [State-space models](integration/state-space-models.md) checks time ordering, sensor orientation and posterior updates.
 - [Controlled experiments](integration/trace-equivalence.md) gives a finite certificate of agreement or a shortest distinguishing sequence.
+- [Adaptive measurements](integration/adaptive-experiments.md) bounds the gain from choosing controls after seeing a report.
 - [Free energy functionals](integration/free-energy-functionals.md) distinguishes VFE, EFE and GFE with a numerical counterexample.
 - [Finite decision annotations](integration/finite-decision-annotations.md) works through a GNN crosswalk and a count-based decision.
 - [GNN bridge](../GNN/README.md) and [parser conformance](../.github/GNN.md).
