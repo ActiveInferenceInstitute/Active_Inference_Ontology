@@ -155,3 +155,7 @@ The ontology and manuscript are licensed under
 [Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0).
 The [upstream formalism filter](scripts/filters/README.md) carries its
 Apache 2.0 license.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
