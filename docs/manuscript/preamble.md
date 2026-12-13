@@ -8,4 +8,6 @@ stretch helps TeX wrap long paths and digests without overflowing the margin.
 \usepackage{geometry}
 \geometry{margin=0.68in}
 \setlength{\emergencystretch}{3em}
+\definecolor{OntologyRed}{HTML}{A31319}
+\AtBeginDocument{\hypersetup{colorlinks=true,allcolors=OntologyRed,linkcolor=black}}
 ```

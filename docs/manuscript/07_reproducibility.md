@@ -32,6 +32,10 @@ Use `./run.sh manuscript` to verify the stored publication. The read-only check 
 
 The manuscript manifest records input hashes, generated figure and resolved section digests, and the output digest and receipt for each format. A local replay may differ in rasterizer, fonts, or Pandoc or TeX version. These inputs can change image bytes, layout, or the output package even when the source measurements agree. With `MANUSCRIPT_PORTABLE_CHECK=1` verification checks stored figure and cover hashes and figure-input fingerprints while omitting byte comparisons against newly generated images. That mode supports integrity checks across hosts. Comparison against a particular render requires the recorded edition date and toolchain [@nasem2019; @sandve2013].
 
+## Reproduce the state-space example
+
+Run `python3 scripts/free_energy_example.py` to recover the three term identifiers, the pinned label bindings and the scores in [@fig:reading-guide]. The manuscript uses the same calculation for the figure and numerical discussion. Compare the joint masses, reset law, sensor orientation, preference normalization and candidate in [@eq:three-objectives] before comparing scores from another implementation.
+
 ## Inspect and cite the release
 
 [@fig:reading-guide] traces `term-accuracy` from the source note and row to its two exported links and browser record. The browser at `site/index.html` embeds the projection computed from `ontology.source.json`. The same ID locates the full record in `ontology.json`. The CSV provides the original eight-column spreadsheet projection. To audit a cell in [@tbl:relation-mixing], resolve both IDs for each `mentions` edge and count their ordered pair of curation lists, using the checked source as in `scripts/manuscript_analysis.py`.

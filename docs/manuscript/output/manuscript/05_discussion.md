@@ -8,6 +8,31 @@ The sensitivity analysis makes the matching decision explicit. Keeping nested la
 
 The Core target concentration exceeds the allocation expected from list size and observed source activity under the uniform reference. That gap prioritizes inspection of Core label usage in the recorded notes. The reference gives equally available status to every eligible target, while actual labels differ in length, overlap, and how often authors use them. Documentation is also uneven across lists. It gives Entailed terms the possibility of being targets without supplying evidence for outgoing edges. The matrix therefore characterizes directional lexical exposure in the released artifact. Claims about semantic centrality or assortative preference would require a study with independently defined relations, comparable documentation opportunities, and an appropriate statistical model [@newman2003].
 
+## What a model annotation must specify
+
+Consider a finite state-space model. At the observed time write $p(s,o)$ for joint mass at the measured outcome $o$ and $q$ for the trial state law. Fix the previous state law $h$ for a one-step forecast under policy $\pi$. The transition $B_\pi(s' \mid s)$ gives $r_\pi(s')=\sum_s h(s)B_\pi(s' \mid s)$. For the future sensor $A_s$, let $m_b=\sum_s b(s) A_s$ be the outcome law under a candidate state law $b$. Let $c$ be normalized outcome preferences. We use positive forecast and preference masses, $q$ supported on the observed joint slice, natural logarithms and zero contributions for zero weights.
+
+For a fixed policy, suppress $\pi$ on $r$. Following the finite risk and ambiguity decomposition in [@parr2019, equations 19–20], define the observed, predictive and candidate-dependent quantities in [@eq:three-objectives].
+
+$$
+\begin{aligned}
+F(q;o)&=\sum_s q(s)\log \frac{q(s)}{p(s,o)},\\
+G(r)&=D_{\mathrm{KL}}(m_r\Vert c)+\sum_s r(s)H(A_s),\\
+J(b)&=D_{\mathrm{KL}}(b\Vert r)+G(b),\\
+\mathcal F(q,b)&=F(q;o)+J(b).
+\end{aligned}
+$$ {#eq:three-objectives}
+
+Here $H$ denotes entropy. In $G(b)$ we evaluate the same risk and ambiguity expression under $b$, recomputing the outcome marginal. The policy's predictive expected free energy remains $G(r)$. Variational free energy $F$ retains the evidence factor in the joint mass. For a single policy, generalized free energy $\mathcal F$ includes the observation and the future contribution $J$. With multiple policies, average the conditional objectives under policy weights and add the KL divergence of those weights from the policy prior.
+
+::: {.proposition #prop:energy-gap title="A change of candidate can raise or lower the future cost"}
+In [@eq:three-objectives], $J(r)=G(r)$. If the sensor rows coincide, then $J(b)-G(r)=D_{\mathrm{KL}}(b\Vert r)$, since both the induced outcome law and conditional entropy stay fixed. For an identity sensor, $J(b)=D_{\mathrm{KL}}(b\Vert r)+D_{\mathrm{KL}}(b\Vert c)$. Set $Z=\sum_s \sqrt{r(s)c(s)}$ and $b^*(s)=\sqrt{r(s)c(s)}/Z$. Expanding both log ratios gives $J(b)=2D_{\mathrm{KL}}(b\Vert b^*)-2\log Z$. Thus $J(b^*)<J(r)$ whenever $r$ and $c$ differ.
+:::
+
+For the example in [@fig:reading-guide], use joint masses $(1/4,1/4)$ and a uniform recognition law. A reset transition makes $r$ uniform. The future sensor reveals the state and $b=c=(3/4,1/4)$. The observed cost is 0.693147 nats and the forecast cost is 0.143841 nats. At this candidate the full generalized cost is 0.823959 nats, below the sum of the first two scores. The displayed candidate illustrates the sign in [@prop:energy-gap] and need not minimize the objective.
+
+The three records have distinct identifiers. The reviewed GNN declarations bind the variational and expected labels. They lack a declaration for generalized free energy. A consumer can carry that identifier separately with the equation and conditioning information. Generalized coordinates describe a state representation and alone imply no choice of objective.
+
 ## Reuse, provenance, and quality
 
 Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].

@@ -8,16 +8,16 @@ from collections.abc import Iterable
 from textwrap import fill
 from typing import Any
 
-IVORY = "#F7F4EB"
-NAVY = "#12283D"
-TEAL = "#117C75"
-AMBER = "#C87A35"
-MUTED = "#4C6070"
-RULE = "#B9C6C6"
-PALE_TEAL = "#E2EEEA"
-PALE_AMBER = "#F3E6D6"
-LIGHT = "#DADFD8"
-ARCHIVE = "#596E7E"
+PAPER = "#FFFFFF"
+INK = "#111111"
+RED = "#B41218"
+CHARCOAL = "#212121"
+MUTED = "#404040"
+RULE = "#A9A9A9"
+TINT = "#FBECEC"
+PANEL = "#F0F0F0"
+LIGHT = "#DDDDDD"
+ARCHIVE = "#595959"
 GRAPH_SEED = "term-active-inference"
 EXAMPLE_TERM = "term-accuracy"
 LISTS = ("Core", "Entailed", "Supplement")
@@ -33,17 +33,20 @@ FIGURE_RC: dict[str, Any] = {
     "font.size": 10,
     "figure.dpi": 160,
     "savefig.dpi": 160,
-    "figure.facecolor": IVORY,
-    "savefig.facecolor": IVORY,
-    "axes.facecolor": IVORY,
-    "text.color": NAVY,
+    "figure.facecolor": PAPER,
+    "savefig.facecolor": PAPER,
+    "axes.facecolor": PAPER,
+    "text.color": INK,
     "text.hinting": "default",
 }
 PLATES = ("vocabulary_portrait", "term_network", "reading_guide", "gnn_bridge")
 
 
 def title(fig: Any, heading: str, deck: str) -> None:
-    fig.text(.06, .94, heading, fontfamily="DejaVu Serif", fontsize=21, weight="bold", va="top")
+    from matplotlib.lines import Line2D
+
+    fig.add_artist(Line2D([.06, .94], [.971, .971], transform=fig.transFigure, color=RED, linewidth=2.1))
+    fig.text(.06, .94, heading, fontfamily="DejaVu Serif", fontsize=20, weight="bold", va="top")
     fig.text(.06, .855, deck, color=MUTED, fontsize=10, va="top")
 
 
@@ -58,12 +61,12 @@ def diagram(fig: Any, bounds: tuple[float, float, float, float]) -> Any:
 
 
 def box(ax: Any, x: float, y: float, w: float, h: float, label: str, *, background: str,
-        text: str = NAVY, size: float = 10) -> None:
+        text: str = INK, size: float = 10) -> None:
     from matplotlib.patches import FancyBboxPatch
 
     ax.add_patch(FancyBboxPatch(
-        (x, y), w, h, boxstyle="round,pad=0,rounding_size=.018",
-        facecolor=background, edgecolor=RULE if background != NAVY else NAVY,
+        (x, y), w, h, boxstyle="square,pad=0",
+        facecolor=background, edgecolor=RULE if background != INK else INK,
         linewidth=.8, zorder=3,
     ))
     ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", color=text,
@@ -95,13 +98,13 @@ def pipeline(fig: Any, values: dict[str, Any]) -> None:
             ("Verify the publication", "Output digests and receipts"),
         )),
     ):
-        ax.text(0, y + .32, heading, color=TEAL, weight="bold", fontsize=11)
+        ax.text(0, y + .32, heading, color=RED, weight="bold", fontsize=11)
         ax.plot([0, 1], [y + .27, y + .27], color=RULE, linewidth=.75)
         for x, (label, explanation) in zip((0, .36, .72), entries):
             ax.text(x, y + .14, label, weight="bold", va="center", fontsize=10.4)
             ax.text(x, y + .035, explanation, color=MUTED, va="center", fontsize=8.8)
-        arrow(ax, (.282, y + .14), (.34, y + .14), TEAL)
-        arrow(ax, (.642, y + .14), (.70, y + .14), TEAL)
+        arrow(ax, (.282, y + .14), (.34, y + .14), RED)
+        arrow(ax, (.642, y + .14), (.70, y + .14), RED)
     footer(fig, "Release hashes bind the data files. Render receipts bind inputs and outputs for each publication format.")
 
 
@@ -135,8 +138,8 @@ def term_composition(fig: Any, values: dict[str, Any], source: dict[str, Any]) -
     left, width = .23, .48
     ax.text(0, .97, "Curation list", color=MUTED, weight="bold", fontsize=9.5)
     for x, name, color, marker, face in (
-        (.745, "All terms", ARCHIVE, "o", IVORY),
-        (.889, "Tagged", TEAL, "D", TEAL),
+        (.745, "All terms", ARCHIVE, "o", PAPER),
+        (.889, "Tagged", RED, "D", RED),
     ):
         ax.scatter([x], [.98], s=41, marker=marker, facecolors=face, edgecolors=color, linewidth=1.3)
         ax.text(x + .024, .98, name, color=MUTED, weight="bold", va="center", fontsize=9)
@@ -153,11 +156,11 @@ def term_composition(fig: Any, values: dict[str, Any], source: dict[str, Any]) -
         if total and tagged_total:
             ax.plot([x_all, x_tagged], [y, y], color=RULE, linewidth=1.6)
         if total:
-            ax.scatter([x_all], [y], s=74, facecolors=IVORY, edgecolors=ARCHIVE, linewidth=1.6, zorder=3)
+            ax.scatter([x_all], [y], s=74, facecolors=PAPER, edgecolors=ARCHIVE, linewidth=1.6, zorder=3)
         if tagged_total:
-            ax.scatter([x_tagged], [y], s=45, marker="D", color=TEAL, zorder=4)
+            ax.scatter([x_tagged], [y], s=45, marker="D", color=RED, zorder=4)
         ax.text(.754, y, percentage(count, total), va="center", fontsize=10.5)
-        ax.text(.899, y, percentage(tagged, tagged_total), color=TEAL, va="center", weight="bold", fontsize=10.5)
+        ax.text(.899, y, percentage(tagged, tagged_total), color=RED, va="center", weight="bold", fontsize=10.5)
     footer(fig, "Percentages use separate denominators for all terms and tagged terms.")
 
 
@@ -166,7 +169,7 @@ def vocabulary_portrait(fig: Any, values: dict[str, Any], source: dict[str, Any]
     tagged_total = sum(values["tags"].values())
     order = list_order(values)
     tagged_by_list = Counter(term["list"] for term in source["terms"] if term["tag"] is not None)
-    title(fig, "Vocabulary at a glance",
+    title(fig, "Tag coverage by curation list",
           f"{total} terms in release {values['release']['version']} · {tagged_total} tagged ({percentage(tagged_total, total)})")
     ax = diagram(fig, (.06, .51, .88, .27))
     ax.text(0, 1.00, "Curation list", color=MUTED, weight="bold", fontsize=9)
@@ -184,11 +187,12 @@ def vocabulary_portrait(fig: Any, values: dict[str, Any], source: dict[str, Any]
         count = values["lists"][name]
         tagged = tagged_by_list[name]
         ax.text(0, y, name, va="center", weight="bold", fontsize=11)
-        ax.barh(y, tagged / scale * width, left=left, height=bar_height, color=TEAL)
+        ax.barh(y, tagged / scale * width, left=left, height=bar_height, color=RED)
         ax.barh(y, (count - tagged) / scale * width, left=left + tagged / scale * width,
                 height=bar_height, color=LIGHT)
         ax.text(.76, y, f"{tagged} / {count}  ({percentage(tagged, count)})", va="center", fontsize=10)
-    footer(fig, "List bars show tagged records in teal and untagged records in light gray.")
+    footer(fig, f"Red marks tagged records. Core contributes {tagged_by_list['Core']} of "
+           f"{tagged_total} tagged records.")
     tag_frequency(fig, values["tags"], tagged_total)
 
 
@@ -200,7 +204,7 @@ def tag_frequency(fig: Any, tags: dict[str, int], total: int) -> None:
     max_count = max(tags.values(), default=1)
     for (name, count), y in zip(sorted_tags, centered_rows(len(sorted_tags), middle=.44, span=.75)):
         ax.text(0, y, name, va="center", fontsize=9.7)
-        ax.barh(y, .48 * count / max_count, left=.40, height=min(.057, .46 / len(tags)), color=TEAL)
+        ax.barh(y, .48 * count / max_count, left=.40, height=min(.057, .46 / len(tags)), color=RED)
         ax.text(.42 + .48 * count / max_count, y, str(count), va="center", weight="bold", fontsize=9.7)
 
 
@@ -229,26 +233,26 @@ def relation_structure(fig: Any, values: dict[str, Any]) -> None:
     for index, name in enumerate(order):
         center = left + (index + .5) * step
         ax.text(center, .79, name, weight="bold", fontsize=10, ha="center")
-        ax.text(center, .034, str(mixing["incoming"][name]), color=TEAL, weight="bold",
+        ax.text(center, .034, str(mixing["incoming"][name]), color=RED, weight="bold",
                 fontsize=11.5, ha="center", va="center")
     for name, y in zip(order, centered_rows(len(order), middle=.43, span=.46)):
         row_total = mixing["outgoing"][name]
         ax.text(0, y, name, va="center", weight="bold", fontsize=10.5)
-        ax.text(.90, y, str(row_total), color=TEAL, va="center", ha="center", weight="bold", fontsize=11.5)
+        ax.text(.90, y, str(row_total), color=RED, va="center", ha="center", weight="bold", fontsize=11.5)
         for index, dst in enumerate(order):
             count = mixing["counts"][name][dst]
             x = left + index * step
             height = min(.205, .66 / len(order))
             alpha = .06 + .29 * (count / row_total if row_total else 0)
             ax.add_patch(Rectangle((x + .004, y - height / 2), step - .008, height,
-                                   facecolor=TEAL, alpha=alpha, edgecolor="none"))
+                                   facecolor=RED, alpha=alpha, edgecolor="none"))
             ax.text(x + step / 2, y + .027, str(count), weight="bold", fontsize=12,
                     ha="center", va="center")
             ax.text(x + step / 2, y - .045, percentage(count, row_total), color=MUTED,
                     fontsize=9.3, ha="center", va="center")
     ax.plot([0, 1], [.084, .084], color=RULE, linewidth=.7)
     ax.text(0, .034, "Incoming", color=MUTED, weight="bold", fontsize=9.5, va="center")
-    ax.text(.90, .034, str(total), color=TEAL, weight="bold", fontsize=11.5, ha="center", va="center")
+    ax.text(.90, .034, str(total), color=RED, weight="bold", fontsize=11.5, ha="center", va="center")
     footer(fig, "Cells show edge counts and shares of row totals. Dashes mark rows with zero outgoing edges.")
 
 
@@ -278,7 +282,7 @@ def term_network(fig: Any, values: dict[str, Any], source: dict[str, Any]) -> No
     ax = diagram(fig, (.062, .29, .876, .49))
     ax.text(.01, 1.025, "Incoming only", weight="bold", color=MUTED, fontsize=9, clip_on=False)
     ax.text(.99, 1.025, "Outgoing only", weight="bold", color=MUTED, fontsize=9, ha="right", clip_on=False)
-    box(ax, .345, .442, .28, .17, fill(seed["term"], 19), background=NAVY, text=IVORY, size=12)
+    box(ax, .345, .442, .28, .17, fill(seed["term"], 19), background=INK, text=PAPER, size=12)
     for nodes, x_start, width, is_incoming in ((left, .01, .24, True), (right, .75, .24, False)):
         height = min(.10, .62 / max(len(nodes), 1))
         rows = centered_rows(len(nodes), middle=.53, span=min(.78, .15 * (len(nodes) - 1)))
@@ -289,19 +293,19 @@ def term_network(fig: Any, values: dict[str, Any], source: dict[str, Any]) -> No
             if weight > 1:
                 label = f"{label} (×{weight})"
             box(ax, x_start, y - height / 2, width, height, fill(label, 21),
-                background=PALE_AMBER if is_incoming else PALE_TEAL, size=9.5)
+                background=PANEL if is_incoming else TINT, size=9.5)
             if is_incoming:
-                arrow(ax, (.25, y), (.34, end_y), AMBER)
+                arrow(ax, (.25, y), (.34, end_y), CHARCOAL)
             else:
-                arrow(ax, (.625, end_y), (.745, y), TEAL)
+                arrow(ax, (.625, end_y), (.745, y), RED)
     reciprocal_width = min(.23, .48 / max(len(reciprocal), 1))
     for key, x in zip(reciprocal, centered_rows(len(reciprocal), middle=.485, span=.40)):
         label = fill(terms[key]["term"], 20)
         if incoming[key] > 1 or outgoing[key] > 1:
             label += f"\n{incoming[key]} in · {outgoing[key]} out"
         box(ax, x - reciprocal_width / 2, .105, reciprocal_width, .115, label, background=LIGHT, size=9.5)
-        arrow(ax, (.47, .442), (x - .032, .225), TEAL, curve=.16)
-        arrow(ax, (x + .032, .22), (.50, .437), AMBER, curve=.16)
+        arrow(ax, (.47, .442), (x - .032, .225), RED, curve=.16)
+        arrow(ax, (x + .032, .22), (.50, .437), CHARCOAL, curve=.16)
     if reciprocal:
         ax.text(.485, .035, "Both directions", ha="center", color=MUTED, fontsize=9, weight="bold")
     graph_locator(fig, values, focal_edges=edges)
@@ -323,7 +327,7 @@ def graph_locator(fig: Any, values: dict[str, Any], *, focal_edges: int) -> None
         ax.text(x, .72, label, va="center", color=MUTED, fontsize=9, weight="bold")
         ax.text(x, .38, f"{count} of {total} ({percentage(count, total)})", va="center", fontsize=11, weight="bold")
         ax.barh(.09, .46, height=.11, left=x, color=LIGHT)
-        ax.barh(.09, .46 * count / total if total else 0, height=.11, left=x, color=TEAL)
+        ax.barh(.09, .46 * count / total if total else 0, height=.11, left=x, color=RED)
     fig.text(.06, .063, f"Full graph: {graph['sources']} distinct sources · {graph['targets']} distinct targets · "
              f"{graph['reciprocalPairs']} reciprocal pairs", color=MUTED, fontsize=9, va="bottom")
 
@@ -343,7 +347,7 @@ def metadata_completeness(fig: Any, values: dict[str, Any]) -> None:
     for index, (name, counts) in enumerate(columns):
         x = .25 + col_width * index
         midpoint = x + col_width / 2
-        numerator_color = NAVY if name == "All terms" else TEAL
+        numerator_color = INK if name == "All terms" else RED
         ax.text(midpoint, .94, name, ha="center", weight="bold", fontsize=10)
         ax.text(midpoint, .865, f"n = {counts['terms']}", ha="center", color=MUTED, fontsize=9)
         if name == "All terms":
@@ -368,34 +372,40 @@ def reading_guide(fig: Any, values: dict[str, Any], source: dict[str, Any]) -> N
     terms = {entry["id"]: entry for entry in source["terms"]}
     term = terms[EXAMPLE_TERM] if EXAMPLE_TERM in terms else terms[min(terms)]
     paths = {artifact["kind"]: artifact["path"] for artifact in values["currentRelease"]["artifacts"]}
-    title(fig, "Trace a term to its source",
+    title(fig, "What does a name establish?",
           "Use the stable ID to locate the same term in the source, export and browser.")
     ax = diagram(fig, (.06, .09, .88, .69))
-    ax.text(0, .95, term["term"], va="center", fontfamily="DejaVu Serif", fontsize=24, weight="bold")
-    ax.text(1, .95, term["id"], ha="right", va="center",
-            color=TEAL, fontfamily="DejaVu Sans Mono", fontsize=13, weight="bold")
-    metadata = " · ".join(item for item in (term["list"], term["tag"], term["status"]) if item)
-    ax.text(0, .865, metadata, color=MUTED, fontsize=10)
-    ax.plot([0, 1], [.81, .81], color=RULE, linewidth=.8)
-    if term["connectionsText"]:
-        ax.text(0, .74, "Preserved connection prose", color=MUTED, fontsize=9.5, weight="bold")
-        ax.text(0, .67, fill(term["connectionsText"], 65), fontsize=12, va="top")
+    ax.text(0, .945, term["term"], fontfamily="DejaVu Serif", fontsize=20, weight="bold")
+    ax.text(1, .945, term["id"], ha="right", color=RED, fontfamily="DejaVu Sans Mono",
+            fontsize=12, weight="bold")
+    provenance = term["provenance"]
+    ax.text(0, .876, f"{provenance['sourceFile']}  ·  row {provenance['sourceRow']}  ·  {term['list']}",
+            color=MUTED, fontsize=10)
+    ax.text(0, .782, f"“{term['connectionsText']}”", fontsize=13, fontfamily="DejaVu Serif")
     mentions = sorted({terms[edge["target"]]["term"] for edge in term["relations"] if edge["type"] == "mentions"},
                       key=str.casefold)
-    ax.text(0, .54, "Outgoing mention targets", color=MUTED, fontsize=9.5, weight="bold")
-    ax.text(0, .47, fill(" · ".join(mentions) if mentions else "None recorded", 65), fontsize=12, va="top")
-    provenance = term["provenance"]
-    ax.text(0, .354, "Imported CSV", color=MUTED, fontsize=9.5, weight="bold")
-    ax.text(0, .29, f"{provenance['sourceFile']}  ·  row {provenance['sourceRow']}", fontsize=11, va="top")
-    ax.plot([0, 1], [.212, .212], color=RULE, linewidth=.8)
+    ax.text(0, .713, "Mention targets", color=RED, fontsize=10, weight="bold")
+    ax.text(.3, .713, "   /   ".join(mentions), fontsize=11)
     for x, label, path in (
-        (0, "Editable source", values["source"]["path"]),
-        (.36, "JSON export", paths["export"]),
-        (.70, "Offline browser", paths["site"]),
+        (0, "Source", values["source"]["path"]),
+        (.39, "Export", paths["export"]),
+        (.70, "Browser", paths["site"]),
     ):
-        ax.text(x, .135, label, weight="bold", fontsize=10)
-        ax.text(x, .065, path, color=MUTED, fontfamily="DejaVu Sans Mono", fontsize=8.5)
-    footer(fig, "A mention records a matched term in prose. Its context remains in the source text.")
+        ax.text(x, .617, label, weight="bold", fontsize=10)
+        ax.text(x, .567, path, color=MUTED, fontfamily="DejaVu Sans Mono", fontsize=8.5)
+    ax.plot([0, 1], [.505, .505], color=INK, linewidth=1.15)
+    ax.text(0, .417, "Three objectives, three records", weight="bold", fontsize=14)
+    ax.text(0, .342, "Objective", color=MUTED, fontsize=10)
+    ax.text(.215, .342, "Quantity being evaluated", color=MUTED, fontsize=10)
+    ax.text(1, .342, "Nats", color=MUTED, fontsize=10, ha="right")
+    for y, key, role in ((.245, "VFE", "Observed outcome"),
+                         (.146, "EFE", "Policy forecast"),
+                         (.047, "GFE", "Observation and candidate future")):
+        row = values["functionalExample"][key]
+        ax.text(0, y, key, color=RED, weight="bold", fontsize=12)
+        ax.text(.215, y, role, fontsize=10)
+        ax.text(1, y, f"{row['nats']:.6f}", fontfamily="DejaVu Sans Mono", fontsize=10, ha="right")
+    footer(fig, "One policy, two states and a revealing future sensor. Scores have different inputs.")
 
 
 def gnn_bridge(fig: Any, values: dict[str, Any]) -> None:
@@ -409,13 +419,13 @@ def gnn_bridge(fig: Any, values: dict[str, Any]) -> None:
     if identifier != matches["Preferences"]:
         raise ValueError("review the shared-ID example against the current GNN vocabulary")
     groups = (
-        ("Both rules", "SHARED", NAVY, "o"),
-        ("Bridge only", "BRIDGE_ONLY", TEAL, "D"),
-        ("Baseline only", "CASEFOLD_ONLY", AMBER, "s"),
+        ("Both rules", "SHARED", INK, "o"),
+        ("Bridge only", "BRIDGE_ONLY", RED, "D"),
+        ("Baseline only", "CASEFOLD_ONLY", CHARCOAL, "s"),
         ("Neither rule", "NEITHER", MUTED, "o"),
     )
-    title(fig, "Two rules for matching names",
-          "Both require a unique name or alias. The bridge also removes spaces and punctuation.")
+    title(fig, f"{len(matches)} of {total} labels resolve",
+          "Both rules require a unique label or alias. The bridge strips spaces and punctuation.")
     ax = diagram(fig, (.06, .09, .88, .69))
     ax.text(.0, .976, f"{total} declared labels", fontsize=12, weight="bold")
     ax.text(.52, .976, "Unique match under", fontsize=12, weight="bold")
@@ -424,7 +434,7 @@ def gnn_bridge(fig: Any, values: dict[str, Any]) -> None:
     for index, (name, key, color, marker) in enumerate(groups):
         count = counts[f"GNN_{key}_COUNT"]
         style = {"marker": marker, "s": 79, "edgecolors": color, "linewidths": 1.1,
-                 "facecolors": IVORY if key == "NEITHER" else color}
+                 "facecolors": PAPER if key == "NEITHER" else color}
         positions = range(start, start + count)
         ax.scatter([.026 + .42 * ((i % columns + .5) / columns) for i in positions],
                    [.925 - .535 * ((i // columns + .5) / columns) for i in positions], **style)
@@ -437,12 +447,12 @@ def gnn_bridge(fig: Any, values: dict[str, Any]) -> None:
         raise ValueError("GNN match groups must partition the declared labels")
     ax.plot([0, 1], [.36, .36], color=RULE, linewidth=.9)
     ax.text(0, .274, f"{len(matches)} matched labels reach {counts['GNN_TARGET_COUNT']} distinct IDs",
-            fontsize=13, weight="bold", color=TEAL)
+            fontsize=13, weight="bold", color=RED)
     for label, y in (("Preference", .155), ("Preferences", .022)):
-        box(ax, .0, y, .35, .098, label, background=PALE_TEAL, size=11)
-        arrow(ax, (.36, y + .049), (.575, .138), TEAL)
-    box(ax, .585, .067, .41, .142, identifier, background=NAVY, text=IVORY, size=11)
-    footer(fig, "A spelling match gives a candidate link. Check its meaning in the model before use.")
+        box(ax, .0, y, .35, .098, label, background=TINT, size=11)
+        arrow(ax, (.36, y + .049), (.575, .138), RED)
+    box(ax, .585, .067, .41, .142, identifier, background=INK, text=PAPER, size=11)
+    footer(fig, "A spelling match proposes a link. Check the equation, sign and time horizon before reuse.")
 
 
 def release_history(fig: Any, values: dict[str, Any]) -> None:
@@ -461,14 +471,14 @@ def release_history(fig: Any, values: dict[str, Any]) -> None:
     for index, item in enumerate(items):
         x = .10 + step * (index + .5)
         current = item["status"] == "current"
-        color = TEAL if current else ARCHIVE
+        color = RED if current else ARCHIVE
         count = item["artifactCount"]
         height = count / scale * .90
         ax.plot([x, x], [0, height], color=color, linewidth=2, zorder=2)
-        ax.scatter([x], [height], s=68, facecolors=TEAL if current else IVORY, edgecolors=color,
+        ax.scatter([x], [height], s=68, facecolors=RED if current else PAPER, edgecolors=color,
                    linewidth=1.7, zorder=3)
-        ax.text(x, height + .045, str(count), ha="center", va="bottom", color=NAVY, fontsize=11, weight="bold")
-        ax.text(x, -.12, item["version"], ha="center", color=NAVY, fontsize=12, weight="bold")
+        ax.text(x, height + .045, str(count), ha="center", va="bottom", color=INK, fontsize=11, weight="bold")
+        ax.text(x, -.12, item["version"], ha="center", color=INK, fontsize=12, weight="bold")
         ax.text(x, -.24, item["date"] or "Date unrecorded", ha="center", color=MUTED, fontsize=9)
         ax.text(x, -.36, "Current" if current else "Archived", ha="center", color=color, fontsize=9, weight="bold")
     footer(fig, "Horizontal spacing follows release order. Dates are shown where recorded in the manifest.")
@@ -492,15 +502,15 @@ def validation_integrity(fig: Any, values: dict[str, Any]) -> None:
     title(fig, "What the manifest verifies",
           f"SHA-256 inventory · {len(artifacts)} current artifacts and {historic} archived artifacts")
     ax = diagram(fig, (.06, .12, .88, .66))
-    ax.text(0, .95, f"Current release {current['version']}", weight="bold", color=TEAL, fontsize=10.5)
+    ax.text(0, .95, f"Current release {current['version']}", weight="bold", color=RED, fontsize=10.5)
     ax.text(.95, .95, "Digests", ha="right", weight="bold", color=MUTED, fontsize=9.5)
     ax.plot([0, 1], [.88, .88], color=RULE, linewidth=.8)
     for (label, content, count), y in zip(groups, centered_rows(len(groups), middle=.59, span=.41)):
         ax.text(0, y, label, va="center", weight="bold", fontsize=10.5)
         ax.text(.35, y, content, va="center", color=MUTED, fontsize=10)
-        ax.text(.95, y, str(count), va="center", ha="right", color=TEAL, fontsize=11.5, weight="bold")
+        ax.text(.95, y, str(count), va="center", ha="right", color=RED, fontsize=11.5, weight="bold")
     ax.plot([0, 1], [.26, .26], color=RULE, linewidth=.8)
-    ax.text(0, .16, f"Recorded validation: {summary['status']}", weight="bold", color=TEAL, fontsize=10.5)
+    ax.text(0, .16, f"Recorded validation: {summary['status']}", weight="bold", color=RED, fontsize=10.5)
     ax.text(0, .035, f"{summary['termCount']} terms · {summary['tagCount']} tags · "
                      f"{summary['relationCount']} relations", color=MUTED, fontsize=11)
     footer(fig, "The manifest retains file paths and full digests for independent verification.")

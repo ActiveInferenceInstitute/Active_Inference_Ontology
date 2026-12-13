@@ -85,3 +85,13 @@ claims:
       - wilkinson2016
       - nistshs2015
       - nasem2019
+
+  - id: claim-functional-roles
+    claim: With the forecast held fixed, the generalized future contribution can differ from predictive expected free energy in either direction.
+    evidence:
+      - docs/manuscript/05_discussion.md
+      - scripts/free_energy_example.py
+      - docs/integration/free-energy-functionals.md
+    citations:
+      - parr2019
+      - sarkka2023

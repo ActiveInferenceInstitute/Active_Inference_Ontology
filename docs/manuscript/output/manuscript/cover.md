@@ -1,1 +1,1 @@
-![A radial map of the vocabulary. Colored arcs group the curation lists and curves connect the endpoints of stored mentions.](../figures/cover.png){width=94%}
+![A radial map of the vocabulary. A red arc marks Core, black marks Entailed and gray marks Supplement. Curves join the endpoints of stored mentions. Core receives 111 of 238 mentions despite accounting for 64 of 429 terms.](../figures/cover.png){width=94%}

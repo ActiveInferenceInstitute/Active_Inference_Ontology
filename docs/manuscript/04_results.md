@@ -8,6 +8,10 @@ The source contains {{TERM_COUNT}} terms distributed across three lists ({{LIST_
 
 ![Each list's share of all {{TERM_COUNT}} source records and of the {{TAGGED_TERM_COUNT}} with tags. Paired marks compare the two denominators on a common percentage scale.](output/figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
+```{=latex}
+\clearpage
+```
+
 [@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
 {{TABLE_COMPLETENESS}}
@@ -15,10 +19,6 @@ The source contains {{TERM_COUNT}} terms distributed across three lists ({{LIST_
 {{TABLE_COVERAGE_BY_LIST}}
 
 ![Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for {{CONNECTION_TEXT_COUNT}} of {{TERM_COUNT}} terms.](output/figures/metadata_completeness.png){#fig:metadata width=88% alt="Core has the highest coverage in all five fields. The last column pools all three curation lists."}
-
-```{=latex}
-\clearpage
-```
 
 ## Lexical evidence and graph reach
 

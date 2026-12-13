@@ -17,8 +17,9 @@ git -C "$template_checkout" checkout --detach 3f9062541a2c3f10b65ac1cf55ee80c2ef
 (cd "$template_checkout" && uv sync --locked --no-default-groups --python 3.14)
 ```
 
-Put Pandoc 3.12.1, the pandoc-crossref 0.3.26 build for Pandoc 3.12.1,
-XeLaTeX, and BibTeX on `PATH`. Install the LaTeX packages used by
+Put Pandoc, a matching build of pandoc-crossref 0.3.26, XeLaTeX and BibTeX
+on `PATH`. This edition used Pandoc 3.14 with the 3.14 build of the filter.
+For Pandoc 3.12.1, use the filter built against 3.12.1. Install the LaTeX packages used by
 [Template's renderer](https://github.com/docxology/template/blob/3f9062541a2c3f10b65ac1cf55ee80c2efaf169d/docs/usage/output-formats.md).
 If you already have the pinned commit and a prepared environment, pass their
 paths directly. The adapter defaults to the Template checkout's

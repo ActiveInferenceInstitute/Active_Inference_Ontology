@@ -1,28 +1,28 @@
 # Vocabulary portrait {#sec:vocabulary-portrait .unnumbered .unlisted}
 
-![Tagging in the ontology source. Stacked count bars show tag presence in each curation list, including 74 tagged terms among 429 records. Ranked bars give the frequencies of the 8 tag values.](../figures/vocabulary_portrait.png){#fig:vocabulary-portrait width=96% alt="Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."}
+![Core supplies most tags despite containing the fewest terms. Stacked count bars show tag presence in each curation list, including 74 tagged terms among 429 records. Ranked bars give the frequencies of the 8 tag values.](../figures/vocabulary_portrait.png){#fig:vocabulary-portrait width=96% alt="Core is fully tagged, Entailed is untagged, and Supplement contains many records with few tags. A second panel ranks the tag values by how often they occur."}
 
 
 # A directed term network {#sec:term-network .unnumbered .unlisted}
 
-![Every edge incident on the Active Inference identifier in the release graph. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.](../figures/term_network.png){#fig:term-network width=96% alt="Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."}
+![The Active Inference neighborhood. Policy appears once as a neighbor and twice as an edge endpoint. Arrows point toward mentioned terms. The locator strips show 11 focal edges among 238 graph edges and 128 connected terms among 429 source records.](../figures/term_network.png){#fig:term-network width=96% alt="Three sources point toward Active Inference and eight outgoing arrows point away from it. Policy is a neighbor in both directions. The panel also reports 40 distinct sources, 116 targets, and 5 reciprocal pairs in the full graph."}
 
 
 # One record across the release {#sec:reading-guide .unnumbered .unlisted}
 
-![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The stable ID term-accuracy carries the record across the source, JSON export, and browser.](../figures/reading_guide.png){#fig:reading-guide width=96% alt="The note reads “Accuracy is the inverse of Uncertainty”. Below it, the two extracted targets are inverse and Uncertainty. A lookup strip identifies the source JSON, structured export, and offline browser."}
+![The Accuracy record, traced from spreadsheet row 2 to its preserved note and two extracted mentions. The lower panel compares three other records in one binary model. The ID is stable across files. The equations determine what each score measures.](../figures/reading_guide.png){#fig:reading-guide width=96% alt="The note reads “Accuracy is the inverse of Uncertainty”. Below it, the two extracted targets are inverse and Uncertainty. A separate binary example gives variational, expected and generalized free energies of 0.693147, 0.143841 and 0.823959 nats."}
 
 
 # Matching GNN labels {#sec:gnn-bridge .unnumbered .unlisted}
 
-![Each mark represents one declared GNN label. The bridge resolves 15 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries.](../figures/gnn_bridge.png){#fig:gnn-bridge width=96% alt="Among 64 labels, 8 match under both rules, 7 under the bridge alone, 0 under the baseline alone and 49 under neither. Preference and Preferences converge on term-preference."}
+![Each mark represents one declared GNN label. The bridge resolves 15 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries. Preference and Preferences share a target.](../figures/gnn_bridge.png){#fig:gnn-bridge width=96% alt="Among 64 labels, 8 match under both rules, 7 under the bridge alone, 0 under the baseline alone and 49 under neither. Preference and Preferences converge on term-preference."}
 
 
 # Abstract {#sec:abstract .unnumbered}
 
 Researchers and software need a stable way to cite the Active Inference Ontology and trace its graph back to the historical terms list. We describe a versioned vocabulary that assigns persistent identifiers, preserves connection prose and spreadsheet provenance, and publishes checked JSON, CSV, browser, and manuscript artifacts. We assess how much of the source is documented, how the migration produces directed links, and which publication properties can be verified from the release.
 
-Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 15 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. The article makes these patterns and their limits available as a baseline for review.
+Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 15 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. A binary state-space example shows why mapping names alone leaves scientific choices open. Changing the candidate future belief can lower generalized free energy while expected free energy stays fixed. We supply stable IDs, equations and an executable example for checking such distinctions.
 
 **Keywords** Active inference, controlled vocabulary, ontology engineering, data provenance, reproducible publication
 
@@ -31,7 +31,7 @@ Release v5 contains 429 terms and 238 directed mentions, derived from 40 records
 
 Active inference connects accounts of perception and action with mathematical tools for probabilistic modeling, approximate inference, and planning [@friston2010; @parr2022; @dacosta2020]. A term list makes this literature easier to navigate, but a spreadsheet label can change and an entry in its connections column can mix technical relations with ordinary prose. A research group citing a particular term and a software project annotating a model both need to know which record a label identifies, where the record came from, and what an exported relation actually asserts.
 
-The Active Inference Ontology publishes the Institute's May 25, 2023 content release as a versioned controlled vocabulary [@activeinferenceontology2023]. The structured source separates term identity, display label, curation status, descriptions, connections, and provenance. The vocabulary portrait in [@fig:vocabulary-portrait] shows how tag coverage varies across the curation lists. This article presents the source and its projections as a data descriptor and evaluates three questions.
+The Active Inference Ontology publishes the Institute's May 25, 2023 content release as a versioned controlled vocabulary [@activeinferenceontology2023]. The structured source separates term identity, display label, curation status, descriptions, connections, and provenance. The vocabulary portrait in [@fig:vocabulary-portrait] shows how tag coverage varies across the curation lists. We examine three questions about the data, then use a state-space model to test what a successful name match leaves unspecified.
 
 1. **Coverage.** Which descriptive fields are recorded, and how does their availability vary among curation lists? We report populated fields against a denominator of source records within each list and across the release.
 2. **Graph structure and sensitivity.** How do mentions run among the curation lists, given unequal list sizes and note coverage? We reconstruct the stored graph, compare incoming counts with an outdegree-preserving uniform-target reference, and repeat the lexical analysis with a rule that discards contained spans. We also measure how many downstream labels resolve under two normalizations.
@@ -46,7 +46,7 @@ The study uses the full released dataset and the pinned declared GNN labels. Its
 
 ## The role of domain scholarship
 
-Scientific usage can distinguish concepts whose names share words. For example, variational free energy is an objective for approximate posterior inference, whereas expected free energy is evaluated under predicted outcomes in accounts of policy selection [@blei2017; @dacosta2020; @parr2022]. These are useful distinctions for vocabulary curation. A shared phrase can motivate cross-reading, while the mathematical commitments require the cited models and their assumptions.
+Scientific usage can distinguish concepts whose names share words. For example, variational free energy is an objective for approximate posterior inference, whereas expected free energy is evaluated under predicted outcomes in accounts of policy selection [@blei2017; @dacosta2020; @parr2022]. Parr and Friston [@parr2019] also treat future outcomes as latent variables in a generalized objective. A model reader needs to know whether a distribution is conditioned on observations, propagated through a transition or supplied as a candidate for optimization. Even the same state variable can have different laws under filtering and smoothing because the latter can condition on later observations [@sarkka2023].
 
 ## Labels, relations, and axioms
 
@@ -223,6 +223,10 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 
 ![Each list's share of all 429 source records and of the 74 with tags. Paired marks compare the two denominators on a common percentage scale.](../figures/term_composition.png){#fig:composition width=82% alt="Supplement dominates the full vocabulary. Core dominates the tagged subset with 64 of 74 tagged records. Entailed contributes no tagged records."}
 
+```{=latex}
+\clearpage
+```
+
 [@tbl:completeness] gives populated counts, missing counts, and coverage across the full vocabulary. [@tbl:coverage-by-list] preserves the per-list denominators shown in [@fig:metadata]. Core has a tag, primary definition, and correct example in every record. Connection prose is present in 36 of 64 Core records, 0 of 73 Entailed, and 4 of 292 Supplement. This concentration shapes how the source graph should be read. The smaller number of notes in the other lists reduces the opportunity for their terms to supply outgoing lexical edges.
 
 | Field | Present | Missing | Coverage |
@@ -246,10 +250,6 @@ The source contains 429 terms distributed across three lists (Core=64, Entailed=
 
 
 ![Coverage of five descriptive fields in the ontology source, by curation list and overall. Cell bar length represents the populated fraction. Labels give counts and percentages against column denominators. Connection prose is recorded for 40 of 429 terms.](../figures/metadata_completeness.png){#fig:metadata width=88% alt="Core has the highest coverage in all five fields. The last column pools all three curation lists."}
-
-```{=latex}
-\clearpage
-```
 
 ## Lexical evidence and graph reach
 
@@ -328,6 +328,31 @@ The sensitivity analysis makes the matching decision explicit. Keeping nested la
 
 The Core target concentration exceeds the allocation expected from list size and observed source activity under the uniform reference. That gap prioritizes inspection of Core label usage in the recorded notes. The reference gives equally available status to every eligible target, while actual labels differ in length, overlap, and how often authors use them. Documentation is also uneven across lists. It gives Entailed terms the possibility of being targets without supplying evidence for outgoing edges. The matrix therefore characterizes directional lexical exposure in the released artifact. Claims about semantic centrality or assortative preference would require a study with independently defined relations, comparable documentation opportunities, and an appropriate statistical model [@newman2003].
 
+## What a model annotation must specify
+
+Consider a finite state-space model. At the observed time write $p(s,o)$ for joint mass at the measured outcome $o$ and $q$ for the trial state law. Fix the previous state law $h$ for a one-step forecast under policy $\pi$. The transition $B_\pi(s' \mid s)$ gives $r_\pi(s')=\sum_s h(s)B_\pi(s' \mid s)$. For the future sensor $A_s$, let $m_b=\sum_s b(s) A_s$ be the outcome law under a candidate state law $b$. Let $c$ be normalized outcome preferences. We use positive forecast and preference masses, $q$ supported on the observed joint slice, natural logarithms and zero contributions for zero weights.
+
+For a fixed policy, suppress $\pi$ on $r$. Following the finite risk and ambiguity decomposition in [@parr2019, equations 19–20], define the observed, predictive and candidate-dependent quantities in [@eq:three-objectives].
+
+$$
+\begin{aligned}
+F(q;o)&=\sum_s q(s)\log \frac{q(s)}{p(s,o)},\\
+G(r)&=D_{\mathrm{KL}}(m_r\Vert c)+\sum_s r(s)H(A_s),\\
+J(b)&=D_{\mathrm{KL}}(b\Vert r)+G(b),\\
+\mathcal F(q,b)&=F(q;o)+J(b).
+\end{aligned}
+$$ {#eq:three-objectives}
+
+Here $H$ denotes entropy. In $G(b)$ we evaluate the same risk and ambiguity expression under $b$, recomputing the outcome marginal. The policy's predictive expected free energy remains $G(r)$. Variational free energy $F$ retains the evidence factor in the joint mass. For a single policy, generalized free energy $\mathcal F$ includes the observation and the future contribution $J$. With multiple policies, average the conditional objectives under policy weights and add the KL divergence of those weights from the policy prior.
+
+::: {.proposition #prop:energy-gap title="A change of candidate can raise or lower the future cost"}
+In [@eq:three-objectives], $J(r)=G(r)$. If the sensor rows coincide, then $J(b)-G(r)=D_{\mathrm{KL}}(b\Vert r)$, since both the induced outcome law and conditional entropy stay fixed. For an identity sensor, $J(b)=D_{\mathrm{KL}}(b\Vert r)+D_{\mathrm{KL}}(b\Vert c)$. Set $Z=\sum_s \sqrt{r(s)c(s)}$ and $b^*(s)=\sqrt{r(s)c(s)}/Z$. Expanding both log ratios gives $J(b)=2D_{\mathrm{KL}}(b\Vert b^*)-2\log Z$. Thus $J(b^*)<J(r)$ whenever $r$ and $c$ differ.
+:::
+
+For the example in [@fig:reading-guide], use joint masses $(1/4,1/4)$ and a uniform recognition law. A reset transition makes $r$ uniform. The future sensor reveals the state and $b=c=(3/4,1/4)$. The observed cost is 0.693147 nats and the forecast cost is 0.143841 nats. At this candidate the full generalized cost is 0.823959 nats, below the sum of the first two scores. The displayed candidate illustrates the sign in [@prop:energy-gap] and need not minimize the objective.
+
+The three records have distinct identifiers. The reviewed GNN declarations bind the variational and expected labels. They lack a declaration for generalized free energy. A consumer can carry that identifier separately with the equation and conditioning information. Generalized coordinates describe a state representation and alone imply no choice of objective.
+
 ## Reuse, provenance, and quality
 
 Consumer software can pin a release and join records on the identifiers in [@def:term-identity]. The normalization comparison shows a gain in candidate joins when spaces and punctuation are ignored. The same relaxation can produce collisions or conceal distinctions in another vocabulary, especially across scripts. A bridge user can inspect the recorded labels and aliases before deciding which equivalence, broader, narrower, or relatedness claim is appropriate. A reviewable mapping can record its asserted predicate, the justification, and both source releases [@matentzoglu2022].
@@ -346,6 +371,8 @@ The source contract can carry curated relation types such as `broader`, `narrowe
 The current release links stable term identities to their spreadsheet provenance, connection notes, and published artifacts. Directed mentions concentrate on Core targets even after accounting for list size and when contained label matches are suppressed. Cross-list mentions remain common, and Entailed terms illustrate how records can be visible as targets without contributing notes. Together these findings identify where lexical exposure and documentation warrant separate review.
 
 Downstream consumers can pin the publication, join records by identifier, and inspect the prose behind individual graph edges. Curators can use the same evidence to prioritize missing documentation and review proposed semantic relations. Both uses benefit from keeping the cited vocabulary, its graph projection, and the checks that establish their byte identity available together.
+
+The binary model gives a practical test for a proposed correspondence. Keep the forecast fixed, change the future candidate and recompute its predicted outcomes. A reported score that changes under this intervention requires an explicit account of where that candidate enters the objective. A vocabulary link alone cannot supply that account.
 
 
 # Regenerating and Verifying the Publication {#sec:reproducibility}
@@ -381,6 +408,10 @@ $$ {#eq:freshness}
 Use `./run.sh manuscript` to verify the stored publication. The read-only check uses the edition date in the generated `edition.json`. A deliberate rebuild uses the current publication date unless given `render --format all --date YYYY-MM-DD`. Pass the recorded date when attempting to reproduce a particular edition. The ontology source release date stays part of the data provenance.
 
 The manuscript manifest records input hashes, generated figure and resolved section digests, and the output digest and receipt for each format. A local replay may differ in rasterizer, fonts, or Pandoc or TeX version. These inputs can change image bytes, layout, or the output package even when the source measurements agree. With `MANUSCRIPT_PORTABLE_CHECK=1` verification checks stored figure and cover hashes and figure-input fingerprints while omitting byte comparisons against newly generated images. That mode supports integrity checks across hosts. Comparison against a particular render requires the recorded edition date and toolchain [@nasem2019; @sandve2013].
+
+## Reproduce the state-space example
+
+Run `python3 scripts/free_energy_example.py` to recover the three term identifiers, the pinned label bindings and the scores in [@fig:reading-guide]. The manuscript uses the same calculation for the figure and numerical discussion. Compare the joint masses, reset law, sensor orientation, preference normalization and candidate in [@eq:three-objectives] before comparing scores from another implementation.
 
 ## Inspect and cite the release
 
