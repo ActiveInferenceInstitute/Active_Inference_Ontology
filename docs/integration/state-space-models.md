@@ -7,6 +7,8 @@ supplies the IDs. The [GNN declarations](../../GNN/declared-labels.json)
 and [bridge](../../GNN/act_inf_ontology_terms.json) establish which labels
 resolve at the [reviewed revision](../../.github/gnn-pin.json).
 
+To compare entire sequences, [convert these columns into joint kernels](trace-equivalence.md) and test all finite histories.
+
 ## Specify the variables
 
 Record the state domain with `term-state-space`, `term-discrete-state-space`
