@@ -37,6 +37,10 @@ bytes without writing. See
 [`../docs/build-and-validation.md`](../docs/development/build-and-validation.md) for the
 full acceptance sequence.
 
+## `free_energy_example.py`
+
+Run `python3 scripts/free_energy_example.py` for the [three functionals](../docs/integration/free-energy-functionals.md) and their stable ontology IDs. The example reads the export and bridge without changing either file.
+
 ## `manuscript.py`
 
 Generates, validates, renders, and checks the manuscript under
