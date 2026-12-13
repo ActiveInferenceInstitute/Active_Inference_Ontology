@@ -49,6 +49,29 @@ class ManuscriptPipelineTests(unittest.TestCase):
         )
         self.assertEqual(variables["LONGEST_MENTION_EDGE_COUNT"], 172)
         self.assertEqual(variables["GNN_CASEFOLD_RESOLVED_COUNT"], 8)
+        counts = ("GNN_SHARED_COUNT", "GNN_BRIDGE_ONLY_COUNT", "GNN_CASEFOLD_ONLY_COUNT", "GNN_NEITHER_COUNT")
+        self.assertEqual([variables[key] for key in counts], [8, 7, 0, 49])
+        self.assertEqual(sum(variables[key] for key in counts), variables["GNN_DECLARED_COUNT"])
+        declared = json.loads(manuscript.GNN_BRIDGE.read_text(encoding="utf-8"))["declared"]
+        ids = {label: row["id"] for label, row in declared.items() if row["status"] == "resolved"}
+        self.assertEqual(ids["Preference"], ids["Preferences"])
+        self.assertEqual(variables["GNN_TARGET_COUNT"], len(set(ids.values())))
+        self.assertEqual(variables["GNN_TARGET_COUNT"], 14)
+        # An additional alias can destroy uniqueness after spaces are stripped.
+        ontology, source, *_ = manuscript.ontology_state(strict=True)
+        source["terms"][0]["aliases"].append("Ac tion")
+        keys = [
+            ontology.normalize_label(label)
+            for term in source["terms"] for label in (term["term"], *term["aliases"])
+        ]
+        self.assertEqual(keys.count(ontology.normalize_label("Action")), 2)
+        for label in declared:
+            if keys.count(ontology.normalize_label(label)) != 1:
+                declared[label] = {"status": "unresolved"}
+        stats = manuscript.load_local_program(manuscript.ANALYSIS_PROGRAM).analysis_variables(
+            source, {"declared": declared},
+        )
+        self.assertEqual([stats[key] for key in counts], [7, 7, 1, 49])
         self.assertEqual(variables["mixing"]["outgoing"], {"Core": 212, "Entailed": 0, "Supplement": 26})
         self.assertEqual(variables["mixing"]["incoming"], {"Core": 111, "Entailed": 48, "Supplement": 79})
         self.assertIn("| Incoming | 111 | 48 | 79 | 238 |", variables["TABLE_RELATION_MIXING"])
@@ -196,21 +219,21 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertGreater(pdf.stat().st_size, 1000)
 
     @unittest.skipUnless(shutil.which("pdftotext"), "Poppler pdftotext is needed to inspect physical PDF pages")
-    def test_pdf_cover_and_visual_plates_use_the_first_four_pages(self) -> None:
+    def test_pdf_cover_and_visual_plates_use_the_first_five_pages(self) -> None:
         result = subprocess.run(
-            ["pdftotext", "-f", "1", "-l", "6", str(manuscript.publication_path("pdf")), "-"],
+            ["pdftotext", "-f", "1", "-l", "7", str(manuscript.publication_path("pdf")), "-"],
             check=True, text=True, capture_output=True,
         )
         pages = result.stdout.split("\f")
-        self.assertEqual(len(pages[:6]), 6)
+        self.assertEqual(len(pages[:7]), 7)
         expected = (
             "The Active Inference Ontology", "Vocabulary portrait", "A directed term network",
-            "One record across the release", "Contents", "Abstract",
+            "One record across the release", "Matching GNN labels", "Contents", "Abstract",
         )
-        for page, heading in zip(pages[:6], expected, strict=True):
+        for page, heading in zip(pages[:7], expected, strict=True):
             self.assertIn(heading, page)
         self.assertIn("Manuscript date " + manuscript.read_edition()["date"], pages[0])
-        for index, page in enumerate(pages[1:4], start=1):
+        for index, page in enumerate(pages[1:5], start=1):
             self.assertIn(f"Figure {index}:", page)
 
     @unittest.skipUnless(shutil.which("pdfimages"), "Poppler pdfimages is needed to inspect cover objects")
@@ -414,7 +437,19 @@ class ManuscriptProvenanceTests(unittest.TestCase):
         self.assertEqual(result, 0, errors)
         pipeline = self.pipeline
         receipt = self.receipt("html")
+        digest = pipeline.render_inputs_sha256(receipt["context"]["inputs"])
+        with patch.dict(os.environ, {"MANUSCRIPT_PORTABLE_CHECK": "1"}):
+            for extra in (("--date", "2026-12-01"), ("--format", "html")):
+                result, errors = self.invoke("render", "--inputs-sha256", digest, *extra)
+                self.assertEqual(result, 2)
+                self.assertIn("checked inputs require", errors)
+            with patch.object(pipeline, "render_format") as renderer, patch.object(pipeline, "write_manifest"):
+                result, errors = self.invoke("render", "--format", "all", "--inputs-sha256", digest)
+                self.assertEqual(result, 0, errors)
+                self.assertEqual([args.args[0] for args in renderer.call_args_list], list(pipeline.FORMATS))
+                self.assertTrue(all(args.kwargs["inputs_sha256"] == digest for args in renderer.call_args_list))
         paths = [
+            pipeline.FIGURES / "gnn_bridge.png",
             pipeline.MANUSCRIPT / "03_methods.md",
             pipeline.MANUSCRIPT / "references.bib",
             pipeline.MANUSCRIPT / "preamble.md",
@@ -431,6 +466,10 @@ class ManuscriptProvenanceTests(unittest.TestCase):
                     path.write_bytes(original + b"\nchanged render input\n")
                     errors = pipeline.render_record_errors(receipt, "html", pipeline.render_input_records())
                     self.assertIn("html render provenance is stale: input closure differs", errors)
+                    result, errors = self.invoke("render", "--inputs-sha256", digest)
+                    self.assertEqual(result, 2)
+                    self.assertIn("differ from the checked generation", errors)
+                    self.assertEqual(path.read_bytes(), original + b"\nchanged render input\n")
                 finally:
                     path.write_bytes(original)
 

@@ -40,7 +40,9 @@ The graph contains {{RELATION_COUNT}} directed edges of type `mentions` [@tbl:re
 
 Under the maximal-span rule in [@eq:maximal-mentions], {{LONGEST_MENTION_EDGE_COUNT}} edges remain. The variant removes {{LONGEST_MENTION_REMOVED_COUNT}} edges and changes the target sets of {{LONGEST_MENTION_CHANGED_TERM_COUNT}} of the {{CONNECTION_TEXT_COUNT}} source records with prose. Core still receives {{LONGEST_MENTION_CORE_TARGET_COUNT}} edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
-The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. Under the baseline that retains punctuation and collapses whitespace, {{GNN_CASEFOLD_RESOLVED_COUNT}} labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces. These two counts describe how the rule affects the number of join candidates.
+The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. Under the baseline that retains punctuation and collapses whitespace, {{GNN_CASEFOLD_RESOLVED_COUNT}} labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
+
+[@fig:gnn-bridge] separates the {{GNN_SHARED_COUNT}} labels resolved by both rules from the {{GNN_BRIDGE_ONLY_COUNT}} resolved by the bridge alone. In this vocabulary, {{GNN_CASEFOLD_ONLY_COUNT}} labels resolve only under the baseline and {{GNN_NEITHER_COUNT}} under neither rule. The bridge reaches {{GNN_TARGET_COUNT}} distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
 
 ## Archived releases and current integrity
 

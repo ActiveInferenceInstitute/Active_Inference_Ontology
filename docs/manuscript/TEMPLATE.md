@@ -78,7 +78,8 @@ The output directory keeps Template's supporting files and stage log together.
 
 ## Verify the opening sequence
 
-Review the native PDF's first four pages against the [opening figure plan](README.md#cover-and-opening-figures).
+Review the native PDF's first five pages against the [opening figure plan](README.md#cover-and-opening-figures).
+Confirm the GNN comparison fills page 5 and the contents follow it.
 Use the same [page review commands](README.md#review-a-rendered-edition), with
 `pdf="$native_output/pdf/active_inference_ontology_combined.pdf"`. Template applies
 its own typography and bibliography styles. Review the native HTML, DOCX, and
