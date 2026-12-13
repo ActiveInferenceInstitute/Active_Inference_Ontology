@@ -17,6 +17,8 @@ and typed relation records.
 - To browse terms, open [`site/index.html`](site/index.html) in a browser from a local checkout.
 - To use the data in software, download [`ontology.json`](ontology.json) and keep
   the stable term IDs for joins and citations. See the [import examples](docs/integration/downstream-integration.md).
+- To compare model implementations, check [state-space conventions](docs/integration/state-space-models.md)
+  and [variational, expected and generalized free energy](docs/integration/free-energy-functionals.md).
 - For a spreadsheet, open the [v5 CSV export](Ontology_v5_May_25_2023.csv).
 - To read or reproduce the publication, see the [manuscript guide](docs/manuscript/README.md)
   and the [native Template render guide](docs/manuscript/TEMPLATE.md).
