@@ -75,3 +75,7 @@ to produce PDF, HTML, DOCX, and EPUB in a separate output directory.
 
 The modules have no local test files; the regression suite lives in
 [`../tests/`](../tests/).
+
+## `trace_equivalence.py`
+
+Run `python3 -m scripts.trace_equivalence` to compare finite rational models under all control sequences. See [the controlled experiments guide](../docs/integration/trace-equivalence.md) for kernel orientation and witness replay.

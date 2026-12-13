@@ -5,7 +5,7 @@
   <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Active Inference Institute" />
-  <meta name="dcterms.date" content="2026-12-12" />
+  <meta name="dcterms.date" content="2026-12-13" />
   <meta name="keywords" content="active inference, state-space
 models, free energy functionals, ontology engineering, knowledge
 representation, reproducible data, provenance, JSON Schema, software
@@ -216,7 +216,7 @@ page-break-after: avoid;
 <h1 class="title">The Active Inference Ontology</h1>
 <p class="subtitle">From vocabulary records to state-space models</p>
 <p class="author">Active Inference Institute</p>
-<p class="date">2026-12-12</p>
+<p class="date">2026-12-13</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -248,9 +248,11 @@ matches</a></li>
 </ul></li>
 <li><a href="#downstream-label-resolution" id="toc-downstream-label-resolution"><span class="toc-section-number">3.3</span> Downstream label
 resolution</a></li>
-<li><a href="#measuring-coverage-and-checking-artifacts" id="toc-measuring-coverage-and-checking-artifacts"><span class="toc-section-number">3.4</span> Measuring coverage and checking
+<li><a href="#from-matched-names-to-predictions-under-intervention" id="toc-from-matched-names-to-predictions-under-intervention"><span class="toc-section-number">3.4</span> From matched names to predictions
+under intervention</a></li>
+<li><a href="#measuring-coverage-and-checking-artifacts" id="toc-measuring-coverage-and-checking-artifacts"><span class="toc-section-number">3.5</span> Measuring coverage and checking
 artifacts</a></li>
-<li><a href="#manifest-identity-and-provenance" id="toc-manifest-identity-and-provenance"><span class="toc-section-number">3.5</span> Manifest identity and
+<li><a href="#manifest-identity-and-provenance" id="toc-manifest-identity-and-provenance"><span class="toc-section-number">3.6</span> Manifest identity and
 provenance</a></li>
 </ul></li>
 <li><a href="#sec:results" id="toc-sec:results"><span class="toc-section-number">4</span> Coverage, Connectivity, and Release
@@ -264,7 +266,9 @@ reach</a></li>
 curation lists</a></li>
 <li><a href="#sensitivity-to-lexical-choices" id="toc-sensitivity-to-lexical-choices"><span class="toc-section-number">4.4</span> Sensitivity to lexical
 choices</a></li>
-<li><a href="#archived-releases-and-current-integrity" id="toc-archived-releases-and-current-integrity"><span class="toc-section-number">4.5</span> Archived releases and current
+<li><a href="#a-repeat-reading-distinguishes-memory-from-independent-noise" id="toc-a-repeat-reading-distinguishes-memory-from-independent-noise"><span class="toc-section-number">4.5</span> A repeat reading distinguishes
+memory from independent noise</a></li>
+<li><a href="#archived-releases-and-current-integrity" id="toc-archived-releases-and-current-integrity"><span class="toc-section-number">4.6</span> Archived releases and current
 integrity</a></li>
 </ul></li>
 <li><a href="#sec:discussion" id="toc-sec:discussion"><span class="toc-section-number">5</span> Interpretation, Reuse, and Curation
@@ -274,9 +278,11 @@ Limits</a>
 graph</a></li>
 <li><a href="#what-a-model-annotation-must-specify" id="toc-what-a-model-annotation-must-specify"><span class="toc-section-number">5.2</span> What a model annotation must
 specify</a></li>
-<li><a href="#reuse-provenance-and-quality" id="toc-reuse-provenance-and-quality"><span class="toc-section-number">5.3</span> Reuse, provenance, and
+<li><a href="#which-quantities-survive-a-change-of-latent-representation" id="toc-which-quantities-survive-a-change-of-latent-representation"><span class="toc-section-number">5.3</span> Which quantities survive a change
+of latent representation?</a></li>
+<li><a href="#reuse-provenance-and-quality" id="toc-reuse-provenance-and-quality"><span class="toc-section-number">5.4</span> Reuse, provenance, and
 quality</a></li>
-<li><a href="#scope-of-the-snapshot-and-future-curation" id="toc-scope-of-the-snapshot-and-future-curation"><span class="toc-section-number">5.4</span> Scope of the snapshot and future
+<li><a href="#scope-of-the-snapshot-and-future-curation" id="toc-scope-of-the-snapshot-and-future-curation"><span class="toc-section-number">5.5</span> Scope of the snapshot and future
 curation</a></li>
 </ul></li>
 <li><a href="#sec:conclusion" id="toc-sec:conclusion"><span class="toc-section-number">6</span> A Baseline for Auditable Ontology
@@ -289,7 +295,9 @@ projections</a></li>
 <li><a href="#rebuild-all-four-editions" id="toc-rebuild-all-four-editions"><span class="toc-section-number">7.2</span> Rebuild all four editions</a></li>
 <li><a href="#reproduce-the-state-space-example" id="toc-reproduce-the-state-space-example"><span class="toc-section-number">7.3</span> Reproduce the state-space
 example</a></li>
-<li><a href="#inspect-and-cite-the-release" id="toc-inspect-and-cite-the-release"><span class="toc-section-number">7.4</span> Inspect and cite the
+<li><a href="#replay-the-controlled-experiments" id="toc-replay-the-controlled-experiments"><span class="toc-section-number">7.4</span> Replay the controlled
+experiments</a></li>
+<li><a href="#inspect-and-cite-the-release" id="toc-inspect-and-cite-the-release"><span class="toc-section-number">7.5</span> Inspect and cite the
 release</a></li>
 </ul></li>
 <li><a href="#sec:references" id="toc-sec:references">References</a></li>
@@ -350,9 +358,11 @@ Core. A separate normalization comparison resolves 15 of 64 downstream
 labels, compared with 8 under case folding and whitespace collapse. A
 binary state-space example shows why mapping names alone leaves
 scientific choices open. Changing the candidate future belief can lower
-generalized free energy while expected free energy stays fixed. We
-supply stable IDs, equations and an executable example for checking such
-distinctions.</p>
+generalized free energy while expected free energy stays fixed. A second
+test compares controlled models over every finite observation sequence.
+A one-state coin and a two-state sensor pass this test yet assign
+different expected free energies to the same experiment. A sensor with
+memory agrees on each first reading and fails on the second.</p>
 <p><strong>Keywords</strong> Active inference, controlled vocabulary,
 ontology engineering, data provenance, reproducible publication</p>
 <h1 data-number="1" id="sec:introduction"><span class="header-section-number">1</span> A Versioned Vocabulary for Active
@@ -652,7 +662,58 @@ tally the four combinations of the two match decisions for each label,
 then count distinct stable IDs among the resolved bridge entries.
 Removing spaces can merge two previously distinct keys, so a baseline
 match need not survive the change.</p>
-<h2 data-number="3.4" id="measuring-coverage-and-checking-artifacts"><span class="header-section-number">3.4</span> Measuring coverage and checking
+<h2 data-number="3.4" id="from-matched-names-to-predictions-under-intervention"><span class="header-section-number">3.4</span> From matched names to
+predictions under intervention</h2>
+<p>Predictive state representations characterize a system by tests of
+its future behavior <span class="citation" data-cites="singh2003tests">(<a href="#ref-singh2003tests" role="doc-biblioref">Singh et al. 2003</a>)</span>. To ask whether two
+finite models agree on all such observations, we adapt the
+reachable-space method for probabilistic automata <span class="citation" data-cites="kiefer2011language">(<a href="#ref-kiefer2011language" role="doc-biblioref">Kiefer et al. 2011</a>)</span>. In each model an
+action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+precedes a report
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.
+Use a row prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and rational joint kernels
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>a</mi><mo>,</mo><mi>y</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T_{a,y}(i,j)</annotation></semantics></math>
+for the next state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+and report
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+given current state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+and imposed action
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.
+For each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">a,i</annotation></semantics></math>
+the sum over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">j,y</annotation></semantics></math>
+is one. Treating actions as interventions removes the need to posit a
+sampling distribution over controls.</p>
+<p>For a finite sequence
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+of action and report pairs, multiply the corresponding kernels in order.
+eq. <a href="#eq:trace-test">8</a> compares the two resulting masses
+even if the numbers of hidden states differ.</p>
+<p><span id="eq:trace-test"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>r</mi><mi>w</mi></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>L</mi></msub><msubsup><mi>T</mi><mi>w</mi><mi>L</mi></msubsup><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>p</mi><mi>R</mi></msub><msubsup><mi>T</mi><mi>w</mi><mi>R</mi></msubsup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msub><mi>r</mi><mrow><mi>w</mi><mi>s</mi></mrow></msub></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>r</mi><mi>w</mi></msub><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">g</mi></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>T</mi><mi>s</mi><mi>L</mi></msubsup><mo>,</mo><msubsup><mi>T</mi><mi>s</mi><mi>R</mi></msubsup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="normal">Δ</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>r</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mn mathvariant="bold">𝟏</mn><mi>L</mi></msub><mo>,</mo><mi>−</mi><msub><mn mathvariant="bold">𝟏</mn><mi>R</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mi>⊤</mi></msup><mi>.</mi></mtd></mtr></mtable><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{aligned}
+r_w&amp;=(p_L T^L_w,\ p_R T^R_w),\\
+r_{ws}&amp;=r_w\,\mathrm{diag}(T^L_s,T^R_s),\\
+\Delta(w)&amp;=r_w(\mathbf{1}_L,-\mathbf{1}_R)^\top .
+\end{aligned}\qquad{(8)}</annotation></semantics></math></span></p>
+<p>Start with the empty word. Evaluate the difference in breadth-first
+order, extending each row only if it increases the rational span. A
+dependent row remains a linear combination of earlier rows after any
+common suffix. Thus a shortest, lexicographically first distinguishing
+word cannot have a discarded prefix. Its proper prefixes are independent
+and lie in the null hyperplane of the difference functional. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+states across the two models, its length is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">D-1</annotation></semantics></math>.
+If the search exhausts the queue, replay the retained words and check
+that their span contains the initial row, is closed under every symbol
+and annihilates the difference. These properties imply agreement at
+every finite length by induction.</p>
+<h2 data-number="3.5" id="measuring-coverage-and-checking-artifacts"><span class="header-section-number">3.5</span> Measuring coverage and checking
 artifacts</h2>
 <p>For a curation list or the whole release
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
@@ -662,11 +723,11 @@ be the value of field
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
 in term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
-eq. <a href="#eq:coverage">8</a> counts populated records over the
+eq. <a href="#eq:coverage">9</a> counts populated records over the
 number of terms in a nonempty denominator. For text the report considers
 trimmed blank values absent. For tags it counts non-null values.</p>
-<p><span id="eq:coverage"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">coverage</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>;</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>∈</mo><mi>L</mi><mo>:</mo><msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is populated</mtext></mrow><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>L</mi><mo stretchy="false" form="postfix">|</mo></mrow></mfrac><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{coverage}(f;L)
-    = \frac{\lvert\{t\in L : v_f(t)\text{ is populated}\}\rvert}{\lvert L\rvert}.\qquad{(8)}</annotation></semantics></math></span></p>
+<p><span id="eq:coverage"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">coverage</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>;</mo><mi>L</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="prefix">{</mo><mi>t</mi><mo>∈</mo><mi>L</mi><mo>:</mo><msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is populated</mtext></mrow><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">|</mo></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>L</mi><mo stretchy="false" form="postfix">|</mo></mrow></mfrac><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{coverage}(f;L)
+    = \frac{\lvert\{t\in L : v_f(t)\text{ is populated}\}\rvert}{\lvert L\rvert}.\qquad{(9)}</annotation></semantics></math></span></p>
 <p>Core terms must have a tag, primary definition, and correct example.
 These requirements coexist with optional fields and explicitly recorded
 gaps in other lists. We report the release total and each list
@@ -688,7 +749,7 @@ receipts.</figcaption>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>k</mi></msub><annotation encoding="application/x-tex">D_k</annotation></semantics></math>
 denotes the data inputs and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>k</mi></msub><annotation encoding="application/x-tex">C_k</annotation></semantics></math>
-the applicable configuration, templates, and toolchain. eq. <a href="#eq:deterministic-generation">9</a> distinguishes the generator
+the applicable configuration, templates, and toolchain. eq. <a href="#eq:deterministic-generation">10</a> distinguishes the generator
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mi>k</mi></msub><annotation encoding="application/x-tex">F_k</annotation></semantics></math>,
 the emitted byte sequence
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>k</mi></msub><annotation encoding="application/x-tex">b_k</annotation></semantics></math>,
@@ -696,7 +757,7 @@ and its SHA-256 identity
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>k</mi></msub><annotation encoding="application/x-tex">H_k</annotation></semantics></math>
 <span class="citation" data-cites="nistshs2015">(<a href="#ref-nistshs2015" role="doc-biblioref">National Institute of
 Standards and Technology 2015</a>)</span>.</p>
-<p><span id="eq:deterministic-generation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>k</mi></msub><mo>=</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">SHA256</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>9</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b_k=F_k(D_k,C_k), \qquad H_k=\operatorname{SHA256}(b_k).\qquad{(9)}</annotation></semantics></math></span></p>
+<p><span id="eq:deterministic-generation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>k</mi></msub><mo>=</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>H</mi><mi>k</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">SHA256</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">b_k=F_k(D_k,C_k), \qquad H_k=\operatorname{SHA256}(b_k).\qquad{(10)}</annotation></semantics></math></span></p>
 <p>The verification gate combines shape and value checks, identifiers
 and relation targets, byte freshness, manifest checks, and numeric
 release order. With the strict flag it also checks the source, export,
@@ -704,9 +765,9 @@ and manifest against their published JSON Schemas <span class="citation" data-ci
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Π</mi><mi>C</mi></msub><annotation encoding="application/x-tex">\Pi_C</annotation></semantics></math>
 for the applicable tests under configuration
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
-and include the current files in the evidence checked by eq. <a href="#eq:validation-predicate">10</a>.</p>
-<p><span id="eq:validation-predicate"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Valid</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒪</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>⋀</mo><mrow><mi>p</mi><mo>∈</mo><msub><mi mathvariant="normal">Π</mi><mi>C</mi></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒪</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Valid}(\mathcal{O},C)=\bigwedge_{p\in\Pi_C}p(\mathcal{O},C).\qquad{(10)}</annotation></semantics></math></span></p>
-<h2 data-number="3.5" id="manifest-identity-and-provenance"><span class="header-section-number">3.5</span> Manifest identity and
+and include the current files in the evidence checked by eq. <a href="#eq:validation-predicate">11</a>.</p>
+<p><span id="eq:validation-predicate"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Valid</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒪</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>⋀</mo><mrow><mi>p</mi><mo>∈</mo><msub><mi mathvariant="normal">Π</mi><mi>C</mi></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="script">𝒪</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>11</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Valid}(\mathcal{O},C)=\bigwedge_{p\in\Pi_C}p(\mathcal{O},C).\qquad{(11)}</annotation></semantics></math></span></p>
+<h2 data-number="3.6" id="manifest-identity-and-provenance"><span class="header-section-number">3.6</span> Manifest identity and
 provenance</h2>
 <p>For each manifest entry
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>,
@@ -716,15 +777,15 @@ be its resolved release directory,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>a</mi></msub><annotation encoding="application/x-tex">p_a</annotation></semantics></math>
 its resolved file path, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>a</mi></msub><annotation encoding="application/x-tex">h_a</annotation></semantics></math>
-the recorded digest. eq. <a href="#eq:manifest-integrity">11</a>
+the recorded digest. eq. <a href="#eq:manifest-integrity">12</a>
 expresses the path and byte checks. The validator also checks the
 required configured artifact paths and their kinds for the current
 release.</p>
-<p><span id="eq:manifest-integrity"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">ManifestOK</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⇔</mo><msub><mi>p</mi><mi>a</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is a file under </mtext><mspace width="0.333em"></mspace></mrow><mi>d</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mrow></mrow><mo>∧</mo><mrow><mi mathvariant="normal">SHA256</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">bytes</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>h</mi><mi>a</mi></msub><mi>.</mi></mtd></mtr></mtable><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>11</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{aligned}
+<p><span id="eq:manifest-integrity"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mrow><mi mathvariant="normal">ManifestOK</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>⇔</mo><msub><mi>p</mi><mi>a</mi></msub><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> is a file under </mtext><mspace width="0.333em"></mspace></mrow><mi>d</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mrow></mrow><mo>∧</mo><mrow><mi mathvariant="normal">SHA256</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">bytes</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>a</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>h</mi><mi>a</mi></msub><mi>.</mi></mtd></mtr></mtable><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{aligned}
 \operatorname{ManifestOK}(a)
     &amp;\Longleftrightarrow p_a\text{ is a file under }d\\
     &amp;\quad{}\land \operatorname{SHA256}(\operatorname{bytes}(p_a))=h_a .
-\end{aligned}\qquad{(11)}</annotation></semantics></math></span></p>
+\end{aligned}\qquad{(12)}</annotation></semantics></math></span></p>
 <p>The release manifest binds the source, CSV, JSON export, browser,
 three schemas, and archived files to their recorded digests. The
 separate manuscript manifest binds its inputs, figures, resolved
@@ -739,7 +800,7 @@ in the checked JSON export corresponds to a valid relation row in the
 checked source, and each listed current or archived file matches its
 recorded digest. The validator reconstructs the export from the source
 rows in eq. <a href="#eq:typed-graph">3</a>, compares the emitted bytes,
-and recomputes the file digests in eq. <a href="#eq:manifest-integrity">11</a>.</p>
+and recomputes the file digests in eq. <a href="#eq:manifest-integrity">12</a>.</p>
 </div>
 <h1 data-number="4" id="sec:results"><span class="header-section-number">4</span> Coverage, Connectivity, and
 Release Integrity</h1>
@@ -1018,7 +1079,29 @@ neither rule. The bridge reaches 14 distinct IDs because
 <code>Preference</code> and <code>Preferences</code> both map to
 <code>term-preference</code>. These counts measure lexical coverage. A
 join still requires interpretation in the model context.</p>
-<h2 data-number="4.5" id="archived-releases-and-current-integrity"><span class="header-section-number">4.5</span> Archived releases and current
+<h2 data-number="4.5" id="a-repeat-reading-distinguishes-memory-from-independent-noise"><span class="header-section-number">4.5</span> A repeat reading distinguishes
+memory from independent noise</h2>
+<p>A one-state process tosses a fair coin at each step. A second process
+stores a bit, replaces it with a fresh fair bit at every step and
+reports the new bit. Both accept the controls hold and reset. Starting
+from a uniform bit, the paired rows for the empty sequence and a hold
+followed by zero are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,1/2,1/2)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1/2,1/2,0)</annotation></semantics></math>.
+Their difference is the row for a hold followed by one. Under either
+action every successor is a multiple of one of the two report rows. The
+two retained rows certify equal observation probabilities at every
+length by eq. <a href="#eq:trace-test">8</a>.</p>
+<p>Now let hold preserve the stored bit and let reset draw a new one.
+Every one-step probability still agrees. Two holds yielding two zeros
+have masses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+for the coin and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>
+for the persistent bit. A single reset between readings removes this
+difference. The control sequence is part of the evidence.</p>
+<h2 data-number="4.6" id="archived-releases-and-current-integrity"><span class="header-section-number">4.6</span> Archived releases and current
 integrity</h2>
 <p>The historical entries in tbl. <a href="#tbl:releases">6</a> and
 fig. <a href="#fig:release">9</a> identify earlier spreadsheets and
@@ -1195,13 +1278,13 @@ on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
 Following the finite risk and ambiguity decomposition in <span class="citation" data-cites="parr2019">(<a href="#ref-parr2019" role="doc-biblioref">Parr and Friston 2019</a>, equations 19–20)</span>,
 define the observed, predictive and candidate-dependent quantities in
-eq. <a href="#eq:three-objectives">12</a>.</p>
-<p><span id="eq:three-objectives"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>;</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mi>s</mi></munder><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">‖</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>s</mi></munder><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">‖</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>;</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{aligned}
+eq. <a href="#eq:three-objectives">13</a>.</p>
+<p><span id="eq:three-objectives"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>;</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mi>s</mi></munder><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mfrac><mrow><mi>q</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo>,</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">‖</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mi>s</mi></munder><mi>r</mi><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mi>H</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>A</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">‖</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi mathvariant="script">ℱ</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mi>q</mi><mo>;</mo><mi>o</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mtd></mtr></mtable><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>13</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\begin{aligned}
 F(q;o)&amp;=\sum_s q(s)\log \frac{q(s)}{p(s,o)},\\
 G(r)&amp;=D_{\mathrm{KL}}(m_r\Vert c)+\sum_s r(s)H(A_s),\\
 J(b)&amp;=D_{\mathrm{KL}}(b\Vert r)+G(b),\\
 \mathcal F(q,b)&amp;=F(q;o)+J(b).
-\end{aligned}\qquad{(12)}</annotation></semantics></math></span></p>
+\end{aligned}\qquad{(13)}</annotation></semantics></math></span></p>
 <p>Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
 denotes entropy. In
@@ -1223,7 +1306,7 @@ weights and add the KL divergence of those weights from the policy
 prior.</p>
 <div id="prop:energy-gap" class="proposition" title="A change of candidate can raise or lower the future cost">
 <p><strong>Proposition 2 (A change of candidate can raise or lower the
-future cost).</strong> In eq. <a href="#eq:three-objectives">12</a>,
+future cost).</strong> In eq. <a href="#eq:three-objectives">13</a>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(r)=G(r)</annotation></semantics></math>.
 If the sensor rows coincide, then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">‖</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">J(b)-G(r)=D_{\mathrm{KL}}(b\Vert r)</annotation></semantics></math>,
@@ -1262,7 +1345,31 @@ declaration for generalized free energy. A consumer can carry that
 identifier separately with the equation and conditioning information.
 Generalized coordinates describe a state representation and alone imply
 no choice of objective.</p>
-<h2 data-number="5.3" id="reuse-provenance-and-quality"><span class="header-section-number">5.3</span> Reuse, provenance, and
+<h2 data-number="5.3" id="which-quantities-survive-a-change-of-latent-representation"><span class="header-section-number">5.3</span> Which quantities survive a
+change of latent representation?</h2>
+<p>The agreement in eq. <a href="#eq:trace-test">8</a> extends to
+controllers that sample actions from the same law given the public
+history. For each sequence, multiply the two equal probabilities by the
+same product of action probabilities. A controller with private access
+to the hidden bit need not satisfy this premise.</p>
+<p>Return to the two equivalent models. A single zero has probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>
+in both, so exact-posterior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+in eq. <a href="#eq:three-objectives">13</a> is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">\log 2</annotation></semantics></math>
+nats. Uniform preferences make the outcome risk zero in both. Given the
+next hidden state, the coin still carries
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">\log 2</annotation></semantics></math>
+nats of ambiguity while the fresh bit determines the reading. The two
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+values are therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mn>2</mn></mrow><annotation encoding="application/x-tex">\log 2</annotation></semantics></math>
+and zero. An implementation may preserve every observable prediction and
+change what counts as information about a latent variable. Transferring
+a policy score requires checking that variable, the objective and its
+conditioning law.</p>
+<h2 data-number="5.4" id="reuse-provenance-and-quality"><span class="header-section-number">5.4</span> Reuse, provenance, and
 quality</h2>
 <p>Consumer software can pin a release and join records on the
 identifiers in <a href="#def:term-identity">Definition 1</a>. The
@@ -1280,7 +1387,7 @@ For reproducibility, cite a reviewable repository revision or archive
 reference that identifies the inputs independently of the downloaded
 copy <span class="citation" data-cites="nasem2019">(<a href="#ref-nasem2019" role="doc-biblioref">National Academies of
 Sciences, Engineering, and Medicine 2019</a>)</span>.</p>
-<h2 data-number="5.4" id="scope-of-the-snapshot-and-future-curation"><span class="header-section-number">5.4</span> Scope of the snapshot and
+<h2 data-number="5.5" id="scope-of-the-snapshot-and-future-curation"><span class="header-section-number">5.5</span> Scope of the snapshot and
 future curation</h2>
 <p>The release describes the May 2023 content snapshot. Earlier files
 remain archive evidence, and their absence of a v2 validation result is
@@ -1325,7 +1432,7 @@ account.</p>
 Publication</h1>
 <h2 data-number="7.1" id="verify-the-data-and-its-projections"><span class="header-section-number">7.1</span> Verify the data and its
 projections</h2>
-<p>This manuscript edition is dated 2026-12-12 and describes the
+<p>This manuscript edition is dated 2026-12-13 and describes the
 ontology content release v5, dated 2023-05-25. Work from the repository
 root in a disposable checkout with Python 3.11 or later, Pandoc, and a
 compatible pandoc-crossref build. PDF additionally uses XeLaTeX and
@@ -1351,14 +1458,14 @@ summary.</figcaption>
 <p>The manuscript render regenerates the resolved Markdown and figures,
 produces PDF, HTML, DOCX, and EPUB, and then verifies the results.</p>
 <pre class="text"><code>./run.sh render</code></pre>
-<p>The byte comparison in eq. <a href="#eq:freshness">13</a> uses the
-same data and generation inputs as eq. <a href="#eq:deterministic-generation">9</a>. Let
+<p>The byte comparison in eq. <a href="#eq:freshness">14</a> uses the
+same data and generation inputs as eq. <a href="#eq:deterministic-generation">10</a>. Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>k</mi></msub><annotation encoding="application/x-tex">p_k</annotation></semantics></math>
 be the path where artifact
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 was written.</p>
-<p><span id="eq:freshness"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Fresh</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><mrow><mi mathvariant="normal">bytes</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>13</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Fresh}(k) \Longleftrightarrow
- \operatorname{bytes}(p_k)=F_k(D_k,C_k).\qquad{(13)}</annotation></semantics></math></span></p>
+<p><span id="eq:freshness"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Fresh</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>⇔</mo><mrow><mi mathvariant="normal">bytes</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>F</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>D</mi><mi>k</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi><mspace width="2.0em"></mspace><mrow><mo stretchy="false" form="prefix">(</mo><mn>14</mn><mo stretchy="false" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{Fresh}(k) \Longleftrightarrow
+ \operatorname{bytes}(p_k)=F_k(D_k,C_k).\qquad{(14)}</annotation></semantics></math></span></p>
 <p>Use <code>./run.sh manuscript</code> to verify the stored
 publication. The read-only check uses the edition date in the generated
 <code>edition.json</code>. A deliberate rebuild uses the current
@@ -1385,9 +1492,20 @@ the three term identifiers, the pinned label bindings and the scores in
 fig. <a href="#fig:reading-guide">3</a>. The manuscript uses the same
 calculation for the figure and numerical discussion. Compare the joint
 masses, reset law, sensor orientation, preference normalization and
-candidate in eq. <a href="#eq:three-objectives">12</a> before comparing
+candidate in eq. <a href="#eq:three-objectives">13</a> before comparing
 scores from another implementation.</p>
-<h2 data-number="7.4" id="inspect-and-cite-the-release"><span class="header-section-number">7.4</span> Inspect and cite the
+<h2 data-number="7.4" id="replay-the-controlled-experiments"><span class="header-section-number">7.4</span> Replay the controlled
+experiments</h2>
+<p>Run <code>python3 -m scripts.trace_equivalence</code> from the source
+root. The report checks seven labels against the reader revision and
+exported identifiers. It gives basis words for the fresh bit and a
+distinguishing word with both exact masses for the persistent bit. Run
+<code>python3 -m unittest discover -s tests -p test_trace_equivalence.py</code>
+for direct enumeration of small hidden paths, altered certificates and
+the two objective values. This example compares mathematical kernels.
+Native parsers require a separate test of axis order, control timing and
+observation semantics.</p>
+<h2 data-number="7.5" id="inspect-and-cite-the-release"><span class="header-section-number">7.5</span> Inspect and cite the
 release</h2>
 <p>fig. <a href="#fig:reading-guide">3</a> traces
 <code>term-accuracy</code> from the source note and row to its two
@@ -1434,6 +1552,12 @@ Theory?”</span> <em>Nature Reviews Neuroscience</em> 11 (2): 127–38. <a href
 Gruber, Thomas R. 1993. <span>“A Translation Approach to Portable
 Ontology Specifications.”</span> <em>Knowledge Acquisition</em> 5 (2):
 199–220. <a href="https://doi.org/10.1006/knac.1993.1008">https://doi.org/10.1006/knac.1993.1008</a>.
+</div>
+<div id="ref-kiefer2011language" class="csl-entry" role="listitem">
+Kiefer, Stefan, Andrzej S. Murawski, Joël Ouaknine, Björn Wachter, and
+James Worrell. 2011. <span>“Language Equivalence for Probabilistic
+Automata.”</span> <em>Computer Aided Verification</em>, Lecture notes in
+computer science, vol. 6806: 526–40. <a href="https://warwick.ac.uk/fac/sci/dcs/people/andrzej_murawski/papers/cav11.pdf">https://warwick.ac.uk/fac/sci/dcs/people/andrzej_murawski/papers/cav11.pdf</a>.
 </div>
 <div id="ref-shacl2017" class="csl-entry" role="listitem">
 Knublauch, Holger, and Dimitris Kontokostas. 2017. <em>Shapes Constraint
@@ -1495,6 +1619,12 @@ Research.”</span> <em>PLoS Computational Biology</em> 9 (10): e1003285.
 <div id="ref-sarkka2023" class="csl-entry" role="listitem">
 Särkkä, Simo, and Lennart Svensson. 2023. <em>Bayesian Filtering and
 Smoothing</em>. 2nd ed. Cambridge University Press. <a href="https://doi.org/10.1017/9781108917407">https://doi.org/10.1017/9781108917407</a>.
+</div>
+<div id="ref-singh2003tests" class="csl-entry" role="listitem">
+Singh, Satinder, Michael L. Littman, Nicholas K. Jong, David Pardoe, and
+Peter Stone. 2003. <span>“Learning Predictive State
+Representations.”</span> <em>Proceedings of the Twentieth International
+Conference on Machine Learning</em>, 712–19. <a href="https://mlanthology.org/icml/2003/singh2003icml-learning/">https://mlanthology.org/icml/2003/singh2003icml-learning/</a>.
 </div>
 <div id="ref-studer1998" class="csl-entry" role="listitem">
 Studer, Rudi, V. Richard Benjamins, and Dieter Fensel. 1998.

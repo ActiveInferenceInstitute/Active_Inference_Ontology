@@ -10,6 +10,7 @@ and verify the artifacts published from each release.
 | Look up a term, definition, or relation | [Use the offline term browser](integration/downstream-integration.md#offline-term-browser). |
 | Load the JSON, upgrade a consumer, or connect GNN or SUMO | [Integration guides](integration/README.md). |
 | Compare state-space models across implementations | [Sensor, dynamics and inference checks](integration/state-space-models.md). |
+| Can two finite models agree at every horizon? | [Exact controlled trace probabilities](integration/trace-equivalence.md). |
 | Compare variational, expected and generalized free energy | [Three functionals and a worked example](integration/free-energy-functionals.md). |
 | Understand IDs, fields, schema versions, or the graph | [Data reference](reference/README.md). |
 | Add, rename, retire, or review a term | [Curation guides](curation/README.md). |

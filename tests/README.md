@@ -26,6 +26,7 @@ not depend on a host's Git configuration or in-tree `.venv`.
   conservatism, CSV audit, external migration output, and configured source
   selection.
 - `test_free_energy_example.py` checks the functional crosswalk, three closed forms, ambiguity, support and a counterexample to unconditional addition.
+- `test_trace_equivalence.py` expands hidden paths directly, checks a sharp length bound and distinguishes predictive agreement from equality of policy scores.
 - `test_manuscript.py` — release counts in generated variables, deterministic
   generation, committed PNG canvas and validity, template sections and labels,
   manifest tampering and closure, manifest counts and figure provenance,

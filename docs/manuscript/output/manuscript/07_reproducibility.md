@@ -2,7 +2,7 @@
 
 ## Verify the data and its projections
 
-This manuscript edition is dated 2026-12-12 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
+This manuscript edition is dated 2026-12-13 and describes the ontology content release v5, dated 2023-05-25. Work from the repository root in a disposable checkout with Python 3.11 or later, Pandoc, and a compatible pandoc-crossref build. PDF additionally uses XeLaTeX and qpdf. Install the pinned Python dependencies and verify the ontology release before rendering.
 
 ```text
 ./run.sh deps
@@ -35,6 +35,10 @@ The manuscript manifest records input hashes, generated figure and resolved sect
 ## Reproduce the state-space example
 
 Run `python3 scripts/free_energy_example.py` to recover the three term identifiers, the pinned label bindings and the scores in [@fig:reading-guide]. The manuscript uses the same calculation for the figure and numerical discussion. Compare the joint masses, reset law, sensor orientation, preference normalization and candidate in [@eq:three-objectives] before comparing scores from another implementation.
+
+## Replay the controlled experiments
+
+Run `python3 -m scripts.trace_equivalence` from the source root. The report checks seven labels against the reader revision and exported identifiers. It gives basis words for the fresh bit and a distinguishing word with both exact masses for the persistent bit. Run `python3 -m unittest discover -s tests -p test_trace_equivalence.py` for direct enumeration of small hidden paths, altered certificates and the two objective values. This example compares mathematical kernels. Native parsers require a separate test of axis order, control timing and observation semantics.
 
 ## Inspect and cite the release
 
