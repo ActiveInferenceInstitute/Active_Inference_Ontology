@@ -57,7 +57,7 @@
       },
       {
         "path": "docs/manuscript/00c_reading_guide.md",
-        "sha256": "a25d36f9c44fd36f44c9727817cd674826ef8b4814c57df0b8f605e967d1aed2"
+        "sha256": "43b9ac37339c457369f8a9a413c16da8c37008cfe771245e014162c1cfc8ed09"
       },
       {
         "path": "docs/manuscript/00d_gnn_bridge.md",
@@ -121,7 +121,7 @@
       },
       {
         "path": "docs/manuscript/output/figures/figure_registry.json",
-        "sha256": "363295a140733d4dcad6d9350d3ac29893b0376bd15c7597fa81e55493308b2f"
+        "sha256": "8e9368ad8d0a3f2c5453d49a897d88bf754929def6efece21d1d18d0c0539397"
       },
       {
         "path": "docs/manuscript/output/figures/gnn_bridge.png",
@@ -177,7 +177,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/00c_reading_guide.md",
-        "sha256": "03c90df7ac6395493a07e5e8ffe83294f4bf02b550ffd1403f351050a4074249"
+        "sha256": "a1921c51b598046e9fdfcbdff5edc835a27df18c51cd97d548b4cab9464ed6d6"
       },
       {
         "path": "docs/manuscript/output/manuscript/00d_gnn_bridge.md",
@@ -217,11 +217,11 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/combined.md",
-        "sha256": "78d3acbfaa02d58c806b34eefa45727a22974cbd7079dfa56d5e3c2acf5001e1"
+        "sha256": "d05cf9a931abc7671209f6ce57f0946877aa47f6536ca99007d9e8af1ba64e01"
       },
       {
         "path": "docs/manuscript/output/manuscript/cover.html",
-        "sha256": "deb5336e0f54c8b30868f031bc305e836a4caa115effa899d695a962cf84c168"
+        "sha256": "dbf93b8e006478ed9d3334bb10335c1ad051ef12dfe15a30a39efc4bd5d328b1"
       },
       {
         "path": "docs/manuscript/output/manuscript/cover.md",
@@ -237,7 +237,7 @@
       },
       {
         "path": "docs/manuscript/output/manuscript/pdf.md",
-        "sha256": "4afe5da2eb45bb9edb6851ce5488adc4dc00906f433ab9c6fe686d262011e281"
+        "sha256": "2ef4c1388ca64c003059cdb86f1d29728bbf805d49db7d8e9d12194cb370abf2"
       },
       {
         "path": "docs/manuscript/output/manuscript/preamble.tex",
@@ -297,7 +297,7 @@
       },
       {
         "path": "scripts/manuscript.py",
-        "sha256": "59964fecdfe8d0ad45c9f51dbf7ad1e700efffaa1fb382f142c6042c973e6a17"
+        "sha256": "f54b5a01b2d8c5ed44fe04fb4b1deef6879bcce82fe36928614d320700af0d9e"
       },
       {
         "path": "scripts/manuscript_analysis.py",
@@ -337,10 +337,10 @@
     }
   },
   "output": {
-    "bytes": 1553500,
+    "bytes": 1553529,
     "path": "docs/manuscript/output/docx/active_inference_ontology.docx",
-    "sha256": "76501be4ce2df5290154697dab041568f032921ef47e7fbd2f16b9f9db90a5b2"
+    "sha256": "be4def60eb1167d0618ff0a996af3c4b7636bd7faec7a7abb2079242f406883b"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "96b8d6b65e82a361ebbfbb572e2456006ac1efe6adcd982da21a00230c90f0ab"
+  "sha256": "401f40faf758ef5957b76e1cadbfca072682f5d88db9a947ef596c3da8d8a966"
 }

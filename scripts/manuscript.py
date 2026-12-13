@@ -699,6 +699,7 @@ def generate(*, check: bool = False, edition_date: str | None = None) -> list[st
     pdf = pdf_reader_source(resolved_sections, metadata, values)
     cover = COVER_SVG.relative_to(ROOT).as_posix()
     cover_html = (
+        '<style>math[display="block"] { display: block math; max-inline-size: 100%; overflow-x: auto; }</style>\n'
         '<div class="edition-cover" style="margin:2em auto;max-width:42em;">'
         f'<img src="{cover}" alt="{html.escape(alternative, quote=True)}" style="display:block;max-width:100%;height:auto;">'
         "</div>\n"
