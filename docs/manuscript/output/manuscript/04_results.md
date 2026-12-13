@@ -84,6 +84,12 @@ The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 
 
 [@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 7 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 49 under neither rule. The bridge reaches 14 distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
 
+## A repeat reading distinguishes memory from independent noise
+
+A one-state process tosses a fair coin at each step. A second process stores a bit, replaces it with a fresh fair bit at every step and reports the new bit. Both accept the controls hold and reset. Starting from a uniform bit, the paired rows for the empty sequence and a hold followed by zero are $(1,1/2,1/2)$ and $(1/2,1/2,0)$. Their difference is the row for a hold followed by one. Under either action every successor is a multiple of one of the two report rows. The two retained rows certify equal observation probabilities at every length by [@eq:trace-test].
+
+Now let hold preserve the stored bit and let reset draw a new one. Every one-step probability still agrees. Two holds yielding two zeros have masses $1/4$ for the coin and $1/2$ for the persistent bit. A single reset between readings removes this difference. The control sequence is part of the evidence.
+
 ## Archived releases and current integrity
 
 The historical entries in [@tbl:releases] and [@fig:release] identify earlier spreadsheets and other archived materials. The current entry identifies the structured release v5. [@tbl:artifacts] shows filenames and SHA-256 prefixes. The release manifest stores the full digests evaluated by the check in [@prop:release-integrity]. [@fig:validation] shows the source contract, release counts, and digest evidence.

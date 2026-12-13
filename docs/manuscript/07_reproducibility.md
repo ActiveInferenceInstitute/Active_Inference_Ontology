@@ -36,6 +36,10 @@ The manuscript manifest records input hashes, generated figure and resolved sect
 
 Run `python3 scripts/free_energy_example.py` to recover the three term identifiers, the pinned label bindings and the scores in [@fig:reading-guide]. The manuscript uses the same calculation for the figure and numerical discussion. Compare the joint masses, reset law, sensor orientation, preference normalization and candidate in [@eq:three-objectives] before comparing scores from another implementation.
 
+## Replay the controlled experiments
+
+Run `python3 -m scripts.trace_equivalence` from the source root. The report checks seven labels against the reader revision and exported identifiers. It gives basis words for the fresh bit and a distinguishing word with both exact masses for the persistent bit. Run `python3 -m unittest discover -s tests -p test_trace_equivalence.py` for direct enumeration of small hidden paths, altered certificates and the two objective values. This example compares mathematical kernels. Native parsers require a separate test of axis order, control timing and observation semantics.
+
 ## Inspect and cite the release
 
 [@fig:reading-guide] traces `term-accuracy` from the source note and row to its two exported links and browser record. The browser at `site/index.html` embeds the projection computed from `ontology.source.json`. The same ID locates the full record in `ontology.json`. The CSV provides the original eight-column spreadsheet projection. To audit a cell in [@tbl:relation-mixing], resolve both IDs for each `mentions` edge and count their ordered pair of curation lists, using the checked source as in `scripts/manuscript_analysis.py`.

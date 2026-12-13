@@ -89,6 +89,22 @@ $$ {#eq:gnn-match}
 
 A unique occurrence resolves to the corresponding stable ID. The bridge keeps unmatched and ambiguous labels unresolved and records the downstream vocabulary against its reviewed inputs. To measure sensitivity to normalization, we recompute the number of unique matches using $n$ from [@eq:term-identity] in place of $g$. That baseline retains punctuation and non-ASCII characters. The declared labels, ontology names and aliases, and uniqueness test stay fixed. We tally the four combinations of the two match decisions for each label, then count distinct stable IDs among the resolved bridge entries. Removing spaces can merge two previously distinct keys, so a baseline match need not survive the change.
 
+## From matched names to predictions under intervention
+
+Predictive state representations characterize a system by tests of its future behavior [@singh2003tests]. To ask whether two finite models agree on all such observations, we adapt the reachable-space method for probabilistic automata [@kiefer2011language]. In each model an action $a$ precedes a report $y$. Use a row prior $p$ and rational joint kernels $T_{a,y}(i,j)$ for the next state $j$ and report $y$ given current state $i$ and imposed action $a$. For each $a,i$ the sum over $j,y$ is one. Treating actions as interventions removes the need to posit a sampling distribution over controls.
+
+For a finite sequence $w$ of action and report pairs, multiply the corresponding kernels in order. [@eq:trace-test] compares the two resulting masses even if the numbers of hidden states differ.
+
+$$
+\begin{aligned}
+r_w&=(p_L T^L_w,\ p_R T^R_w),\\
+r_{ws}&=r_w\,\mathrm{diag}(T^L_s,T^R_s),\\
+\Delta(w)&=r_w(\mathbf{1}_L,-\mathbf{1}_R)^\top .
+\end{aligned}
+$$ {#eq:trace-test}
+
+Start with the empty word. Evaluate the difference in breadth-first order, extending each row only if it increases the rational span. A dependent row remains a linear combination of earlier rows after any common suffix. Thus a shortest, lexicographically first distinguishing word cannot have a discarded prefix. Its proper prefixes are independent and lie in the null hyperplane of the difference functional. With $D$ states across the two models, its length is at most $D-1$. If the search exhausts the queue, replay the retained words and check that their span contains the initial row, is closed under every symbol and annihilates the difference. These properties imply agreement at every finite length by induction.
+
 ## Measuring coverage and checking artifacts
 
 For a curation list or the whole release $L$, let $v_f(t)$ be the value of field $f$ in term $t$. [@eq:coverage] counts populated records over the number of terms in a nonempty denominator. For text the report considers trimmed blank values absent. For tags it counts non-null values.
