@@ -188,7 +188,7 @@
     {
       "bytes": 13836,
       "path": "docs/manuscript/output/pdf/active_inference_ontology.pdf.render.json",
-      "sha256": "2fbdd42dda42a984acab95ad8a1a5e8e7e27aacc6a7024578a5c093262dba73b"
+      "sha256": "0722f04d7d659d66fa599778f77b70325b9883768e0c08ff21bda08c7ee9453b"
     },
     {
       "bytes": 1640370,
@@ -198,7 +198,7 @@
     {
       "bytes": 13568,
       "path": "docs/manuscript/output/html/active_inference_ontology.html.render.json",
-      "sha256": "5a1bfe3d620b0fc1caac1f3afa8c74ed6435d478a7ff64a65872e234812f15e6"
+      "sha256": "ce2e550192dd128b858d1ea2dc664308f7a8797e53c9e2ee11e000d8c4a7c349"
     },
     {
       "bytes": 1490109,
@@ -208,7 +208,7 @@
     {
       "bytes": 13477,
       "path": "docs/manuscript/output/docx/active_inference_ontology.docx.render.json",
-      "sha256": "0a4bcd0eae133751525a8d691c68e02f56de1038d9d29da88aea52bdb4b0e4e6"
+      "sha256": "ad005fe9c58bcbbf4fdc67178dc899d0e850b736311ddd6b0bec02b0b9482eea"
     },
     {
       "bytes": 1488577,
@@ -218,7 +218,7 @@
     {
       "bytes": 13534,
       "path": "docs/manuscript/output/epub/active_inference_ontology.epub.render.json",
-      "sha256": "64a958bdbac609c3a0e899b942a5b790f23dba254dd3a8cca09c96fa1863b07c"
+      "sha256": "d51a305d95a8b6c08952b8186ac1fa375bb936737518bf61f85194f6abce06e9"
     }
   ],
   "counts": {
@@ -477,7 +477,7 @@
     },
     {
       "path": "requirements-ci.txt",
-      "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+      "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
     },
     {
       "path": "requirements-manuscript.txt",
@@ -805,7 +805,7 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+            "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
           },
           {
             "path": "requirements-manuscript.txt",
@@ -878,7 +878,7 @@
         "sha256": "242b5f6d2632ad4ca4c674c459a3a2adca8867e38974df6291c3988c2d80777e"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "78b0428d71b374fc1f5ccca27916a3e962269cc9df4dd72b476050dfef1d7b11"
+      "sha256": "d360cec810d54667509e2d412284145e4c403a2783a3a4026f07d053080471bb"
     },
     "epub": {
       "context": {
@@ -1157,7 +1157,7 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+            "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
           },
           {
             "path": "requirements-manuscript.txt",
@@ -1230,7 +1230,7 @@
         "sha256": "f6293504190df92ced2b805ec712d9b1d9aa6900a816129a05459a1ff77bbc62"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "1fd3b7774d19f9b2be07e9e1bd1f876e3994c854ec9099709a1e71688135dd9a"
+      "sha256": "d1f264577598e4b4879a963170921d13c46a2612dd051aa923be092c9c0b1928"
     },
     "html": {
       "context": {
@@ -1510,7 +1510,7 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+            "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
           },
           {
             "path": "requirements-manuscript.txt",
@@ -1583,7 +1583,7 @@
         "sha256": "d87464414cbf2d2582ef2fab24c9f4595b00cbc6da8c392900df3c51ac544ed2"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "15fec6ebfc6f1a09713c37fbcb3362535a35138ca8a87dbe1f74f81e6687b1bf"
+      "sha256": "d17bb0ae815c4cde51f28d5d865a25eaa5fc75f775c122e548b0832024e3c270"
     },
     "pdf": {
       "context": {
@@ -1859,7 +1859,7 @@
           },
           {
             "path": "requirements-ci.txt",
-            "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+            "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
           },
           {
             "path": "requirements-manuscript.txt",
@@ -1940,7 +1940,7 @@
         "sha256": "a80fef47881a6c56038899db186d335d08e45123c242a4e9b7734a590c659ed1"
       },
       "schema": "active-inference-ontology/render/v1",
-      "sha256": "53cb6f695ad58ad0b966fe197a899789573bca9eb18df7477be79c3f4a5206eb"
+      "sha256": "12ae9fcf25d376886c8c9e064b966655aa1c5343f855ec0dacdf06bd0eb82c0b"
     }
   },
   "schema": "active-inference-ontology/manuscript/v2",
