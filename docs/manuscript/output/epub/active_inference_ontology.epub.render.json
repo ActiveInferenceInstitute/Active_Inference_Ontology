@@ -275,7 +275,7 @@
       },
       {
         "path": "requirements-ci.txt",
-        "sha256": "bb917420981133cbcb636bc8afdd7234135736223acb48e9ce27adec0e399f9d"
+        "sha256": "9975aee8812b1ba7a65f979f0f6bcd9b1cd4bbb371f72b10b0002f9f96802d12"
       },
       {
         "path": "requirements-manuscript.txt",
@@ -348,5 +348,5 @@
     "sha256": "f6293504190df92ced2b805ec712d9b1d9aa6900a816129a05459a1ff77bbc62"
   },
   "schema": "active-inference-ontology/render/v1",
-  "sha256": "1fd3b7774d19f9b2be07e9e1bd1f876e3994c854ec9099709a1e71688135dd9a"
+  "sha256": "d1f264577598e4b4879a963170921d13c46a2612dd051aa923be092c9c0b1928"
 }
