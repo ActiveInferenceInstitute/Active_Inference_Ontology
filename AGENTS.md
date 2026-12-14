@@ -16,6 +16,17 @@ Orientation for AI agents and automation working in this repository.
 - Every claim about counts, edges, tags, or hashes should be verified by
   running the CLI (or reading the manifest), not copied from prose.
 
+## Review a proposed mapping
+
+1. Match a stable ID in the source to its exported record. Read the definition
+   and aliases before treating two spellings as the same concept.
+2. Compare the reviewed label list with the generated bridge. Distinguish an
+   absent label, an unresolved entry and a resolved ID. Do not manufacture a
+   match by editing generated output.
+3. Run the strict source and bridge checks below. If a downstream consumer
+   pins an earlier export, report the exact revision and digest it uses.
+   Changing a term here cannot update a consumer's pinned copy.
+
 ## Reading order
 
 1. `README.md` — surfaces, CLI, source model.
