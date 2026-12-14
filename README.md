@@ -12,6 +12,24 @@ and typed relation records.
 - **Institute information:** <https://www.activeinference.org/home>
 - **Citation:** [10.5281/zenodo.7430332](https://doi.org/10.5281/zenodo.7430332) (Zenodo concept DOI; see [`CITATION.cff`](CITATION.cff))
 
+## Follow a term into a model
+
+Find the stable ID in [the ontology export](ontology.json), then inspect
+the GNN label in [the bridge](GNN/act_inf_ontology_terms.json). Use these
+three examples to distinguish the question a model is answering.
+
+| Term ID | Question |
+| --- | --- |
+| `term-variational-free-energy` | How does a trial belief account for the observed data? |
+| `term-expected-free-energy` | How do predictions and preferences enter the comparison of policies? |
+| `term-generalized-free-energy` | Which beliefs over future variables are included in the variational objective? |
+
+A published concept may lack a resolved label in the bridge. Check the
+declared mapping before joining datasets. For a concrete cross-repository
+example, [the edition profile](https://github.com/ActiveInferenceInstitute/aii-config/blob/main/examples/energies.json)
+keeps a manuscript's equation identifier, assumptions and proof scope
+separate from its ontology term.
+
 ## Get started
 
 - To browse terms, open [`site/index.html`](site/index.html) in a browser from a local checkout.
