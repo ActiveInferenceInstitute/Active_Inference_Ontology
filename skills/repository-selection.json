@@ -1,5 +1,5 @@
 {
-  "host_baseline": "94f7979780e7567e4ab5d79320cf8a039d07fd36",
+  "host_baseline": "87a6ad3f0f0213b3702c7e01f51fac92e1601f39",
   "host_repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
@@ -28,7 +28,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/3f05b8f09cca594818e43220bad021f5382e3fec/docs/curation/README.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "761c730cfb47d6cc0b775033f49716ba019447a8",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
