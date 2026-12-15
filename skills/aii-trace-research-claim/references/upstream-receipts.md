@@ -14,3 +14,7 @@ Request the named declarations, environment and independently recorded native pr
 ## Trace the measurement behind a summary figure
 
 Begin with one labeled panel and its caption. Follow the figure registry to the producer, the producer to the source table, and the table to its input or receipt. Align the subset, units and denominator through all four links. Return the first missing link when the chart is authentic but its numerical source cannot be reviewed.
+
+## Separate valid derivation from wider wording
+
+For a claimed effect involving a named population or sample, write down the caption sentence and the exact records used to build the figure. Compare inclusion rules, units, date and aggregation. If the renderer and input agree but the caption widens the claim beyond those inputs, report successful artifact lineage and a scope mismatch for the sentence. Suggest wording whose denominator is present in the retained evidence.
