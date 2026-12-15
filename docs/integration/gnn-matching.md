@@ -109,6 +109,29 @@ summing to one. The rectangular table makes the choice of axis visible.
 These checks establish properties of the supplied numbers. They do not
 decide whether the concept and its representation deserve a shared ID.
 
+## Preview one alias before a vocabulary review
+
+Run these independent proposals against the checked release. Both commands
+print JSON to standard output and leave the source and exports untouched.
+
+```bash
+python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood Matrix"
+python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood-Mapping"
+```
+
+| Proposed spelling | Existing occurrence | Changed label | Unique matches among 64 declarations |
+| --- | --- | --- | --- |
+| `Likelihood Matrix` | None | `LikelihoodMatrix` gains `term-likelihood` | 15 → 16 |
+| `Likelihood-Mapping` | `Likelihood Mapping` on the same term | `LikelihoodMapping` loses its unique match | 15 → 14 |
+
+Review `changes` for both the previous and proposed IDs. Inspect
+`existingOccurrences` even if the total is unchanged. A spelling can collide
+with an ontology name that the reviewed GNN vocabulary never declares.
+The preview rejects stale exports, an unknown target and proposals that
+violate the source rules. Its three input digests let reviewers repeat the
+comparison against the same files. The result covers declared labels only.
+Review model semantics and downstream pins separately before adoption.
+
 The [bridge tests](../../tests/test_ontology.py) generate disposable exports
 with a trial alias. Adding just `Likelihood Matrix` to the likelihood term
 would resolve one extra declared label. Rebuilding these four records with

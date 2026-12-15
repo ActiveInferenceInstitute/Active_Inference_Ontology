@@ -737,6 +737,36 @@ def load_gnn_declared_labels(path: Path) -> dict[str, Any]:
     return document
 
 
+def resolve_gnn_labels(
+    terms: list[dict[str, Any]], labels: Iterable[str]
+) -> dict[str, dict[str, Any]]:
+    """Resolve each reviewed declaration against occurrences, including same-term collisions."""
+    normalized: dict[str, list[dict[str, Any]]] = {}
+    for term in terms:
+        for name in [term["term"], *term["aliases"]]:
+            normalized.setdefault(normalize_label(name), []).append(term)
+
+    declared: dict[str, Any] = {}
+    for label in labels:
+        matches = normalized.get(normalize_label(label), [])
+        if len(matches) == 1:
+            match = matches[0]
+            declared[label] = {
+                "status": "resolved",
+                "match": "normalized-label",
+                "id": match["id"],
+                "ontologyTerm": match["term"],
+            }
+        else:
+            declared[label] = {
+                "status": "unresolved",
+                "match": None,
+                "id": None,
+                "ontologyTerm": None,
+            }
+    return declared
+
+
 def gnn_terms_document(
     source: dict[str, Any], config: dict[str, Any], paths: dict[str, Path]
 ) -> dict[str, Any]:
@@ -755,11 +785,6 @@ def gnn_terms_document(
 
     declared_input = load_gnn_declared_labels(paths["gnn_declared_labels"])
     terms = source["terms"]
-    normalized: dict[str, list[dict[str, Any]]] = {}
-    for term in terms:
-        for name in [term["term"], *term["aliases"]]:
-            normalized.setdefault(normalize_label(name), []).append(term)
-
     vocabulary = {
         term["term"]: {
             "id": term["id"],
@@ -769,27 +794,8 @@ def gnn_terms_document(
         }
         for term in sorted(terms, key=lambda term: term["term"].casefold())
     }
-    declared: dict[str, Any] = {}
-    resolved = 0
-    for entry in declared_input["labels"]:
-        label = entry["label"]
-        matches = normalized.get(normalize_label(label), [])
-        if len(matches) == 1:
-            match = matches[0]
-            declared[label] = {
-                "status": "resolved",
-                "match": "normalized-label",
-                "id": match["id"],
-                "ontologyTerm": match["term"],
-            }
-            resolved += 1
-        else:
-            declared[label] = {
-                "status": "unresolved",
-                "match": None,
-                "id": None,
-                "ontologyTerm": None,
-            }
+    declared = resolve_gnn_labels(terms, (entry["label"] for entry in declared_input["labels"]))
+    resolved = sum(row["status"] == "resolved" for row in declared.values())
     return {
         "schema": GNN_TERMS_SCHEMA,
         "generator": "scripts/ontology.py gnn-terms",
@@ -823,6 +829,56 @@ def gnn_terms_document(
         ],
         "terms": vocabulary,
         "declared": declared,
+    }
+
+
+def gnn_alias_preview(config: dict[str, Any], term_id: str, alias: str) -> dict[str, Any]:
+    """Compare a candidate alias with a checked bridge without writing a new release."""
+    paths = configured_paths(config)
+    source = read_json(paths["source"])
+    errors = validate_source(source, config)
+    if errors:
+        raise OntologyError("source validation failed:\n- " + "\n- ".join(errors))
+    bridge = gnn_terms_document(source, config, paths)
+    if not artifact_matches(paths["gnn_terms"], canonical_json(bridge)):
+        raise OntologyError("generated GNN terms are stale")
+    key = normalize_label(alias)
+    if not key:
+        raise OntologyError("alias has no letters or digits under the GNN rule")
+    terms = source["terms"]
+    if not any(term["id"] == term_id for term in terms):
+        raise OntologyError(f"unknown term ID: {term_id}")
+    occurrences = [
+        {"id": term["id"], "name": name}
+        for term in terms
+        for name in (term["term"], *term["aliases"])
+        if normalize_label(name) == key
+    ]
+    trial = [
+        {**term, "aliases": [*term["aliases"], alias]} if term["id"] == term_id else term
+        for term in terms
+    ]
+    errors = validate_source({**source, "terms": trial}, config)
+    if errors:
+        raise OntologyError("proposal fails source validation:\n- " + "\n- ".join(errors))
+    before = bridge["declared"]
+    after = resolve_gnn_labels(trial, before)
+    return {
+        "hypothetical": True,
+        "basis": {
+            "sourceSha256": bridge["source"]["sha256"],
+            "bridgeSha256": sha256(paths["gnn_terms"]),
+            "declaredSha256": sha256(paths["gnn_declared_labels"]),
+            "matchRule": bridge["matchRule"],
+        },
+        "proposal": {"id": term_id, "alias": alias, "normalized": key},
+        "existingOccurrences": occurrences,
+        "resolvedBefore": bridge["counts"]["resolvedDeclaredLabels"],
+        "resolvedAfter": sum(row["status"] == "resolved" for row in after.values()),
+        "changes": [
+            {"label": label, "before": before[label], "after": after[label]}
+            for label in sorted(before) if before[label] != after[label]
+        ],
     }
 
 
@@ -1390,6 +1446,9 @@ def make_parser() -> argparse.ArgumentParser:
         sub.add_parser(command, help=description, description=description.capitalize() + ".").add_argument(
             "--check", action="store_true", help="check for byte-for-byte freshness without writing"
         )
+    preview = sub.add_parser("gnn-alias-preview", help="preview one alias against the checked GNN bridge")
+    preview.add_argument("term_id", help="stable ID of an existing term")
+    preview.add_argument("alias", help="proposed additional spelling")
     validate = sub.add_parser("validate", help="check source, generated artifacts, and release integrity")
     validate.add_argument("--strict", action="store_true", help="also check the published JSON Schemas")
     sub.add_parser("report", help="report quality metrics and integrity errors as JSON")
@@ -1428,6 +1487,9 @@ def main(argv: Iterable[str] | None = None) -> int:
             return site_command(config, check=args.check)
         if args.command == "gnn-terms":
             return gnn_terms_command(config, check=args.check)
+        if args.command == "gnn-alias-preview":
+            print(canonical_json(gnn_alias_preview(config, args.term_id, args.alias)), end="")
+            return 0
         if args.command == "migrate-csv":
             return migrate_command(args, config)
         if args.command == "audit-csv":
