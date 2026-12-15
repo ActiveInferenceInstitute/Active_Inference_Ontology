@@ -80,12 +80,64 @@ class OntologyPipelineTests(unittest.TestCase):
             ontology.validate_json_schemas(self.source, self.export, manifest, self.paths), []
         )
 
-    def test_json_schema_rejects_unmodeled_export_fields(self) -> None:
+        old_paths = {key: value for key, value in self.config["paths"].items() if key != "gnn_terms_schema"}
+        paths = ontology.configured_paths(dict(self.config, paths=old_paths))
+        self.assertEqual(paths["gnn_terms_schema"], self.paths["gnn_terms_schema"])
+
+    def test_json_schema_rejects_invalid_export_and_bridge(self) -> None:
         export = json.loads(json.dumps(self.export))
         export["unexpected"] = True
         manifest = ontology.read_json(self.paths["manifest"])
         errors = ontology.validate_json_schemas(self.source, export, manifest, self.paths)
         self.assertTrue(any("export schema violation" in error for error in errors))
+        self.check_gnn_schema_shape()
+        self.check_gnn_schema_semantics()
+
+    def gnn_schema_errors(self, edit) -> list[str]:
+        bridge = ontology.read_json(self.paths["gnn_terms"])
+        edit(bridge)
+        manifest = ontology.read_json(self.paths["manifest"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bridge.json"
+            path.write_text(ontology.canonical_json(bridge), encoding="utf-8")
+            paths = dict(self.paths, gnn_terms=path)
+            return ontology.validate_json_schemas(self.source, self.export, manifest, paths)
+
+    def check_gnn_schema_shape(self) -> None:
+        edits = (
+            (lambda b: b["declared"]["Action"].update(id=None), "declared.Action.id"),
+            (lambda b: b["declared"]["BetaParameter"].update(id="term-action"),
+             "declared.BetaParameter.id"),
+            (lambda b: b["source"].update(sha256="not-a-digest"), "source.sha256"),
+            (lambda b: b["release"].update(date="2023-02-31"), "release.date"),
+            (lambda b: b["terms"]["Action"].update(extra=True), "terms.Action"),
+        )
+        for edit, field in edits:
+            with self.subTest(field=field):
+                errors = self.gnn_schema_errors(edit)
+                self.assertTrue(any(f"GNN terms schema violation at {field}" in e for e in errors), errors)
+
+    def check_gnn_schema_semantics(self) -> None:
+        edits = (
+            (lambda b: b["declared"]["Action"].update(id="term-missing"), "dangling term ID"),
+            (lambda b: b["terms"]["Action"].update(id="term-missing"), "dangling term ID"),
+            (lambda b: b["declared"]["Action"].update(id="term-likelihood"), "export label resolution"),
+            (lambda b: b["terms"]["Action"].update(description="Mutated"), "exported record"),
+            (lambda b: b["counts"].update(terms=430), "counts.terms"),
+            (lambda b: b["counts"].update(resolvedDeclaredLabels=0), "counts.resolvedDeclaredLabels"),
+            (lambda b: b["release"].update(label="Changed"), "release does not match"),
+            (lambda b: b["export"].update(sha256="0" * 64), "export provenance"),
+            (lambda b: b["source"].update(sha256="0" * 64), "source provenance"),
+            (lambda b: b["declared"].update(action=b["declared"]["Action"]),
+             "declared contains casefold-colliding labels"),
+            (lambda b: b["terms"].update(action=b["terms"]["Action"]),
+             "terms contains casefold-colliding labels"),
+            (lambda b: b["declared"].pop("Action"), "reviewed vocabulary"),
+        )
+        for edit, reason in edits:
+            with self.subTest(reason=reason):
+                errors = self.gnn_schema_errors(edit)
+                self.assertTrue(any(reason in e for e in errors), errors)
 
     def test_stable_id_survives_label_rename(self) -> None:
         source = json.loads(json.dumps(self.source))
@@ -397,6 +449,8 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertEqual(export_schema["properties"]["schemaVersion"]["const"], "2.0")
         manifest_schema = json.loads((ROOT / "schemas/manifest-v2.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest_schema["properties"]["schema"]["const"], ontology.MANIFEST_SCHEMA)
+        bridge_schema = ontology.read_json(self.paths["gnn_terms_schema"])
+        self.assertEqual(bridge_schema["properties"]["schema"]["const"], ontology.GNN_TERMS_SCHEMA)
         tasks = (ROOT / ".aii/config.d/tasks.yaml").read_text(encoding="utf-8")
         self.assertIn("python3 scripts/ontology.py validate --strict", tasks)
         self.assertIn("python3 scripts/ontology.py schema-check", tasks)
