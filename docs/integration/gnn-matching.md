@@ -115,8 +115,8 @@ Run these independent proposals against the checked release. Both commands
 print JSON to standard output and leave the source and exports untouched.
 
 ```bash
-python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood Matrix"
-python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood-Mapping"
+python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood Matrix"
+python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood-Mapping"
 ```
 
 | Proposed spelling | Existing occurrence | Changed label | Unique matches among 64 declarations |

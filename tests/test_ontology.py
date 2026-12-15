@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import preview_gnn_alias
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("ontology_cli", ROOT / "scripts" / "ontology.py")
 assert SPEC and SPEC.loader
@@ -532,7 +534,7 @@ class OntologyPipelineTests(unittest.TestCase):
         before = [ontology.sha256(p) for p in watched]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertEqual(ontology.main(["gnn-alias-preview", "term-likelihood", "Likelihood Matrix"]), 0)
+            self.assertEqual(preview_gnn_alias.main(["term-likelihood", "Likelihood Matrix"]), 0)
         report = json.loads(out.getvalue())
         self.assertTrue(report["hypothetical"])
         self.assertEqual(report["basis"]["bridgeSha256"], ontology.sha256(self.paths["gnn_terms"]))
@@ -551,7 +553,7 @@ class OntologyPipelineTests(unittest.TestCase):
     def test_gnn_alias_preview_can_remove_unique_matches(self) -> None:
         for term_id in ("term-likelihood", "term-transition"):
             with self.subTest(term_id=term_id):
-                report = ontology.gnn_alias_preview(self.config, term_id, "Likelihood-Mapping")
+                report = preview_gnn_alias.gnn_alias_preview(self.config, term_id, "Likelihood-Mapping")
                 self.assertEqual(len(report["existingOccurrences"]), 1)
                 self.assertEqual(report["existingOccurrences"][0]["id"], "term-likelihood")
                 change, = report["changes"]
@@ -561,18 +563,18 @@ class OntologyPipelineTests(unittest.TestCase):
                 self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] - 1)
 
     def test_gnn_alias_preview_distinguishes_no_effect_and_invalid_proposals(self) -> None:
-        report = ontology.gnn_alias_preview(self.config, "term-likelihood", "UnusedCandidate")
+        report = preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "UnusedCandidate")
         self.assertEqual(report["changes"], [])
         for target, alias in (("term-absent", "Sketch"), ("term-likelihood", "---"),
                               ("term-likelihood", "Likelihood Mapping")):
-            with self.subTest(target=target, alias=alias), self.assertRaises(ontology.OntologyError):
-                ontology.gnn_alias_preview(self.config, target, alias)
+            with self.subTest(target=target, alias=alias), self.assertRaises(preview_gnn_alias.ontology.OntologyError):
+                preview_gnn_alias.gnn_alias_preview(self.config, target, alias)
         with tempfile.TemporaryDirectory() as tmp:
             stale = Path(tmp) / "bridge.json"
             stale.write_text("{}\n", encoding="utf-8")
-            with patch.object(ontology, "configured_paths", return_value=dict(self.paths, gnn_terms=stale)):
-                with self.assertRaisesRegex(ontology.OntologyError, "stale"):
-                    ontology.gnn_alias_preview(self.config, "term-likelihood", "Likelihood Matrix")
+            with patch.object(preview_gnn_alias.ontology, "configured_paths", return_value=dict(self.paths, gnn_terms=stale)):
+                with self.assertRaisesRegex(preview_gnn_alias.ontology.OntologyError, "stale"):
+                    preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "Likelihood Matrix")
             self.assertEqual(stale.read_text(encoding="utf-8"), "{}\n")
 
     def test_gnn_terms_placeholder_uris_are_recorded_but_not_used(self) -> None:

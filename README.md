@@ -118,7 +118,7 @@ python3 scripts/ontology.py build --check
 python3 scripts/ontology.py export-csv --check
 python3 scripts/ontology.py site --check
 python3 scripts/ontology.py gnn-terms --check
-python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood Matrix"
+python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood Matrix"
 python3 scripts/ontology.py diff OLD_SOURCE.json NEW_SOURCE.json
 python3 scripts/ontology.py audit-csv INPUT.csv
 python3 scripts/manuscript.py generate             # admitted disposable publication copy
