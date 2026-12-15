@@ -55,6 +55,7 @@ For a single CLI invocation:
 python3 scripts/ontology.py validate --strict   # full source/artifact gate
 python3 scripts/ontology.py report              # quality + integrity report
 python3 scripts/ontology.py gnn-terms --check   # GNN vocabulary bridge freshness
+python3 scripts/ontology.py gnn-alias-preview term-likelihood "Likelihood Matrix"
 python3 scripts/ontology.py diff OLD.json NEW.json
 python3 scripts/manuscript.py validate --strict
 python3 -m unittest discover -s tests -v   # regression suite
