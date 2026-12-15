@@ -11,6 +11,7 @@ gnn_declared_labels = "GNN/declared-labels.json"
 source_schema = "schemas/source-v2.json"
 export_schema = "schemas/export-v2.json"
 manifest_schema = "schemas/manifest-v2.json"
+gnn_terms_schema = "schemas/gnn-terms-v1.json"
 
 [release]
 version = "v5"

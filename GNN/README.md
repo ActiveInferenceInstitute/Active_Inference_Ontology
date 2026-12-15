@@ -14,10 +14,14 @@ Regenerate or verify from the repository root:
 ```bash
 python3 scripts/ontology.py gnn-terms
 python3 scripts/ontology.py gnn-terms --check
+python3 scripts/ontology.py schema-check
 ```
 
 `validate` fails when the generated bridge is stale, so the artifact cannot drift
-from the canonical source. A declared GNN label resolves when exactly one
+from the canonical source. The [bridge schema](../schemas/gnn-terms-v1.json)
+describes the JSON fields and resolution states. The schema gate also compares
+the live bridge with the source and export digests, exported IDs and counts,
+and the reviewed input labels. A declared GNN label resolves when exactly one
 ontology label or alias has the same normalized spelling. Normalization
 casefolds text and removes characters outside `[a-z0-9]`. Zero or several
 matching spellings leave the label `unresolved` with a null target. GNN's
