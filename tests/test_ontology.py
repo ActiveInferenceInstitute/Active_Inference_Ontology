@@ -486,6 +486,45 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertTrue(all(target.startswith("term-") for target in mapping_targets))
         self.assertFalse(any(target.startswith("obo:") for target in mapping_targets))
 
+        # Review #54 records a difference in representation. Keep both
+        # outcomes explicit until a vocabulary change is approved.
+        self.assertEqual(
+            declared["LikelihoodMapping"],
+            {"status": "resolved", "id": "term-likelihood", "match": "normalized-label",
+             "ontologyTerm": "Likelihood"},
+        )
+        self.assertEqual(
+            declared["LikelihoodMatrix"],
+            {"status": "unresolved", "id": None, "match": None, "ontologyTerm": None},
+        )
+        for collision in (None, "term-likelihood", "term-transition"):
+            with self.subTest(second_occurrence=collision):
+                trial = self._trial_likelihood_alias(collision)
+                # Punctuation and whitespace fold away. Even two spellings
+                # on one record must prevent automatic resolution.
+                expected = dict(declared)
+                if collision is None:
+                    expected["LikelihoodMatrix"] = declared["LikelihoodMapping"]
+                self.assertEqual(trial["declared"], expected)
+                self.assertEqual(
+                    trial["counts"]["resolvedDeclaredLabels"],
+                    len(resolved) + (collision is None),
+                )
+
+    def _trial_likelihood_alias(self, collision: str | None) -> dict:
+        """Generate an isolated bridge without writing to the release."""
+        source = ontology.read_json(self.paths["source"])
+        terms = {term["id"]: term for term in source["terms"]}
+        terms["term-likelihood"]["aliases"].append("Likelihood Matrix")
+        if collision:
+            terms[collision]["aliases"].append("Likelihood-Matrix")
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = dict(self.paths, source=Path(tmp) / "source.json", export=Path(tmp) / "export.json")
+            paths["source"].write_text(ontology.canonical_json(source), encoding="utf-8")
+            export = ontology.build_export(source, self.config, paths["source"])
+            paths["export"].write_text(ontology.canonical_json(export), encoding="utf-8")
+            return ontology.gnn_terms_document(source, self.config, paths)
+
     def test_gnn_terms_placeholder_uris_are_recorded_but_not_used(self) -> None:
         declared_input = ontology.load_gnn_declared_labels(self.paths["gnn_declared_labels"])
         self.assertEqual(len(declared_input["labels"]), 64)
