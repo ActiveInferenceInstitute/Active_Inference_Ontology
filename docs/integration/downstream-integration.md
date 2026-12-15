@@ -114,11 +114,19 @@ Declared-label resolution status:
   and `ontologyTerm` stay `null`. A curator can review the label and its candidates
   before making any mapping change.
 
+The [bridge JSON Schema](../../schemas/gnn-terms-v1.json) defines the release and
+provenance fields, counts, term projection and allowed resolution states.
+The repository's schema gate also compares the live source and export digests,
+checks counts and stable IDs, and recomputes each declared label's resolution.
+Casefolded keys must be unique within each bridge map. Multiple normalized
+source spellings still produce an unresolved entry.
+
 ### Freshness and pinning
 
 ```bash
 python3 scripts/ontology.py gnn-terms
 python3 scripts/ontology.py gnn-terms --check
+python3 scripts/ontology.py schema-check
 ```
 
 A consumer pin is the ontology repository commit plus the SHA-256 of

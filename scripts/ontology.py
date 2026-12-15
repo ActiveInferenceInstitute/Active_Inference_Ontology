@@ -176,12 +176,13 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def configured_paths(config: dict[str, Any]) -> dict[str, Path]:
-    paths = config["paths"]
+    paths = {"gnn_terms_schema": "schemas/gnn-terms-v1.json", **config["paths"]}
     required = (
         *CURRENT_ARTIFACT_KINDS,
         "manifest",
         "gnn_terms",
         "gnn_declared_labels",
+        "gnn_terms_schema",
     )
     missing = [key for key in required if not paths.get(key)]
     if missing:
@@ -597,12 +598,20 @@ def validate_json_schemas(
             f"found {installed}"
         ]
 
+    errors: list[str] = []
+    try:
+        bridge = read_json(paths["gnn_terms"])
+    except OntologyError as exc:
+        bridge = None
+        errors.append(str(exc))
+
     documents = [
         ("source", source, paths["source_schema"]),
         ("export", export, paths["export_schema"]),
         ("manifest", manifest, paths["manifest_schema"]),
+        ("GNN terms", bridge, paths["gnn_terms_schema"]),
     ]
-    errors: list[str] = []
+    valid_documents = set()
     for name, document, schema_path in documents:
         if document is None:
             continue
@@ -616,6 +625,8 @@ def validate_json_schemas(
                 validator.iter_errors(document),
                 key=lambda error: tuple(str(part) for part in error.absolute_path),
             )
+            if not validation_errors:
+                valid_documents.add(name)
             for error in validation_errors:
                 location = "".join(
                     f"[{part}]" if isinstance(part, int) else f".{part}"
@@ -628,6 +639,8 @@ def validate_json_schemas(
             errors.append(str(exc))
         except Exception as exc:
             errors.append(f"invalid {name} schema {schema_path}: {exc}")
+    if {"source", "export", "GNN terms"}.issubset(valid_documents):
+        errors.extend(gnn_terms_contract_errors(bridge, source, export, paths))
     return errors
 
 
@@ -737,6 +750,112 @@ def load_gnn_declared_labels(path: Path) -> dict[str, Any]:
     return document
 
 
+def gnn_term_record(term: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": term["id"],
+        "status": term["status"],
+        "tag": term["tag"],
+        "description": term["definitions"]["primary"],
+    }
+
+
+def gnn_declared_resolutions(
+    terms: list[dict[str, Any]], declared_input: dict[str, Any]
+) -> dict[str, Any]:
+    normalized: dict[str, list[dict[str, Any]]] = {}
+    for term in terms:
+        for name in [term["term"], *term["aliases"]]:
+            normalized.setdefault(normalize_label(name), []).append(term)
+
+    declared = {}
+    for entry in declared_input["labels"]:
+        label = entry["label"]
+        matches = normalized.get(normalize_label(label), [])
+        if len(matches) == 1:
+            match = matches[0]
+            declared[label] = {
+                "status": "resolved",
+                "match": "normalized-label",
+                "id": match["id"],
+                "ontologyTerm": match["term"],
+            }
+        else:
+            declared[label] = {"status": "unresolved", "match": None, "id": None, "ontologyTerm": None}
+    return declared
+
+
+def gnn_terms_contract_errors(
+    bridge: dict[str, Any], source: dict[str, Any], export: dict[str, Any], paths: dict[str, Path]
+) -> list[str]:
+    """Check bridge identities and counts after shape validation."""
+    errors = []
+    if bridge["release"] != source["release"] or bridge["release"] != export["release"]:
+        errors.append("GNN terms release does not match source and export")
+    expected_source = {
+        "path": display_path(paths["source"]),
+        "schema": source["schema"],
+        "sha256": sha256(paths["source"]),
+    }
+    if bridge["source"] != expected_source or bridge["source"] != export["source"]:
+        errors.append("GNN terms source provenance does not match the source file and export")
+    expected_export = {
+        "path": display_path(paths["export"]),
+        "schema": export["schema"],
+        "schemaVersion": export["schemaVersion"],
+        "sha256": sha256(paths["export"]),
+    }
+    if bridge["export"] != expected_export:
+        errors.append("GNN terms export provenance does not match the export file")
+    if bridge["matchRule"] != GNN_MATCH_RULE:
+        errors.append("GNN terms matchRule does not match the documented rule")
+
+    terms = bridge["terms"]
+    declared = bridge["declared"]
+    exported = {term["term"]: term for term in export["terms"]}
+    exported_ids = {term["id"] for term in export["terms"]}
+    if len(exported_ids) != len(export["terms"]):
+        errors.append("GNN terms export contains duplicate term IDs")
+    for container, labels in (("terms", terms), ("declared", declared), ("export", exported)):
+        if len({label.casefold() for label in labels}) != len(labels):
+            errors.append(f"GNN terms {container} contains casefold-colliding labels")
+    if terms.keys() != exported.keys():
+        errors.append("GNN terms canonical labels do not match the export")
+    for label, record in terms.items():
+        if record["id"] not in exported_ids:
+            errors.append(f"GNN terms canonical label {label!r} has a dangling term ID: {record['id']!r}")
+        elif label not in exported or record != gnn_term_record(exported[label]):
+            errors.append(f"GNN terms canonical label {label!r} does not match the exported record")
+
+    resolved = sum(record["status"] == "resolved" for record in declared.values())
+    counts = bridge["counts"]
+    if counts["terms"] != len(terms) or counts["terms"] != export["counts"]["terms"] or (
+        counts["terms"] != len(export["terms"])
+    ):
+        errors.append("GNN terms counts.terms does not match the bridge and export term totals")
+    for field, expected in (
+        ("declaredLabels", len(declared)),
+        ("resolvedDeclaredLabels", resolved),
+        ("unresolvedDeclaredLabels", len(declared) - resolved),
+    ):
+        if counts[field] != expected:
+            errors.append(f"GNN terms counts.{field} does not match the declared entries")
+
+    try:
+        reviewed = load_gnn_declared_labels(paths["gnn_declared_labels"])
+    except OntologyError as exc:
+        return [*errors, str(exc)]
+
+    expected_declared = gnn_declared_resolutions(export["terms"], reviewed)
+    if declared.keys() != expected_declared.keys():
+        errors.append("GNN terms declared labels do not match the reviewed vocabulary")
+    for label, record in declared.items():
+        if record["status"] == "resolved" and record["id"] not in exported_ids:
+            errors.append(f"GNN terms declared label {label!r} has a dangling term ID: {record['id']!r}")
+        elif record != expected_declared.get(label):
+            errors.append(f"GNN terms declared label {label!r} does not match export label resolution")
+    return errors
+
+
 def gnn_terms_document(
     source: dict[str, Any], config: dict[str, Any], paths: dict[str, Path]
 ) -> dict[str, Any]:
@@ -755,41 +874,12 @@ def gnn_terms_document(
 
     declared_input = load_gnn_declared_labels(paths["gnn_declared_labels"])
     terms = source["terms"]
-    normalized: dict[str, list[dict[str, Any]]] = {}
-    for term in terms:
-        for name in [term["term"], *term["aliases"]]:
-            normalized.setdefault(normalize_label(name), []).append(term)
-
     vocabulary = {
-        term["term"]: {
-            "id": term["id"],
-            "status": term["status"],
-            "tag": term["tag"],
-            "description": term["definitions"]["primary"],
-        }
+        term["term"]: gnn_term_record(term)
         for term in sorted(terms, key=lambda term: term["term"].casefold())
     }
-    declared: dict[str, Any] = {}
-    resolved = 0
-    for entry in declared_input["labels"]:
-        label = entry["label"]
-        matches = normalized.get(normalize_label(label), [])
-        if len(matches) == 1:
-            match = matches[0]
-            declared[label] = {
-                "status": "resolved",
-                "match": "normalized-label",
-                "id": match["id"],
-                "ontologyTerm": match["term"],
-            }
-            resolved += 1
-        else:
-            declared[label] = {
-                "status": "unresolved",
-                "match": None,
-                "id": None,
-                "ontologyTerm": None,
-            }
+    declared = gnn_declared_resolutions(terms, declared_input)
+    resolved = sum(entry["status"] == "resolved" for entry in declared.values())
     return {
         "schema": GNN_TERMS_SCHEMA,
         "generator": "scripts/ontology.py gnn-terms",
@@ -1049,6 +1139,7 @@ def schema_metadata_errors(paths: dict[str, Path]) -> list[str]:
         ("source_schema", SOURCE_SCHEMA),
         ("export_schema", EXPORT_SCHEMA),
         ("manifest_schema", MANIFEST_SCHEMA),
+        ("gnn_terms_schema", GNN_TERMS_SCHEMA),
     ):
         schema_path = paths[schema_key]
         try:
@@ -1237,7 +1328,7 @@ def schema_check_command(config: dict[str, Any]) -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    print("JSON Schema validation passed: source, export, and release manifest.")
+    print("JSON Schema validation passed: source, export, release manifest, and GNN vocabulary bridge.")
     return 0
 
 
@@ -1393,7 +1484,7 @@ def make_parser() -> argparse.ArgumentParser:
     validate = sub.add_parser("validate", help="check source, generated artifacts, and release integrity")
     validate.add_argument("--strict", action="store_true", help="also check the published JSON Schemas")
     sub.add_parser("report", help="report quality metrics and integrity errors as JSON")
-    sub.add_parser("schema-check", help="check the source, export, and manifest against their JSON Schemas")
+    sub.add_parser("schema-check", help="check JSON Schemas and the GNN vocabulary bridge contract")
     migrate = sub.add_parser("migrate-csv", help="convert a historical CSV to a structured source")
     migrate.add_argument("csv", type=Path)
     migrate.add_argument("--output", type=Path, required=True)

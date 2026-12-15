@@ -26,7 +26,10 @@ python3 scripts/ontology.py report
 ```
 
 `validate --strict` adds JSON Schema checks to source integrity, generated
-freshness, and release provenance. `schema-check` isolates the schema checks.
+freshness, and release provenance. The schema gate also compares the GNN
+bridge's term IDs, counts, resolution states and provenance against the
+live export and reviewed labels. Use `schema-check` to run the schema gate
+independently of the general freshness checks.
 `report` produces JSON with quality counts and any integrity errors.
 
 ### Dependency pins

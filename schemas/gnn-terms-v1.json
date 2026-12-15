@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://activeinference.org/schemas/ontology-gnn-terms-v1.json",
+  "title": "Active Inference Ontology GNN vocabulary bridge v1",
+  "type": "object",
+  "required": ["schema", "generator", "release", "source", "export", "matchRule", "counts", "notes", "terms", "declared"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "active-inference-ontology/gnn-terms/v1"},
+    "generator": {"const": "scripts/ontology.py gnn-terms"},
+    "release": {"$ref": "#/$defs/release"},
+    "source": {
+      "type": "object",
+      "required": ["path", "schema", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/text"},
+        "schema": {"const": "active-inference-ontology/source/v2"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "export": {
+      "type": "object",
+      "required": ["path", "schema", "schemaVersion", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/text"},
+        "schema": {"const": "active-inference-ontology/export/v2"},
+        "schemaVersion": {"const": "2.0"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "matchRule": {"$ref": "#/$defs/text"},
+    "counts": {
+      "type": "object",
+      "required": ["terms", "declaredLabels", "resolvedDeclaredLabels", "unresolvedDeclaredLabels"],
+      "additionalProperties": false,
+      "properties": {
+        "terms": {"$ref": "#/$defs/count"},
+        "declaredLabels": {"$ref": "#/$defs/count"},
+        "resolvedDeclaredLabels": {"$ref": "#/$defs/count"},
+        "unresolvedDeclaredLabels": {"$ref": "#/$defs/count"}
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "terms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/term"}
+    },
+    "declared": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/resolution"}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "id": {"type": "string", "pattern": "^term-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "count": {"type": "integer", "minimum": 0},
+    "release": {
+      "type": "object",
+      "required": ["version", "label", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "string", "pattern": "^v(0|[1-9][0-9]*)$"},
+        "label": {"$ref": "#/$defs/text"},
+        "date": {"type": "string", "format": "date"}
+      }
+    },
+    "term": {
+      "type": "object",
+      "required": ["id", "status", "tag", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["published", "draft", "deprecated", "merged", "retired"]},
+        "tag": {"type": ["string", "null"]},
+        "description": {"type": ["string", "null"]}
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["status", "match", "id", "ontologyTerm"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["resolved", "unresolved"]},
+        "match": {},
+        "id": {},
+        "ontologyTerm": {}
+      },
+      "if": {"properties": {"status": {"const": "resolved"}}},
+      "then": {
+        "properties": {
+          "match": {"const": "normalized-label"},
+          "id": {"$ref": "#/$defs/id"},
+          "ontologyTerm": {"$ref": "#/$defs/text"}
+        }
+      },
+      "else": {
+        "properties": {
+          "match": {"type": "null"},
+          "id": {"type": "null"},
+          "ontologyTerm": {"type": "null"}
+        }
+      }
+    }
+  }
+}
