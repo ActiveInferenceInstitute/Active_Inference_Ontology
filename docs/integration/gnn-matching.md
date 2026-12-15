@@ -77,3 +77,47 @@ when measuring parser vocabulary coverage. Count IDs when measuring the
 number of ontology records reached. Neither count measures semantic accuracy.
 For an example of model-specific interpretation, follow the
 [finite decision annotations](finite-decision-annotations.md).
+
+## What would a likelihood alias change?
+
+The [source entry for likelihood](../../ontology.source.json) describes a
+conditional probability or density. Its secondary definition explains how a
+discrete observation model can represent this law as a matrix. Only
+`LikelihoodMapping` currently resolves to `term-likelihood`, through the
+alias `Likelihood Mapping`. A model can supply a valid conditional table and
+still have a null identifier for `LikelihoodMatrix`.
+
+The following [gnn-models snapshot](https://github.com/ActiveInferenceInstitute/gnn-models/tree/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data)
+illustrates the distinction. Its records pin the
+[reviewed bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ad808b12d51ec990227d52c528f62db36dfd54bc/GNN/act_inf_ontology_terms.json)
+with SHA-256 `a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0`.
+Each annotation in this table has an unresolved entry there.
+
+| Model record | Annotation | Shape, outcomes first | Conditional distributions |
+| --- | --- | --- | ---: |
+| [Two-state](https://github.com/ActiveInferenceInstitute/gnn-models/blob/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data/records/two_state_bistable.json) | `A=LikelihoodMatrix` | 2 × 2 | 2 |
+| [Simple MDP](https://github.com/ActiveInferenceInstitute/gnn-models/blob/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data/records/simple_mdp.json) | `A=LikelihoodMatrix` | 4 × 4 | 4 |
+| [Controlled observation](https://github.com/ActiveInferenceInstitute/gnn-models/blob/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data/controlled/controlled_observation.record.json) | `A=LikelihoodMatrix` | 3 × 2 | 2 |
+| [Factorized posterior](https://github.com/ActiveInferenceInstitute/gnn-models/blob/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data/records/factorized_posterior.json) | `A_m0=LikelihoodMatrixModality0` | 3 × 4 × 2 | 8 |
+| Same factorized posterior | `A_m1=LikelihoodMatrixModality1` | 2 × 4 | 4 |
+
+For each record compare `model.ontology` with
+`ontology_resolution.labels`. Check `model.variables` for dimensions and
+`model.parameters` for values. Fix all indices after the first and sum over
+the first axis. Every such column in these examples has nonnegative entries
+summing to one. The rectangular table makes the choice of axis visible.
+These checks establish properties of the supplied numbers. They do not
+decide whether the concept and its representation deserve a shared ID.
+
+The [bridge tests](../../tests/test_ontology.py) generate disposable exports
+with a trial alias. Adding just `Likelihood Matrix` to the likelihood term
+would resolve one extra declared label. Rebuilding these four records with
+that hypothetical bridge would affect the first three annotations. Suffixes
+such as `Modality0` remain significant. A second occurrence such as
+`Likelihood-Matrix` makes the label ambiguous even on the same term.
+
+[The vocabulary decision](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/issues/54)
+remains open. Preserve the null IDs until review. If curators approve a
+change, regenerate the ontology and bridge, compare every declared entry,
+then separately review downstream pin and digest updates and rebuild the
+model records. A source edit here cannot change an existing pinned record.
