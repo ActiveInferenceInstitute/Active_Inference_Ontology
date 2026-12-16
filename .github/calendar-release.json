@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
+  "tag": "v2026.12.16",
+  "mode": "snapshot",
+  "anchors": [
+    "ontology.toml",
+    "releases.json",
+    "scripts/ontology.py"
+  ],
+  "rationale": "The calendar label identifies the ontology repository independently of its historical vocabulary and publication editions."
+}
