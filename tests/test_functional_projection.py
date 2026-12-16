@@ -71,3 +71,72 @@ class ProjectionTests(unittest.TestCase):
         self.assertLess(data["uniform"]["coarse_minus_fine"]["GFE"], 0)
         self.assertAlmostEqual(data["posterior"]["fine"]["nats"]["VFE"], math.log(2))
         self.assertEqual(data, json.loads(json.dumps(data, allow_nan=False)))
+
+
+    def test_s1_fresh_draw_with_singleton_cells(self):
+        # GNN reports index rows. The scorer takes normalized state rows.
+        reports = ((Q(1, 2), Q(1, 6)), (Q(1, 3), Q(1, 3)), (Q(1, 6), Q(1, 2)))
+        channel = tuple(zip(*reports))
+        r = (Q(1, 4), Q(3, 4))
+        b = r[::-1]
+        q = (Q(1, 2), Q(1, 2))
+        joint = tuple(prior * mass for prior, mass in zip(r, reports[0]))
+        uniform = (Q(1, 3),) * 3
+        # Exp(log(weight) + shift) normalizes exactly to weight/sum(weights).
+        weights = (3, 2, 1)
+        asymmetric = tuple(Q(weight, sum(weights)) for weight in weights)
+        flip = tuple(row[::-1] for row in channel)
+        inputs = dict(joint=joint, recognition=q, prediction=r, channel=channel,
+                      candidate=r, preference=uniform, cells=(0, 1))
+
+        # Independent expressions using the hand-calculated outcome masses.
+        log = math.log
+        f = log(4)
+        fq = Q(3, 4) * log(6) + Q(1, 4) * log(2)
+        h = log(2) / 2 + log(3) / 3 + log(6) / 6
+        g = h + log(Q(3, 4)) / 4 + Q(5, 12) * log(Q(5, 4))
+        k = log(3) / 2
+        ga = h + log(Q(1, 2)) / 4 + Q(5, 12) * log(Q(5, 2))
+        ja = h + Q(5, 12) * log(Q(5, 6)) + log(Q(3, 2)) / 4
+        forward = (Q(1, 4), Q(1, 3), Q(5, 12))
+        reverse = forward[::-1]
+        for name, changes, vfe, efe, future, r_a, b_a in (
+            ("predictive", {}, f, g, g, forward, forward),
+            ("recognition only", {"recognition": b}, fq, g, g, forward, forward),
+            ("candidate only", {"candidate": b}, f, g, g + k, forward, reverse),
+            ("asymmetric predictive", {"preference": asymmetric}, f, ga, ga, forward, forward),
+            ("asymmetric candidate", {"preference": asymmetric, "candidate": b},
+             f, ga, ja + k, forward, reverse),
+            ("relabeled", {"channel": flip, "preference": asymmetric[::-1], "candidate": b},
+             f, ga, ja + k, reverse, forward),
+            ("misaligned", {"channel": flip, "preference": asymmetric, "candidate": b},
+             f, ja, ga + k, reverse, forward),
+        ):
+            with self.subTest(case=name):
+                result = project(**{**inputs, **changes})
+                for level in ("fine", "coarse"):
+                    scored = result[level]
+                    self.assertEqual(tuple(map(Q, scored["joint"])), (Q(1, 8), Q(1, 8)))
+                    columns = tuple(zip(*scored["channel"]))
+                    for key, masses in (("prediction", r_a), ("candidate", b_a)):
+                        actual = tuple(
+                            sum(Q(p) * Q(x) for p, x in zip(scored[key], column))
+                            for column in columns
+                        )
+                        self.assertEqual(actual, masses)
+                    for objective, score in (("VFE", vfe), ("EFE", efe), ("GFE", vfe + future)):
+                        self.assertAlmostEqual(scored["nats"][objective], score, delta=1e-12)
+
+        # A normalized transpose must fail the axis check, not the mass check.
+        wrong_axes = tuple(tuple(mass / sum(row) for mass in row) for row in reports)
+        bad_law = (Q(1, 2),) * 3
+        sparse = ((1, 0, 0), (0, 1, 0))
+        for changes, error in (
+            ({"channel": wrong_axes}, "one row and one cell per state"),
+            ({"channel": (bad_law, channel[1])}, "Invalid total mass"),
+            ({"preference": bad_law}, "Invalid total mass"),
+            ({"channel": sparse, "joint": (r[0], 0)}, "observed support"),
+            ({"channel": sparse, "joint": (0, 0)}, "Invalid total mass"),
+        ):
+            with self.subTest(rejected=changes), self.assertRaisesRegex(ValueError, error):
+                project(**{**inputs, **changes})
