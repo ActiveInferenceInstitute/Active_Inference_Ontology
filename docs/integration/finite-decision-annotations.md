@@ -31,7 +31,11 @@ the right. [Published export](../../ontology.json) · [GNN bridge](../../GNN/act
 The local bridge also resolves `K=LikelihoodMatrix` to `term-likelihood`.
 The matrix stores the conditional probabilities. Fix a reading to obtain
 the likelihood across classes. [Compare the two labels and the older GNN pin](gnn-matching.md#why-do-both-likelihood-labels-resolve).
-`PriorOverHiddenStates` and `PosteriorBelief` remain declared and unresolved.
+Here `p=PriorOverHiddenStates` also resolves to `term-prior`. It names the
+same distribution over A, B and C before the reading. Two spellings for
+this one variable still supply a single prior.
+[Check what the model must retain](gnn-matching.md#what-does-the-prior-id-identify).
+`PosteriorBelief` remains declared and unresolved.
 The export independently publishes `term-posterior`. A consumer can use that ID directly
 when describing a posterior obtained from a reading. Preserve the null ID
 when importing a `PosteriorBelief` annotation through this bridge.
@@ -67,10 +71,10 @@ for variable, (label, expected_id) in annotations.items():
     assert term["status"] == "published" and term["term"] == match["ontologyTerm"]
     print(f"{variable}={label} -> {term['id']}")
 assert bridge["declared"]["LikelihoodMatrix"] == bridge["declared"]["LikelihoodMapping"]
-for label in ("PriorOverHiddenStates", "PosteriorBelief"):
-    assert bridge["declared"][label] == {
-        "id": None, "match": None, "ontologyTerm": None, "status": "unresolved"
-    }
+assert bridge["declared"]["PriorOverHiddenStates"] == bridge["declared"]["Prior"]
+assert bridge["declared"]["PosteriorBelief"] == {
+    "id": None, "match": None, "ontologyTerm": None, "status": "unresolved"
+}
 assert terms["term-posterior"]["term"] == "Posterior"
 
 counts = [(3, 1, 0), (1, 3, 0), (1, 1, 0), (0, 0, 0)]
