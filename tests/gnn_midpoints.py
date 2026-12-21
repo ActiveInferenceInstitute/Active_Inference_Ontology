@@ -17,36 +17,61 @@ ROOT = Path(__file__).resolve().parents[1]
 class MidpointConformanceTests(unittest.TestCase):
     def test_likelihood_annotation_through_parser_and_consumer(self):
         """Vary only the annotation on a fixed two-state observation table."""
+        resolved = ("resolved", "term-likelihood")
+        unresolved = ("unresolved", None)
+        absent = ("not_declared", None)
+        self.check_annotations("A", "LikelihoodMapping", (
+            ("LikelihoodMapping", resolved, resolved),
+            ("LikelihoodMatrix", resolved, unresolved),
+            ("LikelihoodMatrixModality0", unresolved, unresolved),
+            ("Likelihood Mapping", absent, absent),
+            ("Likelihood Matrix", absent, absent),
+        ))
+
+    def test_prior_annotation_through_parser_and_consumer(self):
+        """Keep the initial state distribution fixed across both bridge versions."""
+        resolved = ("resolved", "term-prior")
+        unresolved = ("unresolved", None)
+        absent = ("not_declared", None)
+        self.check_annotations("D", "Prior", (
+            ("Prior", resolved, resolved),
+            ("PriorOverHiddenStates", resolved, unresolved),
+            ("prioroverhiddenstates", resolved, unresolved),
+            ("PriorOverHiddenStatesFactor0", unresolved, unresolved),
+            ("PriorOverHiddenStatesFactor1", unresolved, unresolved),
+            ("Prior over Hidden States", absent, absent),
+            ("PriorOverHiddenState", absent, absent),
+            ("PriorFactor0", absent, absent),
+        ))
+
+    def check_annotations(self, variable, original, cases):
         source = (ROOT / "GNN/reflect-2.gnn.md").read_text(encoding="utf-8")
-        self.assertEqual(source.count("A=LikelihoodMapping"), 1)
+        binding = f"{variable}={original}"
+        self.assertEqual(source.count(binding), 1)
         local = consumer.load_ontology_bridge(str(ROOT / "GNN/act_inf_ontology_terms.json"))
         verification = consumer.verify_ontology_pin()
         self.assertTrue(verification["verified"], verification["errors"])
         pinned, error = consumer.pinned_declared_index()
         self.assertIsNone(error)
         current = consumer.declared_label_index(local)
-        # GNN v6.0.0 bundles the ontology bridge from before the Matrix alias.
-        resolved = ("resolved", "term-likelihood")
-        unresolved = ("unresolved", None)
-        absent = ("not_declared", None)
-        for label, local_result, pinned_result in (
-            ("LikelihoodMapping", resolved, resolved),
-            ("LikelihoodMatrix", resolved, unresolved),
-            ("LikelihoodMatrixModality0", unresolved, unresolved),
-            ("Likelihood Mapping", absent, absent),
-            ("Likelihood Matrix", absent, absent),
-        ):
+        for label, local_result, pinned_result in cases:
             with self.subTest(label=label):
-                text = source.replace("A=LikelihoodMapping", f"A={label}")
+                text = source.replace(binding, f"{variable}={label}")
                 result = MarkdownGNNParser().parse_string(text)
                 self.assertTrue(result.success, result.errors)
                 self.assertEqual((result.errors, result.warnings), ([], []))
                 annotations = [
-                    m.ontology_term for m in result.model.ontology_mappings if m.variable_name == "A"
+                    m.ontology_term for m in result.model.ontology_mappings if m.variable_name == variable
                 ]
                 self.assertEqual(annotations, [label])
                 (table,) = [p.value for p in result.model.parameters if p.name == "A"]
                 self.assertEqual(table, [[0.75, 0.25], [0.25, 0.75]])
+                (prior,) = [p.value for p in result.model.parameters if p.name == "D"]
+                self.assertEqual(prior, [0.5, 0.5])
+                self.assertIn((["D"], ["s"], "directed"), [
+                    (c.source_variables, c.target_variables, c.connection_type.value)
+                    for c in result.model.connections
+                ])
                 for name, index, expected in (
                     ("local", current, local_result), ("pinned", pinned, pinned_result),
                 ):

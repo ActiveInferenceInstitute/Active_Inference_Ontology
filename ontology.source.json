@@ -563,7 +563,9 @@
       "term": "Prediction"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "Prior over Hidden States"
+      ],
       "connectionsText": "In the Active Inference (Continuous state space formulation), the Prior is represented by a Stochastic State space equation which represents the Agent‘s belief about how the Hidden State in the environment change over time.",
       "definitions": {
         "primary": "The initial or preceding state of a Belief in Bayesian Inference, before Sensory Data (Observation or Evidence ) occurs.",

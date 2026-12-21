@@ -99,7 +99,7 @@
 
 # Matching GNN labels {#sec:gnn-bridge .unnumbered .unlisted}
 
-![Each mark represents one declared GNN label. The bridge resolves 16 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries. Preference and Preferences share a target.](../figures/gnn_bridge.png){#fig:gnn-bridge alt="Among 64 labels, 8 match under both rules, 8 under the bridge alone, 0 under the baseline alone and 48 under neither. Preference and Preferences converge on term-preference."}
+![Each mark represents one declared GNN label. The bridge resolves 17 labels to 14 distinct ontology IDs. The baseline preserves punctuation and word boundaries. Preference and Preferences share a target.](../figures/gnn_bridge.png){#fig:gnn-bridge alt="Among 64 labels, 8 match under both rules, 9 under the bridge alone, 0 under the baseline alone and 47 under neither. Preference and Preferences converge on term-preference."}
 
 ```{=latex}
 \end{minipage}
@@ -120,7 +120,7 @@
 
 Researchers and software need a stable way to cite the Active Inference Ontology and trace its graph back to the historical terms list. We describe a versioned vocabulary that assigns persistent identifiers, preserves connection prose and spreadsheet provenance, and publishes checked JSON, CSV, browser, and manuscript artifacts. We assess how much of the source is documented, how the migration produces directed links, and which publication properties can be verified from the release.
 
-Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 16 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. A binary state-space example shows why mapping names alone leaves scientific choices open. Changing the candidate future belief can lower generalized free energy while expected free energy stays fixed. A second test compares controlled models over every finite observation sequence. A one-state coin and a two-state sensor pass this test yet assign different expected free energies to the same experiment. A sensor with memory agrees on each first reading and fails on the second.
+Release v5 contains 429 terms and 238 directed mentions, derived from 40 records with connection prose. Core receives 111 mentions. Uniform target availability with each source's edge count held fixed would allocate 35.1 to Core. The concentration persists when the rule retains only maximal matching spans, with 84 of 172 remaining edges targeting Core. A separate normalization comparison resolves 17 of 64 downstream labels, compared with 8 under case folding and whitespace collapse. A binary state-space example shows why mapping names alone leaves scientific choices open. Changing the candidate future belief can lower generalized free energy while expected free energy stays fixed. A second test compares controlled models over every finite observation sequence. A one-state coin and a two-state sensor pass this test yet assign different expected free energies to the same experiment. A sensor with memory agrees on each first reading and fails on the second.
 
 **Keywords** Active inference, controlled vocabulary, ontology engineering, data provenance, reproducible publication
 
@@ -394,11 +394,13 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 
 Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
-The GNN bridge resolves 16 of 64 declared labels under [@eq:gnn-match], with 48 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
+The GNN bridge resolves 17 of 64 declared labels under [@eq:gnn-match], with 47 unresolved. The baseline resolves 8. Removing spaces lets the bridge match `TransitionMatrix` to the alias `Transition Matrix`.
 
-[@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 8 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 48 under neither rule. The bridge reaches 14 distinct IDs. Two pairs share targets. `Preference` and `Preferences` map to `term-preference`. Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`.
+[@fig:gnn-bridge] shows 8 matches under both rules, 9 under the bridge alone, 0 under the baseline alone and 47 under neither. The bridge reaches 14 distinct IDs. Three pairs share targets. `Preference` and `Preferences` map to `term-preference`.
 
-The likelihood aliases identify the conditional observation law across models. In a discrete model, column $s$ of the matrix gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous observation model can specify a density without a finite matrix. The shared ID alone tells a reader neither the array shape nor the order of its axes.
+`Prior` and `PriorOverHiddenStates` map to `term-prior`. The model specifies the state space, factor, time and conditioning. Treating a prior derived from higher-level beliefs as an independent input would count those beliefs twice.
+
+Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`. In a discrete model, column $s$ gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous model can specify a density without a finite matrix. The ID alone leaves the array shape and axis order unspecified.
 
 ## A repeat reading distinguishes memory from independent noise
 
@@ -425,10 +427,10 @@ The historical entries in [@tbl:releases] and [@fig:release] identify earlier sp
 
 | Kind | Path | SHA-256 prefix |
 |---|---|---|
-| source | `ontology.source.json` | `d6649d873a11…` |
+| source | `ontology.source.json` | `d5f3b1fe58f7…` |
 | spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |
-| export | `ontology.json` | `6b9539868d7d…` |
-| site | `site/index.html` | `d3fc63baa7bb…` |
+| export | `ontology.json` | `7e838bbbc440…` |
+| site | `site/index.html` | `1e2b57e4eea2…` |
 | schema | `schemas/source-v2.json` | `6c6bf6235c49…` |
 | schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |
 | schema | `schemas/manifest-v2.json` | `5797225849a5…` |
