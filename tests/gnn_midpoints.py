@@ -5,6 +5,7 @@ import unittest
 from fractions import Fraction as Q
 from pathlib import Path
 
+from gnn.ontology import bridge as consumer
 from gnn.parsers.markdown_parser import MarkdownGNNParser
 
 from scripts.trace_approximation import grid
@@ -14,6 +15,40 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MidpointConformanceTests(unittest.TestCase):
+    def test_likelihood_annotation_through_parser_and_consumer(self):
+        """Vary only the annotation on a fixed two-state observation table."""
+        source = (ROOT / "GNN/reflect-2.gnn.md").read_text(encoding="utf-8")
+        self.assertEqual(source.count("A=LikelihoodMapping"), 1)
+        local = consumer.load_ontology_bridge(str(ROOT / "GNN/act_inf_ontology_terms.json"))
+        verification = consumer.verify_ontology_pin()
+        self.assertTrue(verification["verified"], verification["errors"])
+        pinned, error = consumer.pinned_declared_index()
+        self.assertIsNone(error)
+        indices = {"local": consumer.declared_label_index(local), "pinned": pinned}
+
+        for label, status, identifier in (
+            ("LikelihoodMapping", "resolved", "term-likelihood"),
+            ("LikelihoodMatrix", "unresolved", None),
+            ("Likelihood Mapping", "not_declared", None),
+        ):
+            with self.subTest(label=label):
+                text = source.replace("A=LikelihoodMapping", f"A={label}")
+                result = MarkdownGNNParser().parse_string(text)
+                self.assertTrue(result.success, result.errors)
+                self.assertEqual((result.errors, result.warnings), ([], []))
+                annotations = [
+                    m.ontology_term for m in result.model.ontology_mappings if m.variable_name == "A"
+                ]
+                self.assertEqual(annotations, [label])
+                (table,) = [p.value for p in result.model.parameters if p.name == "A"]
+                self.assertEqual(table, [[0.75, 0.25], [0.25, 0.75]])
+                for name, index in indices.items():
+                    with self.subTest(bridge=name):
+                        resolution = consumer.resolve_declared_label(annotations[0], index)
+                        self.assertEqual(
+                            (resolution.status, resolution.identifier), (status, identifier)
+                        )
+
     def test_parsed_models_match_every_label_axis_and_joint_probability(self):
         labels = {
             "A": ("LikelihoodMapping", "term-likelihood"),
