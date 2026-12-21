@@ -87,6 +87,23 @@ discrete observation model can represent this law as a matrix. Only
 alias `Likelihood Mapping`. A model can supply a valid conditional table and
 still have a null identifier for `LikelihoodMatrix`.
 
+The [GNN v6.0.0 vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/act_inf_ontology_terms.json)
+gives both labels the same description. The bridge matches spellings.
+At model lookup time the [GNN resolver](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/bridge.py)
+folds case and looks up a declared label. It preserves spaces, so a source
+alias can be absent from the declared vocabulary.
+
+Run `./run.sh gnn` to repeat the [parser and resolver test](../../tests/gnn_midpoints.py).
+It holds the [two-state sensor](../../GNN/reflect-2.gnn.md) fixed and varies
+only the annotation in memory. The local bridge and GNN's pinned copy
+give these results.
+
+| Annotation | GNN lookup | Stable ID |
+| --- | --- | --- |
+| `A=LikelihoodMapping` | `resolved` | `term-likelihood` |
+| `A=LikelihoodMatrix` | `unresolved` | `null` |
+| `A=Likelihood Mapping` | `not_declared` | `null` |
+
 The following [gnn-models snapshot](https://github.com/ActiveInferenceInstitute/gnn-models/tree/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data)
 illustrates the distinction. Its records pin the
 [reviewed bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ad808b12d51ec990227d52c528f62db36dfd54bc/GNN/act_inf_ontology_terms.json)
@@ -108,6 +125,16 @@ the first axis. Every such column in these examples has nonnegative entries
 summing to one. The rectangular table makes the choice of axis visible.
 These checks establish properties of the supplied numbers. They do not
 decide whether the concept and its representation deserve a shared ID.
+
+For example, the [bistable model](https://github.com/ActiveInferenceInstitute/gnn-models/blob/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data/models/two_state_bistable.md)
+sets `A=LikelihoodMatrix`. With zero-based indices, column 0 gives
+`p(o | s=0) = (0.8, 0.2)`. Fixing observation 0 instead gives the
+likelihood across states in row 0. The two vectors happen to agree here
+because this table is symmetric. In the controlled observation example,
+column 0 is `(0.6, 0.3, 0.1)` and row 0 is `(0.6, 0.1)`. The likelihood
+need not sum to one across states. A continuous observation can have a
+likelihood density without a finite outcome table. A global alias would
+apply to every use of the label, regardless of the model's axes or domain.
 
 ## Preview one alias before a vocabulary review
 
