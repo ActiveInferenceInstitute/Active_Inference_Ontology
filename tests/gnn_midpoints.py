@@ -24,12 +24,17 @@ class MidpointConformanceTests(unittest.TestCase):
         self.assertTrue(verification["verified"], verification["errors"])
         pinned, error = consumer.pinned_declared_index()
         self.assertIsNone(error)
-        indices = {"local": consumer.declared_label_index(local), "pinned": pinned}
-
-        for label, status, identifier in (
-            ("LikelihoodMapping", "resolved", "term-likelihood"),
-            ("LikelihoodMatrix", "unresolved", None),
-            ("Likelihood Mapping", "not_declared", None),
+        current = consumer.declared_label_index(local)
+        # GNN v6.0.0 bundles the ontology bridge from before the Matrix alias.
+        resolved = ("resolved", "term-likelihood")
+        unresolved = ("unresolved", None)
+        absent = ("not_declared", None)
+        for label, local_result, pinned_result in (
+            ("LikelihoodMapping", resolved, resolved),
+            ("LikelihoodMatrix", resolved, unresolved),
+            ("LikelihoodMatrixModality0", unresolved, unresolved),
+            ("Likelihood Mapping", absent, absent),
+            ("Likelihood Matrix", absent, absent),
         ):
             with self.subTest(label=label):
                 text = source.replace("A=LikelihoodMapping", f"A={label}")
@@ -42,12 +47,12 @@ class MidpointConformanceTests(unittest.TestCase):
                 self.assertEqual(annotations, [label])
                 (table,) = [p.value for p in result.model.parameters if p.name == "A"]
                 self.assertEqual(table, [[0.75, 0.25], [0.25, 0.75]])
-                for name, index in indices.items():
+                for name, index, expected in (
+                    ("local", current, local_result), ("pinned", pinned, pinned_result),
+                ):
                     with self.subTest(bridge=name):
                         resolution = consumer.resolve_declared_label(annotations[0], index)
-                        self.assertEqual(
-                            (resolution.status, resolution.identifier), (status, identifier)
-                        )
+                        self.assertEqual((resolution.status, resolution.identifier), expected)
 
     def test_parsed_models_match_every_label_axis_and_joint_probability(self):
         labels = {

@@ -542,85 +542,73 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertTrue(all(target.startswith("term-") for target in mapping_targets))
         self.assertFalse(any(target.startswith("obo:") for target in mapping_targets))
 
-        # Review #54 records a difference in representation. Keep both
-        # outcomes explicit until a vocabulary change is approved.
-        self.assertEqual(
-            declared["LikelihoodMapping"],
-            {"status": "resolved", "id": "term-likelihood", "match": "normalized-label",
-             "ontologyTerm": "Likelihood"},
-        )
-        self.assertEqual(
-            declared["LikelihoodMatrix"],
-            {"status": "unresolved", "id": None, "match": None, "ontologyTerm": None},
-        )
-        for collision in (None, "term-likelihood", "term-transition"):
-            with self.subTest(second_occurrence=collision):
-                trial = self._trial_likelihood_alias(collision)
-                # Punctuation and whitespace fold away. Even two spellings
-                # on one record must prevent automatic resolution.
-                expected = dict(declared)
-                if collision is None:
-                    expected["LikelihoodMatrix"] = declared["LikelihoodMapping"]
-                self.assertEqual(trial["declared"], expected)
-                self.assertEqual(
-                    trial["counts"]["resolvedDeclaredLabels"],
-                    len(resolved) + (collision is None),
-                )
+        for label in ("LikelihoodMapping", "LikelihoodMatrix"):
+            self.assertEqual(
+                declared[label],
+                {"status": "resolved", "id": "term-likelihood", "match": "normalized-label",
+                 "ontologyTerm": "Likelihood"},
+            )
+        for modality in range(3):
+            self.assertEqual(declared[f"LikelihoodMatrixModality{modality}"]["status"], "unresolved")
 
-    def _trial_likelihood_alias(self, collision: str | None) -> dict:
-        """Generate an isolated bridge without writing to the release."""
+    def test_gnn_alias_preview_matches_isolated_regeneration(self) -> None:
+        """Replay the approved alias against a disposable copy of the previous vocabulary."""
+        current = ontology.read_json(self.paths["gnn_terms"])
         source = ontology.read_json(self.paths["source"])
-        terms = {term["id"]: term for term in source["terms"]}
-        terms["term-likelihood"]["aliases"].append("Likelihood Matrix")
-        if collision:
-            terms[collision]["aliases"].append("Likelihood-Matrix")
+        likelihood = next(t for t in source["terms"] if t["id"] == "term-likelihood")
+        self.assertIn("Likelihood Matrix", likelihood["aliases"])
+        likelihood["aliases"].remove("Likelihood Matrix")
+        out = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
-            paths = dict(self.paths, source=Path(tmp) / "source.json", export=Path(tmp) / "export.json")
+            paths = dict(self.paths, source=Path(tmp) / "source.json", export=Path(tmp) / "export.json",
+                         gnn_terms=Path(tmp) / "bridge.json")
             paths["source"].write_text(ontology.canonical_json(source), encoding="utf-8")
             export = ontology.build_export(source, self.config, paths["source"])
             paths["export"].write_text(ontology.canonical_json(export), encoding="utf-8")
-            return ontology.gnn_terms_document(source, self.config, paths)
-
-    def test_gnn_alias_preview_matches_isolated_regeneration(self) -> None:
-        """A review must describe exactly the bridge delta, with no release writes."""
-        original = ontology.read_json(self.paths["gnn_terms"])
-        watched = [self.paths[key] for key in ("source", "export", "gnn_terms", "gnn_declared_labels")]
-        before = [ontology.sha256(p) for p in watched]
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            self.assertEqual(preview_gnn_alias.main(["term-likelihood", "Likelihood Matrix"]), 0)
-        report = json.loads(out.getvalue())
+            original = ontology.gnn_terms_document(source, self.config, paths)
+            paths["gnn_terms"].write_text(ontology.canonical_json(original), encoding="utf-8")
+            watched = [paths[key] for key in ("source", "export", "gnn_terms", "gnn_declared_labels")]
+            before = [ontology.sha256(p) for p in watched]
+            with patch.object(preview_gnn_alias.ontology, "configured_paths", return_value=paths):
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(preview_gnn_alias.main(["term-likelihood", "Likelihood Matrix"]), 0)
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["basis"]["bridgeSha256"], ontology.sha256(paths["gnn_terms"]))
+            self.assertEqual([ontology.sha256(p) for p in watched], before)
         self.assertTrue(report["hypothetical"])
-        self.assertEqual(report["basis"]["bridgeSha256"], ontology.sha256(self.paths["gnn_terms"]))
         self.assertEqual(report["basis"]["declaredSha256"], ontology.sha256(self.paths["gnn_declared_labels"]))
         self.assertEqual(report["existingOccurrences"], [])
-        self.assertEqual([p["label"] for p in report["changes"]], ["LikelihoodMatrix"])
-        declared = dict(original["declared"])
-        for change in report["changes"]:
-            self.assertEqual(change["before"], declared[change["label"]])
-            declared[change["label"]] = change["after"]
-        trial = self._trial_likelihood_alias(None)
-        self.assertEqual(declared, trial["declared"])
-        self.assertEqual(report["resolvedAfter"], trial["counts"]["resolvedDeclaredLabels"])
-        self.assertEqual([ontology.sha256(p) for p in watched], before)
+        change, = report["changes"]
+        self.assertEqual(change["label"], "LikelihoodMatrix")
+        self.assertEqual(change["before"], original["declared"]["LikelihoodMatrix"])
+        self.assertEqual(change["before"]["status"], "unresolved")
+        self.assertIsNone(change["before"]["id"])
+        self.assertEqual(change["after"], original["declared"]["LikelihoodMapping"])
+        self.assertEqual(current["declared"], {**original["declared"], "LikelihoodMatrix": change["after"]})
+        self.assertEqual(report["resolvedAfter"], current["counts"]["resolvedDeclaredLabels"])
+        self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] + 1)
 
     def test_gnn_alias_preview_can_remove_unique_matches(self) -> None:
-        for term_id in ("term-likelihood", "term-transition"):
-            with self.subTest(term_id=term_id):
-                report = preview_gnn_alias.gnn_alias_preview(self.config, term_id, "Likelihood-Mapping")
-                self.assertEqual(len(report["existingOccurrences"]), 1)
-                self.assertEqual(report["existingOccurrences"][0]["id"], "term-likelihood")
-                change, = report["changes"]
-                self.assertEqual(change["label"], "LikelihoodMapping")
-                self.assertEqual(change["before"]["id"], "term-likelihood")
-                self.assertIsNone(change["after"]["id"])
-                self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] - 1)
+        # Even two spellings on the same record destroy uniqueness.
+        for alias in ("Likelihood-Mapping", "Likelihood-Matrix"):
+            for term_id in ("term-likelihood", "term-transition"):
+                with self.subTest(alias=alias, term_id=term_id):
+                    report = preview_gnn_alias.gnn_alias_preview(self.config, term_id, alias)
+                    self.assertEqual(report["existingOccurrences"],
+                                     [{"id": "term-likelihood", "name": alias.replace("-", " ")}])
+                    change, = report["changes"]
+                    self.assertEqual(change["label"], alias.replace("-", ""))
+                    self.assertEqual(change["before"]["id"], "term-likelihood")
+                    self.assertEqual(change["after"], {
+                        "status": "unresolved", "id": None, "match": None, "ontologyTerm": None,
+                    })
+                    self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] - 1)
 
     def test_gnn_alias_preview_distinguishes_no_effect_and_invalid_proposals(self) -> None:
         report = preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "UnusedCandidate")
         self.assertEqual(report["changes"], [])
         for target, alias in (("term-absent", "Sketch"), ("term-likelihood", "---"),
-                              ("term-likelihood", "Likelihood Mapping")):
+                              ("term-likelihood", "Likelihood Mapping"), ("term-likelihood", "Likelihood Matrix")):
             with self.subTest(target=target, alias=alias), self.assertRaises(preview_gnn_alias.ontology.OntologyError):
                 preview_gnn_alias.gnn_alias_preview(self.config, target, alias)
         with tempfile.TemporaryDirectory() as tmp:
@@ -628,7 +616,7 @@ class OntologyPipelineTests(unittest.TestCase):
             stale.write_text("{}\n", encoding="utf-8")
             with patch.object(preview_gnn_alias.ontology, "configured_paths", return_value=dict(self.paths, gnn_terms=stale)):
                 with self.assertRaisesRegex(preview_gnn_alias.ontology.OntologyError, "stale"):
-                    preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "Likelihood Matrix")
+                    preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "Likelihood-Matrix")
             self.assertEqual(stale.read_text(encoding="utf-8"), "{}\n")
 
     def test_gnn_terms_placeholder_uris_are_recorded_but_not_used(self) -> None:

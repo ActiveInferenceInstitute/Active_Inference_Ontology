@@ -80,9 +80,11 @@ The graph contains 238 directed edges of type `mentions` [@tbl:relations]. Reapp
 
 Under the maximal-span rule in [@eq:maximal-mentions], 172 edges remain. The variant removes 66 edges and changes the target sets of 24 of the 40 source records with prose. Core still receives 84 edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
-The GNN bridge resolves 15 of 64 declared labels under [@eq:gnn-match], with 49 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
+The GNN bridge resolves 16 of 64 declared labels under [@eq:gnn-match], with 48 unresolved. Under the baseline that retains punctuation and collapses whitespace, 8 labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
 
-[@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 7 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 49 under neither rule. The bridge reaches 14 distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
+[@fig:gnn-bridge] separates the 8 labels resolved by both rules from the 8 resolved by the bridge alone. In this vocabulary, 0 labels resolve only under the baseline and 48 under neither rule. The bridge reaches 14 distinct IDs. Two pairs share targets. `Preference` and `Preferences` map to `term-preference`. Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`.
+
+The likelihood aliases identify the conditional observation law across models. In a discrete model, column $s$ of the matrix gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous observation model can specify a density without a finite matrix. The shared ID alone tells a reader neither the array shape nor the order of its axes.
 
 ## A repeat reading distinguishes memory from independent noise
 
@@ -109,10 +111,10 @@ The historical entries in [@tbl:releases] and [@fig:release] identify earlier sp
 
 | Kind | Path | SHA-256 prefix |
 |---|---|---|
-| source | `ontology.source.json` | `5ce48583956e…` |
+| source | `ontology.source.json` | `d6649d873a11…` |
 | spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |
-| export | `ontology.json` | `7d1ef87d4f26…` |
-| site | `site/index.html` | `206efc2fb627…` |
+| export | `ontology.json` | `6b9539868d7d…` |
+| site | `site/index.html` | `d3fc63baa7bb…` |
 | schema | `schemas/source-v2.json` | `6c6bf6235c49…` |
 | schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |
 | schema | `schemas/manifest-v2.json` | `5797225849a5…` |
