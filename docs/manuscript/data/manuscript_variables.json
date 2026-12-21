@@ -11,15 +11,15 @@
   "EGO_OUTGOING_LABELS": "active, Agent, Generative Model, Hypothesis, Inference, Model, Policy, Temporal Depth",
   "FIGURE_ROOT": "../figures",
   "GFE_NATS": "0.823959",
-  "GNN_BRIDGE_ONLY_COUNT": 8,
+  "GNN_BRIDGE_ONLY_COUNT": 9,
   "GNN_CASEFOLD_ONLY_COUNT": 0,
   "GNN_CASEFOLD_RESOLVED_COUNT": 8,
   "GNN_DECLARED_COUNT": 64,
-  "GNN_NEITHER_COUNT": 48,
-  "GNN_RESOLVED_COUNT": 16,
+  "GNN_NEITHER_COUNT": 47,
+  "GNN_RESOLVED_COUNT": 17,
   "GNN_SHARED_COUNT": 8,
   "GNN_TARGET_COUNT": 14,
-  "GNN_UNRESOLVED_COUNT": 48,
+  "GNN_UNRESOLVED_COUNT": 47,
   "GRAPH_ISOLATED_COUNT": 301,
   "GRAPH_RECIPROCAL_PAIR_COUNT": 5,
   "GRAPH_SOURCE_COUNT": 40,
@@ -48,9 +48,9 @@
   "RELEASE_DATE": "2023-05-25",
   "RELEASE_LABEL": "May 25, 2023",
   "RELEASE_VERSION": "v5",
-  "SOURCE_SHA256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612",
+  "SOURCE_SHA256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03",
   "STATUS_COUNTS": "published=429",
-  "TABLE_ARTIFACTS": "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n| source | `ontology.source.json` | `d6649d873a11…` |\n| spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |\n| export | `ontology.json` | `6b9539868d7d…` |\n| site | `site/index.html` | `d3fc63baa7bb…` |\n| schema | `schemas/source-v2.json` | `6c6bf6235c49…` |\n| schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |\n| schema | `schemas/manifest-v2.json` | `5797225849a5…` |\n\n: Current-release artifact closure. {#tbl:artifacts}\n",
+  "TABLE_ARTIFACTS": "| Kind | Path | SHA-256 prefix |\n|---|---|---|\n| source | `ontology.source.json` | `d5f3b1fe58f7…` |\n| spreadsheet-export | `Ontology_v5_May_25_2023.csv` | `6d8c24975463…` |\n| export | `ontology.json` | `7e838bbbc440…` |\n| site | `site/index.html` | `1e2b57e4eea2…` |\n| schema | `schemas/source-v2.json` | `6c6bf6235c49…` |\n| schema | `schemas/export-v2.json` | `f6591a1a5c9c…` |\n| schema | `schemas/manifest-v2.json` | `5797225849a5…` |\n\n: Current-release artifact closure. {#tbl:artifacts}\n",
   "TABLE_COMPLETENESS": "| Field | Present | Missing | Coverage |\n|---|---:|---:|---:|\n| Tag | 74 | 355 | 17.2% |\n| Primary definition | 104 | 325 | 24.2% |\n| Correct example | 70 | 359 | 16.3% |\n| Incorrect example | 70 | 359 | 16.3% |\n| Connection text | 40 | 389 | 9.3% |\n\n: Field coverage in the source record model. {#tbl:completeness}\n",
   "TABLE_COVERAGE_BY_LIST": "| List | Terms | Tag | Primary def. | Correct ex. | Incorrect ex. | Connection text |\n|---|---:|---:|---:|---:|---:|---:|\n| Core | 64 | 64 | 64 | 64 | 64 | 36 |\n| Entailed | 73 | 0 | 6 | 0 | 0 | 0 |\n| Supplement | 292 | 10 | 34 | 6 | 6 | 4 |\n\n: Populated fields by curation list. {#tbl:coverage-by-list}\n",
   "TABLE_PROFILE": "| Measure | Value |\n|---|---:|\n| Terms | 429 |\n| Explicit relations | 238 |\n| Distinct tags | 8 |\n| Core terms | 64 |\n| Entailed terms | 73 |\n| Supplement terms | 292 |\n| Published terms | 429 |\n\n: Profile of the current ontology release. {#tbl:profile}\n",
@@ -62,10 +62,10 @@
   "TERM_COUNT": 429,
   "VFE_NATS": "0.693147",
   "analysis": {
-    "GNN_BRIDGE_ONLY_COUNT": 8,
+    "GNN_BRIDGE_ONLY_COUNT": 9,
     "GNN_CASEFOLD_ONLY_COUNT": 0,
     "GNN_CASEFOLD_RESOLVED_COUNT": 8,
-    "GNN_NEITHER_COUNT": 48,
+    "GNN_NEITHER_COUNT": 47,
     "GNN_SHARED_COUNT": 8,
     "GNN_TARGET_COUNT": 14,
     "LONGEST_MENTION_CHANGED_TERM_COUNT": 24,
@@ -115,7 +115,7 @@
       {
         "kind": "source",
         "path": "ontology.source.json",
-        "sha256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612"
+        "sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03"
       },
       {
         "kind": "spreadsheet-export",
@@ -125,12 +125,12 @@
       {
         "kind": "export",
         "path": "ontology.json",
-        "sha256": "6b9539868d7d5a4f8e47361dcb7635e2a0ef16ab43a7ea0000e5ed8824a1691c"
+        "sha256": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228"
       },
       {
         "kind": "site",
         "path": "site/index.html",
-        "sha256": "d3fc63baa7bb21f49634b94d308044853d52460d72e994e39304a91ef0ad0929"
+        "sha256": "1e2b57e4eea2736e4b716de1f58644c7bd29e2f67183a0a1b6202b79ee8e0200"
       },
       {
         "kind": "schema",
@@ -177,9 +177,9 @@
   },
   "gnn": {
     "declaredLabels": 64,
-    "resolvedDeclaredLabels": 16,
+    "resolvedDeclaredLabels": 17,
     "terms": 429,
-    "unresolvedDeclaredLabels": 48
+    "unresolvedDeclaredLabels": 47
   },
   "gnnMatches": {
     "Action": "term-action",
@@ -195,6 +195,7 @@
     "Preference": "term-preference",
     "Preferences": "term-preference",
     "Prior": "term-prior",
+    "PriorOverHiddenStates": "term-prior",
     "Time": "term-time",
     "TransitionMatrix": "term-transition",
     "VariationalFreeEnergy": "term-variational-free-energy"
@@ -317,7 +318,7 @@
   "source": {
     "path": "ontology.source.json",
     "schema": "active-inference-ontology/source/v2",
-    "sha256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612"
+    "sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03"
   },
   "statuses": {
     "deprecated": 0,

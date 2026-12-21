@@ -71,13 +71,18 @@ assert len(bridge) == printed["GNN_RESOLVED_COUNT"]
 assert len(declared) - len(bridge) == printed["GNN_UNRESOLVED_COUNT"]
 assert len(set(bridge.values())) == printed["GNN_TARGET_COUNT"]
 assert bridge["LikelihoodMapping"] == bridge["LikelihoodMatrix"] == "term-likelihood"
+assert bridge["Prior"] == bridge["PriorOverHiddenStates"] == "term-prior"
+assert "PriorOverHiddenStates" in groups["BRIDGE_ONLY"]
+assert {"PriorOverHiddenStatesFactor0", "PriorOverHiddenStatesFactor1",
+        "LogPreferenceVector", "PolicyVector", "PosteriorBelief"} <= groups["NEITHER"]
 print("distinct IDs", len(set(bridge.values())))
 ```
 
-Of 64 declarations, 8 match under both rules and 8 under the bridge alone.
-The remaining 48 match under neither. The 16 matches reach 14 distinct IDs.
-`Preference` and `Preferences` share `term-preference`, and the two likelihood
-labels share `term-likelihood`. These counts measure vocabulary coverage.
+Of 64 declarations, 8 match under both rules and 9 under the bridge alone.
+The remaining 47 match under neither. The 17 matches reach 14 distinct IDs.
+`Preference` and `Preferences` share `term-preference`. The two likelihood
+labels share `term-likelihood` and the two prior labels share `term-prior`.
+These counts measure vocabulary coverage.
 The [finite decision example](finite-decision-annotations.md) shows how to
 interpret a match in a model.
 
@@ -116,15 +121,67 @@ Both `unresolved` and `not_declared` have null IDs.
 | `A=Likelihood Mapping` | `not_declared` | `not_declared` |
 | `A=Likelihood Matrix` | `not_declared` | `not_declared` |
 
+## What does the prior ID identify?
+
+The [GNN vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/act_inf_ontology_terms.json)
+gives `Prior` and `PriorOverHiddenStates` the same description. Both describe
+a belief over hidden states before new evidence. The ontology's
+[`Prior` record](../../ontology.source.json) covers the broader Bayesian role.
+Adding its alias `Prior over Hidden States` changes one declaration globally.
+`PriorOverHiddenStates` now resolves to `term-prior` wherever it occurs.
+
+Keep the original annotation and identify the variable, state space, factor,
+level, time and conditioning information in the model. For example, the
+[two-state model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/input/gnn_files/discrete/two_state_bistable.md)
+assigns `(0.5, 0.5)` to both D and E. D supplies the initial state belief.
+E supplies the habit prior over actions. Equal values do not make the two
+variables interchangeable.
+
+In the [hierarchical model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/input/gnn_files/hierarchical/hierarchical_pomdp.md#L120-L141),
+`D_level1=PriorOverHiddenStates` labels a **derived** distribution. Initially
+the model averages the columns of `A_level2` with weights `D_level2`. At the
+next block it uses the predicted context weights for that block. Multiplying
+by a second independent copy of the lower prior would count the same
+information twice.
+
+The bridge builder folds case and removes spaces, so the spaced alias and
+`PriorOverHiddenStates` share the key `prioroverhiddenstates`. The final
+`s` matters. The GNN resolver looks up declared labels with case folding
+alone. The [parser and resolver test](../../tests/gnn_midpoints.py) checks
+each spelling with the same state probabilities and the same link from D to s.
+
+| Annotation | Local bridge | Bridge bundled with GNN v6.0.0 |
+| --- | --- | --- |
+| `D=Prior` | `term-prior` | `term-prior` |
+| `D=PriorOverHiddenStates` | `term-prior` | `unresolved` |
+| `D=prioroverhiddenstates` | `term-prior` | `unresolved` |
+| `D=PriorOverHiddenStatesFactor0` or `D=PriorOverHiddenStatesFactor1` | `unresolved` | `unresolved` |
+| `D=Prior over Hidden States` | `not_declared` | `not_declared` |
+| `D=PriorOverHiddenState` | `not_declared` | `not_declared` |
+| `D=PriorFactor0` | `not_declared` | `not_declared` |
+
 ## Which model annotations change?
 
 The following [gnn-models snapshot](https://github.com/ActiveInferenceInstitute/gnn-models/tree/881e26c4c7ce59e913391928ea7d8d5cb12bfed8/src/gnn_models/data)
 illustrates the distinction. Its records pin the
 [reviewed bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ad808b12d51ec990227d52c528f62db36dfd54bc/GNN/act_inf_ontology_terms.json)
 with SHA-256 `a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0`.
-All five annotations below are unresolved at that pin. Replaying the four
-sources with the local bridge changes only the three plain `LikelihoodMatrix`
-bindings. The modality suffixes remain significant.
+Replaying the four sources with the local bridge changes 6 of 42 bindings
+relative to that pin. The first three models each gain two IDs, one for
+`A=LikelihoodMatrix` and one for `D=PriorOverHiddenStates`. The likelihood
+IDs were already present before the prior alias. The other 36 bindings
+retain their results, including null IDs for `LogPreferenceVector` and
+`PolicyVector`.
+
+| Model | Initial state probabilities | Local result for the prior |
+| --- | --- | --- |
+| Two-state | (0.5, 0.5) | `term-prior` |
+| Simple MDP | (0.25, 0.25, 0.25, 0.25) | `term-prior` |
+| Controlled observation | (0.25, 0.75) | `term-prior` |
+| Factorized posterior | Four locations (0.25, 0.25, 0.25, 0.25) and two goals (0.6, 0.4) | `PriorFactor0` and `PriorFactor1` are `not_declared` |
+
+All five likelihood annotations below are unresolved at the stored pin.
+The modality suffixes remain significant.
 
 | Model record | Annotation | Shape, outcomes first | Conditional distributions | Local result |
 | --- | --- | --- | ---: | --- |
@@ -154,9 +211,12 @@ need not sum to one across states.
 ## Refresh a downstream pin
 
 GNN v6.0.0 and the model records above still use ontology commit
-`ad808b12d51ec990227d52c528f62db36dfd54bc`. To adopt the alias, use the
-published ontology commit that integrates the change. For the #54 change,
-the bridge SHA-256 is `1d1d6bf9e14721be094ab609380a78337ea564643df49628f769e39d2111d070`.
+`ad808b12d51ec990227d52c528f62db36dfd54bc`. To adopt both aliases, select
+a reviewed ontology release and its published commit containing both changes.
+The [likelihood integration](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/commit/88f0cd6464ca15765aee3fd3b7dcdeb9962156ec)
+has bridge SHA-256 `1d1d6bf9e14721be094ab609380a78337ea564643df49628f769e39d2111d070`.
+With the prior alias the bridge SHA-256 is
+`6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff`.
 Verify the digest at the selected revision. In GNN, copy its
 `GNN/act_inf_ontology_terms.json` byte for byte to
 `src/gnn/ontology/active_inference_ontology_terms.json`. Replacing only that
@@ -166,7 +226,7 @@ In [`ontology-pin.json`](https://github.com/ActiveInferenceInstitute/Generalized
 set `commit` to the selected revision and `sha256` to the copied file's
 digest. Take `sourceSha256` and `exportSha256` from the bridge's
 `source.sha256` and `export.sha256`. Update `provenanceNote` with the
-revision, previous pin and verified counts (16 resolved and 48 unresolved
+revision, previous pin and verified counts (17 resolved and 47 unresolved
 here). Run `python3 scripts/check_ontology_pin.py` and the resolver tests
 in GNN.
 
@@ -177,18 +237,20 @@ Existing records retain their original provenance until rebuilt.
 
 ## Preview one alias before a vocabulary review
 
-Run these independent proposals against the checked release. Both commands
+Run these independent proposals against the checked release. The commands
 print JSON to standard output and leave the source and exports untouched.
 
 ```bash
 python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood-Matrix"
 python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood-Mapping"
+python3 -m scripts.preview_gnn_alias term-prior "Prior-over-Hidden-States"
 ```
 
 | Proposed spelling | Existing occurrence | Changed label | Unique matches among 64 declarations |
 | --- | --- | --- | --- |
-| `Likelihood-Matrix` | `Likelihood Matrix` on the same term | `LikelihoodMatrix` loses its unique match | 16 → 15 |
-| `Likelihood-Mapping` | `Likelihood Mapping` on the same term | `LikelihoodMapping` loses its unique match | 16 → 15 |
+| `Likelihood-Matrix` | `Likelihood Matrix` on the same term | `LikelihoodMatrix` loses its unique match | 17 → 16 |
+| `Likelihood-Mapping` | `Likelihood Mapping` on the same term | `LikelihoodMapping` loses its unique match | 17 → 16 |
+| `Prior-over-Hidden-States` | `Prior over Hidden States` on the same term | `PriorOverHiddenStates` loses its unique match | 17 → 16 |
 
 Review `changes` for both the previous and proposed IDs. Inspect
 `existingOccurrences` even if the total is unchanged. A spelling can collide
@@ -199,6 +261,7 @@ comparison against the same files. The result covers declared labels only.
 Review model semantics and downstream pins separately before adoption.
 
 The [bridge tests](../../tests/test_ontology.py) remove `Likelihood Matrix`
-from a disposable copy and replay the addition against every declaration.
+and `Prior over Hidden States` separately from disposable copies and replay
+each addition against every declaration.
 They also check that a second normalized occurrence on either the same
 record or another record leaves the affected label unresolved.
