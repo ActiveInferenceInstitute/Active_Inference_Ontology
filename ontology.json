@@ -3784,7 +3784,7 @@
   "source": {
     "path": "ontology.source.json",
     "schema": "active-inference-ontology/source/v2",
-    "sha256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612"
+    "sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03"
   },
   "tags": [
     "Action",
@@ -4354,7 +4354,9 @@
       "term": "Prediction"
     },
     {
-      "aliases": [],
+      "aliases": [
+        "Prior over Hidden States"
+      ],
       "connectionsText": "In the Active Inference (Continuous state space formulation), the Prior is represented by a Stochastic State space equation which represents the Agent‘s belief about how the Hidden State in the environment change over time.",
       "definitions": {
         "primary": "The initial or preceding state of a Belief in Bayesian Inference, before Sensory Data (Observation or Evidence ) occurs.",

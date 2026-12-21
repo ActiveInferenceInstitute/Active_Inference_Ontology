@@ -551,13 +551,33 @@ class OntologyPipelineTests(unittest.TestCase):
         for modality in range(3):
             self.assertEqual(declared[f"LikelihoodMatrixModality{modality}"]["status"], "unresolved")
 
+        self.assertEqual(declared["Prior"]["id"], "term-prior")
+        self.assertEqual(declared["PriorOverHiddenStates"], declared["Prior"])
+        self.assertIn("Prior over Hidden States", source_ids["term-prior"]["aliases"])
+        for spelling in ("Prior over Hidden States", "PRIOR  OVER hidden states", "PriorOverHiddenStates"):
+            self.assertEqual(ontology.normalize_label(spelling), "prioroverhiddenstates")
+        # The final s is significant. Only the plural compound is declared.
+        self.assertEqual(ontology.normalize_label("Prior over Hidden State"), "prioroverhiddenstate")
+        self.assertNotIn("PriorOverHiddenState", declared)
+        for label in ("PriorOverHiddenStatesFactor0", "PriorOverHiddenStatesFactor1",
+                      "PosteriorBelief", "LogPreferenceVector", "PolicyVector"):
+            self.assertEqual(declared[label]["status"], "unresolved", label)
+
     def test_gnn_alias_preview_matches_isolated_regeneration(self) -> None:
-        """Replay the approved alias against a disposable copy of the previous vocabulary."""
+        """Remove one alias at a time and replay its exact effect on all declarations."""
+        for term_id, alias, label, control in (
+            ("term-likelihood", "Likelihood Matrix", "LikelihoodMatrix", "LikelihoodMapping"),
+            ("term-prior", "Prior over Hidden States", "PriorOverHiddenStates", "Prior"),
+        ):
+            with self.subTest(alias=alias):
+                self.check_alias_replay(term_id, alias, label, control)
+
+    def check_alias_replay(self, term_id: str, alias: str, label: str, control: str) -> None:
         current = ontology.read_json(self.paths["gnn_terms"])
         source = ontology.read_json(self.paths["source"])
-        likelihood = next(t for t in source["terms"] if t["id"] == "term-likelihood")
-        self.assertIn("Likelihood Matrix", likelihood["aliases"])
-        likelihood["aliases"].remove("Likelihood Matrix")
+        term = next(t for t in source["terms"] if t["id"] == term_id)
+        self.assertIn(alias, term["aliases"])
+        term["aliases"].remove(alias)
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp:
             paths = dict(self.paths, source=Path(tmp) / "source.json", export=Path(tmp) / "export.json",
@@ -571,7 +591,7 @@ class OntologyPipelineTests(unittest.TestCase):
             before = [ontology.sha256(p) for p in watched]
             with patch.object(preview_gnn_alias.ontology, "configured_paths", return_value=paths):
                 with contextlib.redirect_stdout(out):
-                    self.assertEqual(preview_gnn_alias.main(["term-likelihood", "Likelihood Matrix"]), 0)
+                    self.assertEqual(preview_gnn_alias.main([term_id, alias]), 0)
             report = json.loads(out.getvalue())
             self.assertEqual(report["basis"]["bridgeSha256"], ontology.sha256(paths["gnn_terms"]))
             self.assertEqual([ontology.sha256(p) for p in watched], before)
@@ -579,26 +599,31 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertEqual(report["basis"]["declaredSha256"], ontology.sha256(self.paths["gnn_declared_labels"]))
         self.assertEqual(report["existingOccurrences"], [])
         change, = report["changes"]
-        self.assertEqual(change["label"], "LikelihoodMatrix")
-        self.assertEqual(change["before"], original["declared"]["LikelihoodMatrix"])
+        self.assertEqual(change["label"], label)
+        self.assertEqual(change["before"], original["declared"][label])
         self.assertEqual(change["before"]["status"], "unresolved")
         self.assertIsNone(change["before"]["id"])
-        self.assertEqual(change["after"], original["declared"]["LikelihoodMapping"])
-        self.assertEqual(current["declared"], {**original["declared"], "LikelihoodMatrix": change["after"]})
+        self.assertEqual(change["after"], original["declared"][control])
+        self.assertEqual(change["after"]["id"], term_id)
+        self.assertEqual(current["declared"], {**original["declared"], label: change["after"]})
         self.assertEqual(report["resolvedAfter"], current["counts"]["resolvedDeclaredLabels"])
         self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] + 1)
 
     def test_gnn_alias_preview_can_remove_unique_matches(self) -> None:
         # Even two spellings on the same record destroy uniqueness.
-        for alias in ("Likelihood-Mapping", "Likelihood-Matrix"):
-            for term_id in ("term-likelihood", "term-transition"):
+        for owner, existing, alias, label in (
+            ("term-likelihood", "Likelihood Mapping", "Likelihood-Mapping", "LikelihoodMapping"),
+            ("term-likelihood", "Likelihood Matrix", "Likelihood-Matrix", "LikelihoodMatrix"),
+            ("term-prior", "Prior over Hidden States", "Prior-over-Hidden-States", "PriorOverHiddenStates"),
+        ):
+            for term_id in (owner, "term-transition"):
                 with self.subTest(alias=alias, term_id=term_id):
                     report = preview_gnn_alias.gnn_alias_preview(self.config, term_id, alias)
                     self.assertEqual(report["existingOccurrences"],
-                                     [{"id": "term-likelihood", "name": alias.replace("-", " ")}])
+                                     [{"id": owner, "name": existing}])
                     change, = report["changes"]
-                    self.assertEqual(change["label"], alias.replace("-", ""))
-                    self.assertEqual(change["before"]["id"], "term-likelihood")
+                    self.assertEqual(change["label"], label)
+                    self.assertEqual(change["before"]["id"], owner)
                     self.assertEqual(change["after"], {
                         "status": "unresolved", "id": None, "match": None, "ontologyTerm": None,
                     })
@@ -608,7 +633,8 @@ class OntologyPipelineTests(unittest.TestCase):
         report = preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "UnusedCandidate")
         self.assertEqual(report["changes"], [])
         for target, alias in (("term-absent", "Sketch"), ("term-likelihood", "---"),
-                              ("term-likelihood", "Likelihood Mapping"), ("term-likelihood", "Likelihood Matrix")):
+                              ("term-likelihood", "Likelihood Mapping"), ("term-likelihood", "Likelihood Matrix"),
+                              ("term-prior", "PRIOR over hidden states")):
             with self.subTest(target=target, alias=alias), self.assertRaises(preview_gnn_alias.ontology.OntologyError):
                 preview_gnn_alias.gnn_alias_preview(self.config, target, alias)
         with tempfile.TemporaryDirectory() as tmp:
