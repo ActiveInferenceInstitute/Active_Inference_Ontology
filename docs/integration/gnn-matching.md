@@ -154,16 +154,21 @@ need not sum to one across states.
 ## Refresh a downstream pin
 
 GNN v6.0.0 and the model records above still use ontology commit
-`ad808b12d51ec990227d52c528f62db36dfd54bc`. To adopt the alias, first select
-the reviewed ontology commit containing the change. For the #54 change,
+`ad808b12d51ec990227d52c528f62db36dfd54bc`. To adopt the alias, use the
+published ontology commit that integrates the change. For the #54 change,
 the bridge SHA-256 is `1d1d6bf9e14721be094ab609380a78337ea564643df49628f769e39d2111d070`.
 Verify the digest at the selected revision. In GNN, copy its
 `GNN/act_inf_ontology_terms.json` byte for byte to
-`src/gnn/ontology/active_inference_ontology_terms.json`. Update
-[`ontology-pin.json`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/ontology-pin.json)
-with that commit and the file's SHA-256. Take `sourceSha256` and
-`exportSha256` from the bridge's `source.sha256` and `export.sha256`.
-Verify the copy with `python3 scripts/check_ontology_pin.py` in GNN.
+`src/gnn/ontology/active_inference_ontology_terms.json`. Replacing only that
+file fails all three digest checks against the old pin.
+
+In [`ontology-pin.json`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/ontology-pin.json),
+set `commit` to the selected revision and `sha256` to the copied file's
+digest. Take `sourceSha256` and `exportSha256` from the bridge's
+`source.sha256` and `export.sha256`. Update `provenanceNote` with the
+revision, previous pin and verified counts (16 resolved and 48 unresolved
+here). Run `python3 scripts/check_ontology_pin.py` and the resolver tests
+in GNN.
 
 Then pin the verified GNN revision in gnn-models and regenerate the records
 from their original sources. Compare the label results above and refresh
