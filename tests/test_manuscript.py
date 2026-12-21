@@ -46,7 +46,8 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["RELEASE_DATE"], "2023-05-25")
         self.assertEqual(variables["MANUSCRIPT_DATE"], manuscript.read_edition()["date"])
         self.assertEqual(variables["MENTION_MISMATCH_COUNT"], 0)
-        self.assertEqual(variables["GNN_RESOLVED_COUNT"], 15)
+        self.assertEqual(variables["GNN_RESOLVED_COUNT"], 16)
+        self.assertEqual(variables["GNN_UNRESOLVED_COUNT"], 48)
         self.assertEqual(
             (variables["EGO_INCOMING_COUNT"], variables["EGO_OUTGOING_COUNT"], variables["EGO_NEIGHBOR_COUNT"]),
             (3, 8, 10),
@@ -54,11 +55,12 @@ class ManuscriptPipelineTests(unittest.TestCase):
         self.assertEqual(variables["LONGEST_MENTION_EDGE_COUNT"], 172)
         self.assertEqual(variables["GNN_CASEFOLD_RESOLVED_COUNT"], 8)
         counts = ("GNN_SHARED_COUNT", "GNN_BRIDGE_ONLY_COUNT", "GNN_CASEFOLD_ONLY_COUNT", "GNN_NEITHER_COUNT")
-        self.assertEqual([variables[key] for key in counts], [8, 7, 0, 49])
+        self.assertEqual([variables[key] for key in counts], [8, 8, 0, 48])
         self.assertEqual(sum(variables[key] for key in counts), variables["GNN_DECLARED_COUNT"])
         declared = json.loads(manuscript.GNN_BRIDGE.read_text(encoding="utf-8"))["declared"]
         ids = {label: row["id"] for label, row in declared.items() if row["status"] == "resolved"}
         self.assertEqual(ids["Preference"], ids["Preferences"])
+        self.assertEqual(ids["LikelihoodMapping"], ids["LikelihoodMatrix"])
         self.assertEqual(variables["GNN_TARGET_COUNT"], len(set(ids.values())))
         self.assertEqual(variables["GNN_TARGET_COUNT"], 14)
         # An additional alias can destroy uniqueness after spaces are stripped.
@@ -75,7 +77,7 @@ class ManuscriptPipelineTests(unittest.TestCase):
         stats = manuscript.load_local_program(manuscript.ANALYSIS_PROGRAM).analysis_variables(
             source, {"declared": declared},
         )
-        self.assertEqual([stats[key] for key in counts], [7, 7, 1, 49])
+        self.assertEqual([stats[key] for key in counts], [7, 8, 1, 48])
         self.assertEqual(variables["mixing"]["outgoing"], {"Core": 212, "Entailed": 0, "Supplement": 26})
         self.assertEqual(variables["mixing"]["incoming"], {"Core": 111, "Entailed": 48, "Supplement": 79})
         self.assertIn("| Incoming | 111 | 48 | 79 | 238 |", variables["TABLE_RELATION_MIXING"])
