@@ -55,6 +55,7 @@ claims:
   - id: claim-downstream-label-resolution
     claim: The downstream bridge resolves declared GNN labels only where normalization gives a unique matching label or alias.
     evidence:
+      - ontology.source.json
       - GNN/declared-labels.json
       - GNN/act_inf_ontology_terms.json
       - scripts/ontology.py

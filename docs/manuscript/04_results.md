@@ -42,7 +42,9 @@ Under the maximal-span rule in [@eq:maximal-mentions], {{LONGEST_MENTION_EDGE_CO
 
 The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. Under the baseline that retains punctuation and collapses whitespace, {{GNN_CASEFOLD_RESOLVED_COUNT}} labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
 
-[@fig:gnn-bridge] separates the {{GNN_SHARED_COUNT}} labels resolved by both rules from the {{GNN_BRIDGE_ONLY_COUNT}} resolved by the bridge alone. In this vocabulary, {{GNN_CASEFOLD_ONLY_COUNT}} labels resolve only under the baseline and {{GNN_NEITHER_COUNT}} under neither rule. The bridge reaches {{GNN_TARGET_COUNT}} distinct IDs because `Preference` and `Preferences` both map to `term-preference`. These counts measure lexical coverage. A join still requires interpretation in the model context.
+[@fig:gnn-bridge] separates the {{GNN_SHARED_COUNT}} labels resolved by both rules from the {{GNN_BRIDGE_ONLY_COUNT}} resolved by the bridge alone. In this vocabulary, {{GNN_CASEFOLD_ONLY_COUNT}} labels resolve only under the baseline and {{GNN_NEITHER_COUNT}} under neither rule. The bridge reaches {{GNN_TARGET_COUNT}} distinct IDs. Two pairs share targets. `Preference` and `Preferences` map to `term-preference`. Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`.
+
+The likelihood aliases identify the conditional observation law across models. In a discrete model, column $s$ of the matrix gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous observation model can specify a density without a finite matrix. The shared ID alone tells a reader neither the array shape nor the order of its axes.
 
 ## A repeat reading distinguishes memory from independent noise
 
