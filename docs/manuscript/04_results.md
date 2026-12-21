@@ -40,11 +40,13 @@ The graph contains {{RELATION_COUNT}} directed edges of type `mentions` [@tbl:re
 
 Under the maximal-span rule in [@eq:maximal-mentions], {{LONGEST_MENTION_EDGE_COUNT}} edges remain. The variant removes {{LONGEST_MENTION_REMOVED_COUNT}} edges and changes the target sets of {{LONGEST_MENTION_CHANGED_TERM_COUNT}} of the {{CONNECTION_TEXT_COUNT}} source records with prose. Core still receives {{LONGEST_MENTION_CORE_TARGET_COUNT}} edges, close to half the retained graph. In the Active Inference note, the variant drops `Model` because its match is contained within `Generative Model`. The published rule retains both hits.
 
-The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. Under the baseline that retains punctuation and collapses whitespace, {{GNN_CASEFOLD_RESOLVED_COUNT}} labels have a unique match. For example, the current bridge can match `TransitionMatrix` to the alias `Transition Matrix` after removing spaces.
+The GNN bridge resolves {{GNN_RESOLVED_COUNT}} of {{GNN_DECLARED_COUNT}} declared labels under [@eq:gnn-match], with {{GNN_UNRESOLVED_COUNT}} unresolved. The baseline resolves {{GNN_CASEFOLD_RESOLVED_COUNT}}. Removing spaces lets the bridge match `TransitionMatrix` to the alias `Transition Matrix`.
 
-[@fig:gnn-bridge] separates the {{GNN_SHARED_COUNT}} labels resolved by both rules from the {{GNN_BRIDGE_ONLY_COUNT}} resolved by the bridge alone. In this vocabulary, {{GNN_CASEFOLD_ONLY_COUNT}} labels resolve only under the baseline and {{GNN_NEITHER_COUNT}} under neither rule. The bridge reaches {{GNN_TARGET_COUNT}} distinct IDs. Two pairs share targets. `Preference` and `Preferences` map to `term-preference`. Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`.
+[@fig:gnn-bridge] shows {{GNN_SHARED_COUNT}} matches under both rules, {{GNN_BRIDGE_ONLY_COUNT}} under the bridge alone, {{GNN_CASEFOLD_ONLY_COUNT}} under the baseline alone and {{GNN_NEITHER_COUNT}} under neither. The bridge reaches {{GNN_TARGET_COUNT}} distinct IDs. Three pairs share targets. `Preference` and `Preferences` map to `term-preference`.
 
-The likelihood aliases identify the conditional observation law across models. In a discrete model, column $s$ of the matrix gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous observation model can specify a density without a finite matrix. The shared ID alone tells a reader neither the array shape nor the order of its axes.
+`Prior` and `PriorOverHiddenStates` map to `term-prior`. The model specifies the state space, factor, time and conditioning. Treating a prior derived from higher-level beliefs as an independent input would count those beliefs twice.
+
+Both `LikelihoodMapping` and `LikelihoodMatrix` map to `term-likelihood`. In a discrete model, column $s$ gives the distribution of outcomes given state $s$. Fixing the observed outcome selects a row and gives the likelihood across states. A continuous model can specify a density without a finite matrix. The ID alone leaves the array shape and axis order unspecified.
 
 ## A repeat reading distinguishes memory from independent noise
 

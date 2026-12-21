@@ -60,6 +60,8 @@ claims:
       - GNN/act_inf_ontology_terms.json
       - scripts/ontology.py
       - scripts/manuscript_analysis.py
+      - docs/integration/gnn-matching.md
+      - tests/gnn_midpoints.py
       - docs/manuscript/03_methods.md
       - docs/manuscript/00d_gnn_bridge.md
       - docs/manuscript/04_results.md
