@@ -144,7 +144,7 @@
         {
           "kind": "source",
           "path": "ontology.source.json",
-          "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59"
+          "sha256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612"
         },
         {
           "kind": "spreadsheet-export",
@@ -154,12 +154,12 @@
         {
           "kind": "export",
           "path": "ontology.json",
-          "sha256": "7d1ef87d4f26e06fc0ce9837ec212f6b09bcf3b9bcd7cbe261f929763533841f"
+          "sha256": "6b9539868d7d5a4f8e47361dcb7635e2a0ef16ab43a7ea0000e5ed8824a1691c"
         },
         {
           "kind": "site",
           "path": "site/index.html",
-          "sha256": "206efc2fb627bd5e80283de7f1f0556b6d2832fba68e7b13153cf21b0fa592c9"
+          "sha256": "d3fc63baa7bb21f49634b94d308044853d52460d72e994e39304a91ef0ad0929"
         },
         {
           "kind": "schema",

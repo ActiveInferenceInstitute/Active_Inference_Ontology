@@ -3784,7 +3784,7 @@
   "source": {
     "path": "ontology.source.json",
     "schema": "active-inference-ontology/source/v2",
-    "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59"
+    "sha256": "d6649d873a111740b2bf1ca964bdc075aaa7dbcbd0ed0bede1fd4dcca3169612"
   },
   "tags": [
     "Action",
@@ -9767,7 +9767,8 @@
     },
     {
       "aliases": [
-        "Likelihood Mapping"
+        "Likelihood Mapping",
+        "Likelihood Matrix"
       ],
       "connectionsText": null,
       "definitions": {

@@ -5976,7 +5976,8 @@
     },
     {
       "aliases": [
-        "Likelihood Mapping"
+        "Likelihood Mapping",
+        "Likelihood Matrix"
       ],
       "connectionsText": null,
       "definitions": {
