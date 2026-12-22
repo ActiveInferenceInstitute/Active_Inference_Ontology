@@ -1,6 +1,6 @@
 # DOWNLOAD
 
-Currently the virtual machine file can be downloaded by request to ActiveInference@gmail.com
+Currently the virtual machine file can be downloaded by request to blanket@activeinference.institute
 
 If you want to set up purely from scratch, obtain a Ubuntu 22.04 Server distribution, and run the commands in the text file:
 SigmaVM_Full_History.txt
