@@ -18,7 +18,7 @@ repo:
     A public, controlled vocabulary of Active Inference and Free Energy Principle
     concepts — each term with a tag, definitions, examples, and declared connections.
   default_branch: main
-  homepage: https://www.activeinference.org/home
+  homepage: https://activeinference.institute/
 
 institute:
   affiliation: institute        # institute | ecosystem
