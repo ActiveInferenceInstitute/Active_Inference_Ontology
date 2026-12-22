@@ -8,7 +8,7 @@ abstract: >-
   records, release-integrity manifests, and a generated manuscript.
 authors:
   - name: "Active Inference Institute"
-    website: "https://www.activeinference.org/home"
+    website: "https://activeinference.institute/"
 date-released: "2023-05-25"
 version: "v5"
 doi: "10.5281/zenodo.7972289"

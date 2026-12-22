@@ -5,6 +5,5 @@ ecosystem:
       relation: referenced-by
       note: Journal materials cite Active Inference Ontology terms.
   links:
-    website: https://www.activeinference.org/home
-    coda: https://coda.io/@active-inference-institute/active-inference-ontology-website
+    website: https://activeinference.institute/
     docs: docs/README.md
