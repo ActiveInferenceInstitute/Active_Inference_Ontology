@@ -95,7 +95,7 @@ declared spelling `LikelihoodMatrix` to `term-likelihood` in **every model**,
 regardless of variable name, dimensions or domain. Across all 64 declarations,
 only `LikelihoodMatrix` changed, from an unresolved entry with a null ID.
 
-The [GNN v6.0.0 vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/act_inf_ontology_terms.json)
+The [GNN v6.0.0 vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/src/gnn/ontology/act_inf_ontology_terms.json)
 describes both labels as a mapping from hidden states to observations. In
 a discrete model the matrix stores the conditional law `A[o,s] = p(o | s)`.
 For a fixed observation, the row gives the likelihood as a function of state.
@@ -104,7 +104,7 @@ density without any finite matrix. Check the representation, units and axes
 in each model before using its values.
 
 The bridge requires a unique normalized spelling for each match. Later,
-the [GNN resolver](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/bridge.py)
+the [GNN resolver](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/src/gnn/ontology/bridge.py)
 folds case but preserves spaces when looking up an annotation. A spaced
 source alias can therefore be absent from the declared vocabulary.
 
@@ -123,7 +123,7 @@ Both `unresolved` and `not_declared` have null IDs.
 
 ## What does the prior ID identify?
 
-The [GNN vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/act_inf_ontology_terms.json)
+The [GNN vocabulary](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/src/gnn/ontology/act_inf_ontology_terms.json)
 gives `Prior` and `PriorOverHiddenStates` the same description. Both describe
 a belief over hidden states before new evidence. The ontology's
 [`Prior` record](../../ontology.source.json) covers the broader Bayesian role.
@@ -132,12 +132,12 @@ Adding its alias `Prior over Hidden States` changes one declaration globally.
 
 Keep the original annotation and identify the variable, state space, factor,
 level, time and conditioning information in the model. For example, the
-[two-state model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/input/gnn_files/discrete/two_state_bistable.md)
+[two-state model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/input/gnn_files/discrete/two_state_bistable.md)
 assigns `(0.5, 0.5)` to both D and E. D supplies the initial state belief.
 E supplies the habit prior over actions. Equal values do not make the two
 variables interchangeable.
 
-In the [hierarchical model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/input/gnn_files/hierarchical/hierarchical_pomdp.md#L120-L141),
+In the [hierarchical model](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/input/gnn_files/hierarchical/hierarchical_pomdp.md#L120-L141),
 `D_level1=PriorOverHiddenStates` labels a **derived** distribution. Initially
 the model averages the columns of `A_level2` with weights `D_level2`. At the
 next block it uses the predicted context weights for that block. Multiplying
@@ -222,7 +222,7 @@ Verify the digest at the selected revision. In GNN, copy its
 `src/gnn/ontology/active_inference_ontology_terms.json`. Replacing only that
 file fails all three digest checks against the old pin.
 
-In [`ontology-pin.json`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/src/gnn/ontology/ontology-pin.json),
+In [`ontology-pin.json`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4/src/gnn/ontology/ontology-pin.json),
 set `commit` to the selected revision and `sha256` to the copied file's
 digest. Take `sourceSha256` and `exportSha256` from the bridge's
 `source.sha256` and `export.sha256`. Update `provenanceNote` with the

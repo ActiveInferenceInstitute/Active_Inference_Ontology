@@ -22,7 +22,7 @@ class FunctionalTests(unittest.TestCase):
                 [sys.executable, str(ROOT / "scripts/free_energy_example.py")], text=True
             )
         )
-        self.assertEqual(report["gnn_revision"], "574a43ed25670d52e1e6c0a8418ab25cb2f47041")
+        self.assertEqual(report["gnn_revision"], "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4")
         expected = {
             "VFE": ("term-variational-free-energy", "VariationalFreeEnergy"),
             "EFE": ("term-expected-free-energy", "ExpectedFreeEnergy"),
