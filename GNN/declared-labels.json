@@ -4,7 +4,7 @@
   "source": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "release": "v6.0.0",
-    "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+    "commit": "fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
     "path": "src/gnn/ontology/act_inf_ontology_terms.json",
     "sha256": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
     "auditedOn": "2026-12-06",
