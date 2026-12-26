@@ -6,42 +6,42 @@
     {
       "arm": "deps",
       "status": "pass",
-      "wall_seconds": 0.6
+      "wall_seconds": 0.74
     },
     {
       "arm": "lint",
       "status": "pass",
-      "wall_seconds": 0.1
+      "wall_seconds": 0.27
     },
     {
       "arm": "ontology",
       "status": "pass",
-      "wall_seconds": 1.17
+      "wall_seconds": 1.22
     },
     {
       "arm": "manuscript",
       "status": "pass",
-      "wall_seconds": 0.95
+      "wall_seconds": 1.19
     },
     {
       "arm": "full",
       "status": "pass",
-      "wall_seconds": 41.15
+      "wall_seconds": 47.46
     },
     {
       "arm": "docs",
       "status": "pass",
-      "wall_seconds": 0.72
+      "wall_seconds": 1.08
     },
     {
       "arm": "fast",
       "status": "pass",
-      "wall_seconds": 7.33
+      "wall_seconds": 9.33
     },
     {
       "arm": "gnn",
-      "status": "fail (1)",
-      "wall_seconds": 3.29
+      "status": "pass",
+      "wall_seconds": 17.47
     }
   ],
   "counts": {
@@ -53,7 +53,7 @@
     "bench": "measures the other arms; measuring itself is meaningless",
     "render": "needs the Pandoc/XeLaTeX/qpdf toolchain and rewrites publication bytes"
   },
-  "generated": "2026-12-26T05:46:40+00:00",
+  "generated": "2026-12-26T06:16:25+00:00",
   "host": {
     "machine": "arm64",
     "python": "3.12.16",
@@ -78,21 +78,21 @@ metadata block above and the tables below are written by that script, and
 `./run.sh docs` fails when the recorded arm list or counts drift from the
 repository.
 
-- Measured: 2026-12-26T05:46:40+00:00
+- Measured: 2026-12-26T06:16:25+00:00
 - Host: Darwin arm64, Python 3.12.16
 
 ## Arms
 
 | Arm | Public job | Wall time (s) | Result | Runs |
 | --- | --- | ---: | --- | --- |
-| `deps` | gate | 0.60 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
-| `lint` | gate | 0.10 | pass | `ruff check`, policy in `ruff.toml` |
-| `ontology` | gate | 1.17 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
-| `manuscript` | gate | 0.95 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
-| `full` | gate | 41.15 | pass | `python -m unittest discover -s tests -v` |
-| `docs` | gate | 0.72 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
-| `fast` | local | 7.33 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
-| `gnn` | gnn-conformance | 3.29 | fail (1) | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
+| `deps` | gate | 0.74 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
+| `lint` | gate | 0.27 | pass | `ruff check`, policy in `ruff.toml` |
+| `ontology` | gate | 1.22 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
+| `manuscript` | gate | 1.19 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
+| `full` | gate | 47.46 | pass | `python -m unittest discover -s tests -v` |
+| `docs` | gate | 1.08 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
+| `fast` | local | 9.33 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
+| `gnn` | gnn-conformance | 17.47 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
 
 Wall time is one run per arm on the host above, including the interpreter
 startup of each command in the arm. It is a measurement, not a budget.
