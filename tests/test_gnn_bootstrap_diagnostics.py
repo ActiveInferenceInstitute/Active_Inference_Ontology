@@ -41,6 +41,45 @@ class BootstrapDiagnosticTests(unittest.TestCase):
         self.assertIn("unsupported Python version", message)
         self.assertNotIn("could not install build dependencies", message)
 
+    def test_git_source_failure_uses_fixed_diagnostic(self) -> None:
+        fetch = "fatal: could not fetch inert-object-id from promisor remote\n"
+        checkout = "warning: Clone succeeded, but checkout failed.\n"
+        footer = (
+            "error: subprocess-exited-with-error\n"
+            "× git clone --filter=blob:none --quiet https://example.invalid/inert-repository "
+            "/inert/path did not run successfully.\n"
+            "│ exit code: 128\n"
+        )
+        for kind, stdout, stderr in (
+            ("reported failure", "stdout-label\n", fetch + checkout + footer),
+            ("fetch only", fetch, footer),
+            ("checkout only", "", checkout + footer),
+            ("pre-checkout failure", "", "fatal: repository 'inert-repository' not found\n" + footer),
+        ):
+            with self.subTest(kind=kind):
+                self.assertEqual(
+                    _pip_bootstrap_diagnostic(1, stdout, stderr),
+                    "installing the pinned GNN parser failed: pip exited with code 1; "
+                    "could not fetch or check out the Git source; "
+                    "check access to the pinned repository and revision",
+                )
+
+    def test_git_install_context_without_clone_failure_uses_fallback(self) -> None:
+        message = _pip_bootstrap_diagnostic(
+            1,
+            "Collecting inert-label @ git+https://example.invalid/inert-repository\n"
+            "Cloning https://example.invalid/inert-repository to /inert/path\n",
+            "Running command git clone --quiet https://example.invalid/inert-repository /inert/path\n"
+            "error: subprocess-exited-with-error\n"
+            "× Preparing metadata (pyproject.toml) did not run successfully.\n"
+            "│ exit code: 1\n",
+        )
+        self.assertEqual(
+            message,
+            "installing the pinned GNN parser failed: pip exited with code 1; "
+            "unclassified pip failure; check the pip environment and package index configuration",
+        )
+
     def test_unknown_and_empty_outputs_share_a_fixed_fallback(self) -> None:
         empty = _pip_bootstrap_diagnostic(2, "", "")
         unknown = _pip_bootstrap_diagnostic(2, "stdout-label\n", "stderr-label\n")

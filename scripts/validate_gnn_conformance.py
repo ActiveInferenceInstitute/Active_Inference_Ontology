@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from importlib import metadata, resources
@@ -66,6 +67,13 @@ def _pip_bootstrap_diagnostic(returncode: int, stdout: str, stderr: str) -> str:
         )
     ):
         detail = "could not install build dependencies; check their availability to pip"
+    elif any(
+        "clone succeeded, but checkout failed" in output
+        or ("fatal: could not fetch " in output and " from promisor remote" in output)
+        or re.search(r"(?m)^[ \t]*× git clone [^\r\n]+ did not run successfully\.[ \t]*\r?$", output)
+        for output in outputs
+    ):
+        detail = "could not fetch or check out the Git source; check access to the pinned repository and revision"
     else:
         detail = "unclassified pip failure; check the pip environment and package index configuration"
     return f"installing the pinned GNN parser failed: pip exited with code {returncode}; {detail}"
