@@ -5,7 +5,7 @@
   (PR #13, `6a9208c`); see Completed below.
   Hosted gates cannot execute in this organization (billing lock), so local arms are the only
   executed gate; see Open / deferred.
-- **Last reviewed:** 2026-12-06
+- **Last reviewed:** 2026-12-24
 
 > Convention note: this file is deliberately named `TO-DO.md` (hyphenated) so it does not
 > collide with the repository's `TODO.md`-absence gate in
@@ -336,6 +336,22 @@ manuscript gates pass on the canonical checks.
 - **Mention relations stay exact-phrase.** The owner declined options A/B in
   `docs/curation/future-curation-relations.md` (marked declined); the regression test
   `test_mention_relations_are_exact_word_boundary_and_conservative` is unchanged.
+
+## Tracked curator follow-ups
+
+These deferred decisions are tracked here with a stable worklog ID. File or attach
+a GitHub issue with the same ID when external tracking is possible. While hosted
+Actions is blocked, run and record `./run.sh all` before merging, regardless of
+whether the issue has been filed.
+
+| ID | Decision | Owner | Next action | Acceptance |
+| --- | --- | --- | --- | --- |
+| `CUR-001` | Alias-aware mention relations (Options A/B declined 2026-12-09) | Domain curator | Re-open only with a curator-approved provenance proposal | `./run.sh full` and `./run.sh manuscript` pass with recorded portable receipt |
+| `CUR-002` | Conservative exact-phrase extraction ceiling | Domain curator | Keep exact-phrase contract unless `CUR-001` is approved | `test_mention_relations_are_exact_word_boundary_and_conservative` passes |
+
+Portable manuscript checks stay enforced by `./run.sh manuscript`, which verifies
+stored hashes and render provenance with `MANUSCRIPT_PORTABLE_CHECK=1` off the
+reference toolchain, and by the portable figure tests in `./run.sh full`.
 
 ## Open / deferred
 

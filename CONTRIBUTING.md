@@ -74,8 +74,18 @@ python3 -m venv .venv
 ./run.sh deps
 ```
 
-Run the gates that cover your changes. Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
-record the local `./run.sh all` result in your pull request.
+Run the gates that cover your changes. Hosted GitHub Actions is currently
+unavailable for the organization, so the workflow does not run yet
+(`pull_request` and `push` triggers are configured for when it resumes);
+use a dedicated local checkout for the merge receipt:
+
+1. Check that `git status --porcelain` is empty and save the full commit ID
+   from `git rev-parse HEAD` before invoking `./run.sh all`.
+2. Capture the command's exit status immediately. Recheck the full commit ID
+   and clean status. Discard the run if either changed or could not be checked.
+3. Record the saved ID, command, exit status and cleanliness checks in the
+   pull request. Merge only if the exit status was zero and the candidate still
+   matches that ID. If the candidate changes, rerun from step 1.
 
 ```bash
 ./run.sh fast          # inner loop: source, export, manifest, sidecar contracts

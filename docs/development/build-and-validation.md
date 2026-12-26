@@ -66,8 +66,9 @@ Use `./run.sh all` after dependency setup to run the local acceptance suite.
 The [regression suite guide](../../tests/README.md) describes the test modules,
 and the [GNN conformance guide](../../.github/GNN.md) explains the pinned job.
 Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
-the local `./run.sh all` result is the acceptance evidence. Once hosted runs are available again,
-use workflow run results to establish hosted acceptance.
+the local `./run.sh all` result recorded on the pull request is the required merge evidence.
+The workflow keeps its `pull_request` and `push` triggers, so once hosted runs are available
+again workflow run results establish hosted acceptance.
 
 ## Validation coverage
 
