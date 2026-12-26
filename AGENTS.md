@@ -75,10 +75,12 @@ publication to the integration owner. The hosted workflow selects
 
 ## Merge gate
 
-Run `./run.sh all` locally from a clean checkout. Record the full commit ID
-from `git rev-parse HEAD`, command and outcome on the pull request. Before
-merging, match the passing receipt to the current candidate. If its commit ID
-changed, rerun the gate and record the new result. The workflow in
+In a dedicated checkout, confirm `git status --porcelain` is empty and save
+the full `git rev-parse HEAD` **before** running `./run.sh all`. Capture the
+exit status, then confirm HEAD is unchanged and the checkout is still clean.
+Record the saved ID, command, exit status and both checks on the pull request.
+Merge only a matching candidate with a clean, zero-exit receipt. Rerun the
+gate if the revision or checkout changed. The workflow in
 [`.github/workflows/ontology.yml`](.github/workflows/ontology.yml) is configured
 for `pull_request` and `push` to `main` and becomes the hosted gate once the
 organization's Actions availability is restored. The manuscript arm enforces the
