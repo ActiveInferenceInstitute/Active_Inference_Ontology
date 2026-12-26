@@ -591,7 +591,7 @@ class OntologyPipelineTests(unittest.TestCase):
             before = [ontology.sha256(p) for p in watched]
             with patch.object(preview_gnn_alias.ontology, "configured_paths", return_value=paths):
                 with contextlib.redirect_stdout(out):
-                    self.assertEqual(preview_gnn_alias.main([term_id, alias]), 0)
+                    self.assertEqual(preview_gnn_alias.main(["--protect-resolved", term_id, alias]), 0)
             report = json.loads(out.getvalue())
             self.assertEqual(report["basis"]["bridgeSha256"], ontology.sha256(paths["gnn_terms"]))
             self.assertEqual([ontology.sha256(p) for p in watched], before)
@@ -609,6 +609,15 @@ class OntologyPipelineTests(unittest.TestCase):
         self.assertEqual(report["resolvedAfter"], current["counts"]["resolvedDeclaredLabels"])
         self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] + 1)
 
+    def run_alias_preview_cli(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-m", "scripts.preview_gnn_alias", *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def test_gnn_alias_preview_can_remove_unique_matches(self) -> None:
         # Even two spellings on the same record destroy uniqueness.
         for owner, existing, alias, label in (
@@ -618,7 +627,12 @@ class OntologyPipelineTests(unittest.TestCase):
         ):
             for term_id in (owner, "term-transition"):
                 with self.subTest(alias=alias, term_id=term_id):
-                    report = preview_gnn_alias.gnn_alias_preview(self.config, term_id, alias)
+                    ordinary = self.run_alias_preview_cli(term_id, alias)
+                    guarded = self.run_alias_preview_cli("--protect-resolved", term_id, alias)
+                    self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
+                    self.assertEqual(guarded.returncode, 1, guarded.stderr)
+                    self.assertEqual(guarded.stdout, ordinary.stdout)
+                    report = json.loads(guarded.stdout)
                     self.assertEqual(report["existingOccurrences"],
                                      [{"id": owner, "name": existing}])
                     change, = report["changes"]
@@ -630,8 +644,13 @@ class OntologyPipelineTests(unittest.TestCase):
                     self.assertEqual(report["resolvedAfter"], report["resolvedBefore"] - 1)
 
     def test_gnn_alias_preview_distinguishes_no_effect_and_invalid_proposals(self) -> None:
-        report = preview_gnn_alias.gnn_alias_preview(self.config, "term-likelihood", "UnusedCandidate")
-        self.assertEqual(report["changes"], [])
+        guarded = self.run_alias_preview_cli("--protect-resolved", "term-likelihood", "UnusedCandidate")
+        self.assertEqual(guarded.returncode, 0, guarded.stderr)
+        self.assertEqual(json.loads(guarded.stdout)["changes"], [])
+        invalid = self.run_alias_preview_cli("--protect-resolved", "term-absent", "Sketch")
+        self.assertEqual(invalid.returncode, 2, invalid.stderr)
+        self.assertEqual(invalid.stdout, "")
+        self.assertIn("unknown term ID: term-absent", invalid.stderr)
         for target, alias in (("term-absent", "Sketch"), ("term-likelihood", "---"),
                               ("term-likelihood", "Likelihood Mapping"), ("term-likelihood", "Likelihood Matrix"),
                               ("term-prior", "PRIOR over hidden states")):

@@ -72,12 +72,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("term_id", help="stable ID of an existing term")
     parser.add_argument("alias", help="proposed additional spelling")
+    parser.add_argument(
+        "--protect-resolved",
+        action="store_true",
+        help="exit 1 if any resolved declaration loses its unique match or changes term ID",
+    )
     args = parser.parse_args(argv)
     try:
         report = gnn_alias_preview(ontology.load_config(), args.term_id, args.alias)
     except (ontology.OntologyError, OSError) as exc:
         parser.error(str(exc))
     print(ontology.canonical_json(report), end="")
+    if args.protect_resolved and any(
+        change["before"]["status"] == "resolved"
+        and (change["after"]["status"] != "resolved" or change["after"]["id"] != change["before"]["id"])
+        for change in report["changes"]
+    ):
+        return 1
     return 0
 
 

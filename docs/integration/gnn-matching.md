@@ -237,8 +237,9 @@ Existing records retain their original provenance until rebuilt.
 
 ## Preview one alias before a vocabulary review
 
-Run these independent proposals against the checked release. The commands
-print JSON to standard output and leave the source and exports untouched.
+Before editing the ontology source, preview each proposed alias against the
+checked release from the repository root. These commands print JSON to
+standard output and leave the source and exports untouched.
 
 ```bash
 python3 -m scripts.preview_gnn_alias term-likelihood "Likelihood-Matrix"
@@ -252,13 +253,28 @@ python3 -m scripts.preview_gnn_alias term-prior "Prior-over-Hidden-States"
 | `Likelihood-Mapping` | `Likelihood Mapping` on the same term | `LikelihoodMapping` loses its unique match | 17 → 16 |
 | `Prior-over-Hidden-States` | `Prior over Hidden States` on the same term | `PriorOverHiddenStates` loses its unique match | 17 → 16 |
 
+To make preservation of existing matches a pre-curation check, add
+`--protect-resolved`:
+
+```bash
+python3 -m scripts.preview_gnn_alias --protect-resolved term-likelihood "Likelihood-Matrix"
+```
+
+The flag prints the same complete JSON preview and exits `1` if any
+previously resolved declaration loses its unique mapping or changes term ID,
+regardless of the total number of matches. Otherwise it exits `0`, including
+when the proposal resolves a previously unresolved declaration without
+disrupting existing matches. Without the flag, any valid preview exits `0`.
+Invalid proposals or stale artifacts still exit `2`.
+
 Review `changes` for both the previous and proposed IDs. Inspect
 `existingOccurrences` even if the total is unchanged. A spelling can collide
 with an ontology name that the reviewed GNN vocabulary never declares.
-The preview rejects stale exports, an unknown target and proposals that
-violate the source rules. Its three input digests let reviewers repeat the
-comparison against the same files. The result covers declared labels only.
-Review model semantics and downstream pins separately before adoption.
+The three input digests let reviewers repeat the comparison against the
+same files. A passing check protects existing vocabulary mappings; it does
+not scientifically validate a proposed synonym or its use in a model.
+Review the term definitions, model semantics and downstream pins separately
+before adoption.
 
 The [bridge tests](../../tests/test_ontology.py) remove `Likelihood Matrix`
 and `Prior over Hidden States` separately from disposable copies and replay
