@@ -75,9 +75,10 @@ publication to the integration owner. The hosted workflow selects
 
 ## Merge gate
 
-Merges are gated on the exact commit being merged. Run `./run.sh all` locally and
-record the command and outcome on the pull request; do not merge without a
-passing recorded receipt. The workflow in
+Run `./run.sh all` locally from a clean checkout. Record the full commit ID
+from `git rev-parse HEAD`, command and outcome on the pull request. Before
+merging, match the passing receipt to the current candidate. If its commit ID
+changed, rerun the gate and record the new result. The workflow in
 [`.github/workflows/ontology.yml`](.github/workflows/ontology.yml) is configured
 for `pull_request` and `push` to `main` and becomes the hosted gate once the
 organization's Actions availability is restored. The manuscript arm enforces the
