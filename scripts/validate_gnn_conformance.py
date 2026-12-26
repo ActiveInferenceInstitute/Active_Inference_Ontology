@@ -49,6 +49,28 @@ def _read_json(path: Path) -> dict[str, Any]:
         raise ConformanceError(str(exc)) from exc
 
 
+def _pip_bootstrap_diagnostic(returncode: int, stdout: str, stderr: str) -> str:
+    """Classify pip failures without disclosing subprocess output."""
+    outputs = (stdout.lower(), stderr.lower())
+    # A Python incompatibility can itself cause the build dependency phase to fail.
+    if any("requires a different python" in output for output in outputs):
+        detail = "unsupported Python version; use an interpreter supported by the pinned parser and its build dependencies"
+    elif any(
+        marker in output
+        for output in outputs
+        for marker in (
+            "installing build dependencies: finished with status 'error'",
+            "pip subprocess to install build dependencies",
+            "failed to install build dependencies",
+            "when installing build dependencies",
+        )
+    ):
+        detail = "could not install build dependencies; check their availability to pip"
+    else:
+        detail = "unclassified pip failure; check the pip environment and package index configuration"
+    return f"installing the pinned GNN parser failed: pip exited with code {returncode}; {detail}"
+
+
 def install_pin(repository: str, revision: str) -> None:
     """Install the pinned parser revision into the active interpreter."""
 
@@ -71,10 +93,8 @@ def install_pin(repository: str, revision: str) -> None:
         check=False,
     )
     if result.returncode:
-        detail = (result.stderr or result.stdout).strip().splitlines()
         raise ConformanceError(
-            "installing the pinned GNN parser failed: "
-            + (detail[-1] if detail else "unknown error")
+            _pip_bootstrap_diagnostic(result.returncode, result.stdout, result.stderr)
         )
 
 
