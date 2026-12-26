@@ -17,8 +17,9 @@ name: Ontology
 # The manuscript arm checks the existing figures and per-format render provenance.
 # The development guide describes the optional cross-host PNG comparison setting.
 #
-# Hosted GitHub Actions is currently unavailable for the organization, so this workflow
-# does not run; the local acceptance gate is `./run.sh all`.
+# Hosted GitHub Actions is currently unavailable for the organization (billing lock),
+# so the required merge evidence is a recorded local `./run.sh all` run on the exact
+# commit. The pull_request and push triggers stay in place for when Actions resumes.
 
 on:
   pull_request:

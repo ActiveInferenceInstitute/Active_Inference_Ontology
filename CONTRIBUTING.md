@@ -74,8 +74,11 @@ python3 -m venv .venv
 ./run.sh deps
 ```
 
-Run the gates that cover your changes. Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
-record the local `./run.sh all` result in your pull request.
+Run the gates that cover your changes. Hosted GitHub Actions is currently
+unavailable for the organization, so the workflow does not run yet
+(`pull_request` and `push` triggers are configured for when it resumes);
+record the local `./run.sh all` command and result in your pull request as the
+merge receipt.
 
 ```bash
 ./run.sh fast          # inner loop: source, export, manifest, sidecar contracts

@@ -39,8 +39,9 @@ Orientation for AI agents and automation working in this repository.
 ## Commands (from the repository root)
 
 `run.sh` is the only definition of the gate commands; the public workflow calls the
-same arms. Hosted GitHub Actions is currently unavailable for the organization, so the workflow does not run;
-`./run.sh all` on a local checkout is the acceptance evidence.
+same arms. Hosted GitHub Actions is currently unavailable for the organization, so
+`./run.sh all` on a local checkout is the required acceptance evidence; record its
+outcome on the pull request.
 
 ```bash
 ./run.sh             # default: the fast inner-loop selection
@@ -71,6 +72,17 @@ still verifies their recorded hashes and render provenance. Render in an
 admitted disposable copy, preserve pre-existing artifact edits, and leave
 publication to the integration owner. The hosted workflow selects
 `ubuntu-24.04`.
+
+## Merge gate
+
+Merges are gated on the exact commit being merged. Run `./run.sh all` locally and
+record the command and outcome on the pull request; do not merge without a
+passing recorded receipt. The workflow in
+[`.github/workflows/ontology.yml`](.github/workflows/ontology.yml) is configured
+for `pull_request` and `push` to `main` and becomes the hosted gate once the
+organization's Actions availability is restored. The manuscript arm enforces the
+portable check (`MANUSCRIPT_PORTABLE_CHECK=1` off the reference toolchain) while
+still verifying stored asset hashes and render provenance.
 
 ## Conventions
 
