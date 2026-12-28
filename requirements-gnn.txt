@@ -4,4 +4,4 @@
 -r requirements-ci.txt
 psutil==7.2.2
 defusedxml==0.7.1
-PyYAML==6.0.4
+PyYAML==6.0.5
