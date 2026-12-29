@@ -88,6 +88,41 @@ The published `term-generalized-free-energy` remains available by ID.
 Lexical resolution supplies no formula. Two different labels such as
 `LikelihoodMapping` and `LikelihoodMatrix` can resolve to one ID.
 
+### Why a GNN checkout can resolve fewer labels
+
+The [current bridge](../../GNN/act_inf_ontology_terms.json) resolves 17
+of 64 labels. The copy bundled with the
+[GNN reader used by FEP_Formal](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/16188499178b1c6249eb16315900a8961108b850/src/gnn/ontology/ontology-pin.json)
+resolves 15. Two aliases explain the difference.
+
+| GNN label | Alias in the current source | Stable ID |
+| --- | --- | --- |
+| `LikelihoodMatrix` | Likelihood Matrix | `term-likelihood` |
+| `PriorOverHiddenStates` | Prior over Hidden States | `term-prior` |
+
+The reader records ontology commit
+`ad808b12d51ec990227d52c528f62db36dfd54bc`. Its export SHA-256 is
+`7d1ef87d4f26e06fc0ce9837ec212f6b09bcf3b9bcd7cbe261f929763533841f`.
+The bundled GNN table has SHA-256
+`a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0`.
+The [earlier files in this repository](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/tree/3e58b10a8abb5405944f0d97191ca76a965ab4d5)
+match the recorded source, export and table digests.
+
+From the prepared FEP_Formal checkout, point the optional reader check at
+GNN revision `16188499178b1c6249eb16315900a8961108b850`. This leaves the
+[ontology's parser pin](../../.github/gnn-pin.json) in place.
+
+```sh
+uv run --locked python specs/ontology-bridge/replay.py \
+  --ontology-root ../Active_Inference_Ontology \
+  --gnn-root ../Generalized_Notation_Notation
+```
+
+Inspect `live_check.reader.resolved_only_in_current`. The check compares
+all 429 projected term records and all 64 spellings. Removing only the
+two aliases in memory must reproduce both older document hashes. None
+of the placeholder URIs supplies a match.
+
 ## Replay the projection
 
 Each example uses a single policy of unit weight and one future step.
