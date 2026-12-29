@@ -8,13 +8,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Inexact, localcontext
 from fractions import Fraction as Q
 from pathlib import Path
 from unittest.mock import patch
 
 from scripts import formal_exchange as exchange
 from scripts import ontology
-from scripts.functional_projection import _power, project, project_channel
+from scripts.functional_projection import _matches_gap, _power, project, project_channel
 
 
 def log_units(certificate):
@@ -118,6 +119,39 @@ class GroupingTests(unittest.TestCase):
         )
         self.assertEqual(result["exact"]["fine"]["VFE"], {"ratio": str(2**1100), "denominator": 1})
         self.assertAlmostEqual(result["coarse"]["nats"]["VFE"], 1100 * math.log(2))
+
+    def test_small_evidence_does_not_mask_a_finite_gap(self):
+        # Conditioning on the first state costs log(11/7) more than
+        # conditioning on the single cell, independent of the evidence.
+        for bits in (24, 1100, 11823):
+            scale = 1 << bits
+            model = dict(
+                joint=(Q(7, scale), Q(4, scale)), recognition=(1, 0), prediction=(1, 0),
+                channel=((1,), (1,)), candidate=(1,), preference=(1,), grouping=((1,), (1,)),
+            )
+            with self.subTest(bits=bits), localcontext() as ctx:
+                ctx.prec = 4
+                ctx.traps[Inexact] = True
+                scores = project_channel(**model, exact=True)
+                self.assertEqual(ctx.prec, 4)
+                self.assertTrue(ctx.traps[Inexact])
+                self.assertEqual(project_channel(**model)["coarse_minus_fine"], scores["coarse_minus_fine"])
+                for key in ("VFE", "GFE"):
+                    values = scores["exact"]
+                    self.assertEqual(Q(values["fine"][key]["ratio"]), Q(scale, 7))
+                    self.assertEqual(Q(values["coarse"][key]["ratio"]), Q(scale, 11))
+                    self.assertEqual(values["coarse_minus_fine"][key], {"ratio": "7/11", "denominator": 1})
+                    self.assertAlmostEqual(scores["coarse_minus_fine"][key], math.log(7 / 11), delta=1e-15)
+
+    def test_gap_recheck_still_rejects_inconsistent_scores(self):
+        low, high = ((Q(1), Q(2)),), ((Q(1), Q(3)),)
+        fine, coarse, gap = math.log(2), math.log(3), math.log(1.5)
+        for i in range(3):
+            for error in (1e-8, math.inf, math.nan):
+                with self.subTest(field=i, error=error):
+                    values = [fine, coarse, gap]
+                    values[i] += error
+                    self.assertFalse(_matches_gap(*values, low, high))
 
     def test_binary_groupings_exhaustively(self):
         # A direct fit on states and a direct fit on cells need to agree

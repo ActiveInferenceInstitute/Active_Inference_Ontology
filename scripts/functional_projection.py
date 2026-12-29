@@ -6,6 +6,7 @@ docs/integration/functional-projection.md for the assumptions and identities.
 
 import json
 import math
+from decimal import Context, Decimal, localcontext
 from fractions import Fraction as Q
 
 from scripts import free_energy_example as energy
@@ -59,6 +60,29 @@ Terms = tuple[tuple[Q, Q], ...]
 
 def _nats(terms: Terms) -> float:
     return math.fsum(weight * _log(ratio) for weight, ratio in terms)
+
+
+def _matches_gap(fine, coarse, gap, fine_terms: Terms, coarse_terms: Terms) -> bool:
+    """Check the independently derived gap even when large common costs cancel."""
+    def close(x, y):
+        return math.isclose(x, y, rel_tol=1e-12, abs_tol=1e-12)
+
+    if not all(map(math.isfinite, (fine, coarse, gap))):
+        return False
+    if close(coarse - fine, gap):
+        return True
+
+    # Subtract before rounding either absolute score to binary64. Keep the
+    # original tolerance and check all three reported numbers independently.
+    with localcontext(Context(prec=50)):
+        def decimal(x):
+            return Decimal(x.numerator) / Decimal(x.denominator)
+
+        def score(terms):
+            return sum((decimal(w) * decimal(x).ln() for w, x in terms), Decimal(0))
+
+        low, high = score(fine_terms), score(coarse_terms)
+        return close(fine, float(low)) and close(coarse, float(high)) and close(gap, float(high - low))
 
 
 def _power(terms: Terms) -> dict:
@@ -216,8 +240,9 @@ def _project(joint, recognition, prediction, channel, candidate, preference, edg
     coarse = _scores(cj, cq, cr, pooled, b, coarse_costs)
     changes = {key: _nats(value) for key, value in terms.items()}
     for key, gap in changes.items():
-        measured = coarse["nats"][key] - fine["nats"][key]
-        if not math.isfinite(measured) or not math.isclose(measured, gap, rel_tol=1e-12, abs_tol=1e-12):
+        if not _matches_gap(
+            fine["nats"][key], coarse["nats"][key], gap, fine_costs[key], coarse_costs[key]
+        ):
             raise ArithmeticError(f"{key} failed the independent projection identity")
     result = {
         "preference": list(map(str, c)),

@@ -58,8 +58,16 @@ The [worked script](../../scripts/functional_projection.py) checks the
 normalizations exactly. It evaluates the [three costs](free-energy-functionals.md)
 in floating point, then independently calculates the changes from conditional
 divergences. Logarithms use rational numerators and denominators separately
-for extreme ratios. Very small weighted contributions can still round to
-zero in floating point. For small cases use the exact products below.
+for extreme ratios. Two large scores can share the same evidence cost.
+If subtracting their rounded values disagrees with the independent change,
+the checker recomputes the scores at 50 decimal digits, subtracts before
+rounding and checks all three values against the original tolerance.
+
+For example, take a joint slice $(7,4)/2^k$, recognition $(1,0)$ and a
+single cell. For every $k \ge 4$ the VFE change is $\log(7/11)$, even
+when the absolute scores exceed 8,000 nats. The reported numbers still use
+floating point. Very small weighted contributions can round to zero.
+For small cases use the exact products below.
 
 ## Read the exchange record
 
