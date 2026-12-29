@@ -34,10 +34,16 @@ verify the calculations and upstream files independently.
 
 ```sh
 uv run --locked fep-formal methods ontology term-epistemic-value
+uv run --locked fep-formal methods ontology --example overlap-asymmetric
 uv run --locked python specs/ontology-bridge/replay.py --ontology-root ../Active_Inference_Ontology
 ```
 
-The lookup works from an installed wheel without a sibling checkout.
+Both lookups work from a matching installed wheel without a sibling
+checkout. The example returns the input table, reconstructed lift, fine
+and grouped scores, and exact posterior masses. Inspect the second report
+in `overlap-asymmetric`. Its mass is $13/24$ and its posterior is
+$(3/13,6/13,4/13)$. The displayed reconstruction uses null on an empty
+cell to indicate that the chosen fallback cannot affect the calculation.
 The explicit live check reads the ontology owners as data. Successful
 comparison establishes agreement on this exchange. Native Lean checks
 and scientific interpretation each need separate review.
@@ -133,6 +139,32 @@ From the FEP_Formal checkout, `uv run --locked python -m specs.ontology-bridge.o
 computes separate fine and coarse candidates for each experiment.
 It checks their excess cost with rational products. This is an additional
 calculation on the same inputs. It leaves the exchanged candidates intact.
+
+### When the most probable policy changes
+
+FEP_Formal also compares `partition-mismatch` with `partition-posterior`
+as two policies with fixed recognition laws. This comparison adds a
+habit prior to the single-policy records. Both future optimization
+problems are identical at a given resolution, so the common minimum
+future cost cancels from the policy odds.
+
+At unit precision let $h$ be the first policy's prior mass. If its
+excess observed VFE is $\log k$, its posterior mass is
+$h/(h+k(1-h))$. The original scores are $\log 8$ and $\log 2$.
+After merging the first two states they are $\log 4$ and $\log 2$.
+Thus $k$ falls from 4 to 2. With $h=3/4$, the first policy goes
+from $3/7$ to $3/5$. The two modes differ strictly when
+$2/3<h<4/5$. At either endpoint one of the decisions is a tie.
+This comparison holds the recognition laws fixed throughout.
+
+The [regression test](../../tests/test_formal_exchange.py) verifies
+the ratios using integer powers of the exchanged certificates and
+checks all 61 prior settings used in the FEP_Formal mathematical map.
+The downstream theorem `FEP.GeneralizedInference.common_future_minimum`
+explains why the same calculation holds when each policy can choose
+its own future law.
+
+### Read the exact numbers
 
 Each `costs` block gives `fine`, `coarse`, `components` and
 `coarse_minus_fine`. A pair $(x,d)$ in fields `ratio` and `denominator`

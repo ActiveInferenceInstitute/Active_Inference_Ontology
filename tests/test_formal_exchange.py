@@ -178,6 +178,43 @@ class ExchangeTests(unittest.TestCase):
             math.log(9 / 8),
         )
 
+    def test_common_future_policy_odds_at_two_resolutions(self):
+        # Treat the two recorded recognition laws as fixed, distinct policy
+        # trials. The common optimized future cost cancels from the odds.
+        examples = self.data["examples"]
+        first, second = (examples[k] for k in ("partition-mismatch", "partition-posterior"))
+        self.assertEqual(
+            {k for k, v in first["inputs"].items() if v != second["inputs"][k]},
+            {"recognition"},
+        )
+        for level, penalty, selected in (("fine", 4, Q(3, 7)), ("coarse", 2, Q(3, 5))):
+            costs = [case["costs"][level]["VFE"] for case in (first, second)]
+            a, b = (Q(score["ratio"]) for score in costs)
+            m, n = (score["denominator"] for score in costs)
+            # exp(V_1 - V_2) = penalty without evaluating any logarithms.
+            self.assertEqual(a**n, Q(penalty) ** (m * n) * b**m)
+            for value in range(61):
+                prior = Q(value, 60)
+                weights = (prior / penalty, 1 - prior)
+                posterior = weights[0] / sum(weights)
+                with self.subTest(level=level, prior=prior):
+                    self.assertEqual(posterior > Q(1, 2), prior > Q(penalty, penalty + 1))
+                    self.assertEqual(posterior == Q(1, 2), prior == Q(penalty, penalty + 1))
+                    if prior == Q(3, 4):
+                        self.assertEqual(posterior, selected)
+
+    def test_selected_definitions_and_aliases_equal_the_release(self):
+        export = ontology.read_json(ontology.ROOT / "ontology.json")
+        rows = {term["id"]: term for term in export["terms"]}
+        self.assertEqual(self.data["terms"].keys(), set(exchange.TERM_IDS))
+        self.assertEqual(len(exchange.TERM_IDS), len(set(exchange.TERM_IDS)))
+        for key, record in self.data["terms"].items():
+            with self.subTest(term=key):
+                self.assertEqual(record["status"], "published")
+                self.assertEqual(record, {
+                    name: rows[key][name] for name in ("term", "aliases", "definitions", "status")
+                })
+
     def test_pin_requires_identifiable_version_and_vocabulary(self):
         pin = ontology.read_json(ontology.ROOT / ".github/gnn-pin.json")
         labels = ontology.read_json(ontology.ROOT / "GNN/declared-labels.json")["source"]
