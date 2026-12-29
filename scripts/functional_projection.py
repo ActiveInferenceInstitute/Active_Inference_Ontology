@@ -8,6 +8,7 @@ import json
 import math
 from decimal import Context, Decimal, localcontext
 from fractions import Fraction as Q
+from sys import float_info
 
 from scripts import free_energy_example as energy
 
@@ -25,9 +26,10 @@ def _law(values: Row, *, slice_mass: bool = False) -> Row:
 
 
 def _log(x: Q) -> float:
+    """Take one logarithm after forming a ratio in the normal float range."""
     if abs(x - 1) < Q(1, 2):
         return math.log1p(x - 1)
-    return math.log(x.numerator) - math.log(x.denominator)
+    return math.log(x)
 
 
 def _scores(joint, recognition, prediction, channel, candidate, costs):
@@ -58,7 +60,22 @@ def _sum_by(size, entries):
 Terms = tuple[tuple[Q, Q], ...]
 
 
+def _decimal_score(terms: Terms) -> Decimal:
+    def decimal(x):
+        return Decimal(x.numerator) / Decimal(x.denominator)
+
+    return sum((decimal(w) * decimal(x).ln() for w, x in terms), Decimal(0))
+
+
 def _nats(terms: Terms) -> float:
+    # When one ratio would overflow or become subnormal, keep the entire
+    # sum in the same precision. Large terms can cancel within a single gap.
+    if any(
+        not float_info.min <= x <= float_info.max or 0 < abs(w) < float_info.min
+        for w, x in terms
+    ):
+        with localcontext(Context(prec=50)):
+            return float(_decimal_score(terms))
     return math.fsum(weight * _log(ratio) for weight, ratio in terms)
 
 
@@ -75,13 +92,7 @@ def _matches_gap(fine, coarse, gap, fine_terms: Terms, coarse_terms: Terms) -> b
     # Subtract before rounding either absolute score to binary64. Keep the
     # original tolerance and check all three reported numbers independently.
     with localcontext(Context(prec=50)):
-        def decimal(x):
-            return Decimal(x.numerator) / Decimal(x.denominator)
-
-        def score(terms):
-            return sum((decimal(w) * decimal(x).ln() for w, x in terms), Decimal(0))
-
-        low, high = score(fine_terms), score(coarse_terms)
+        low, high = _decimal_score(fine_terms), _decimal_score(coarse_terms)
         return close(fine, float(low)) and close(coarse, float(high)) and close(gap, float(high - low))
 
 

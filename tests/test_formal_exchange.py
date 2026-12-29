@@ -143,6 +143,41 @@ class GroupingTests(unittest.TestCase):
                     self.assertEqual(values["coarse_minus_fine"][key], {"ratio": "7/11", "denominator": 1})
                     self.assertAlmostEqual(scores["coarse_minus_fine"][key], math.log(7 / 11), delta=1e-15)
 
+    def test_moderate_ratio_with_large_coprime_integers(self):
+        n = (1 << 11990) + 3
+        p = Q(n, 3 * n - 1)
+        scores = project_channel(
+            joint=(p, 1 - p), recognition=(1, 0), prediction=(1, 0),
+            channel=((1,), (1,)), candidate=(1,), preference=(1,), grouping=((1,), (1,)),
+            exact=True,
+        )
+        self.assertEqual(Q(scores["exact"]["coarse_minus_fine"]["VFE"]["ratio"]), p)
+        self.assertAlmostEqual(scores["coarse_minus_fine"]["VFE"], -math.log(3), delta=1e-15)
+
+    def test_tiny_weight_can_have_a_representable_weighted_log(self):
+        w = Q(1, 1 << 1076)
+        scores = project_channel(
+            joint=(w / (1 << 900), 1 - w), recognition=(w, 1 - w), prediction=(1, 0),
+            channel=((1,), (1,)), candidate=(1,), preference=(1,), grouping=((1,), (1,)),
+        )
+        expected = math.ldexp(900 * math.log(2), -1076)
+        self.assertEqual(float(w), 0)
+        self.assertGreater(expected, 0)
+        self.assertEqual(scores["fine"]["nats"]["VFE"], expected)
+
+    def test_large_observed_and_state_kl_losses_can_cancel(self):
+        # A state-independent cell label erases its entire candidate KL on
+        # expansion. The independent observed KL has the same large offset.
+        seen, label = Q(7, 1 << 11823), Q(11, 1 << 11823)
+        scores = project_channel(
+            joint=(seen, 1 - seen), recognition=(1, 0), prediction=(1, 0),
+            channel=((1,), (1,)), candidate=(1, 0), preference=(1,),
+            grouping=((label, 1 - label),) * 2,
+        )
+        parts = scores["within_cell_nats"]
+        self.assertGreater(min(parts["observed_kl"], parts["state_kl_loss"]), 8000)
+        self.assertAlmostEqual(scores["coarse_minus_fine"]["GFE"], math.log(7 / 11), delta=1e-15)
+
     def test_gap_recheck_still_rejects_inconsistent_scores(self):
         low, high = ((Q(1), Q(2)),), ((Q(1), Q(3)),)
         fine, coarse, gap = math.log(2), math.log(3), math.log(1.5)

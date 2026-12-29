@@ -57,10 +57,14 @@ entries for all masses, and a nonnegative integer cell index per fine state.
 The [worked script](../../scripts/functional_projection.py) checks the
 normalizations exactly. It evaluates the [three costs](free-energy-functionals.md)
 in floating point, then independently calculates the changes from conditional
-divergences. Logarithms use rational numerators and denominators separately
-for extreme ratios. Two large scores can share the same evidence cost.
-If subtracting their rounded values disagrees with the independent change,
-the checker recomputes the scores at 50 decimal digits, subtracts before
+divergences. For ordinary ratios the checker takes a single logarithm,
+even when the numerator and denominator have thousands of digits. If a
+positive ratio or nonzero weight falls outside the normal binary64 range,
+it evaluates the entire sum at 50 decimal digits before rounding.
+
+Two large scores can share the same evidence cost. If subtracting their
+rounded values disagrees with the independently derived change, the
+checker recomputes both scores at 50 decimal digits, subtracts before
 rounding and checks all three values against the original tolerance.
 
 For example, take a joint slice $(7,4)/2^k$, recognition $(1,0)$ and a
