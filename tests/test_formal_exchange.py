@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from scripts import formal_exchange as exchange
 from scripts import ontology
-from scripts.functional_projection import _matches_gap, _power, project, project_channel
+from scripts.functional_projection import _cost_terms, _power, project, project_channel
 
 
 def log_units(certificate):
@@ -123,7 +123,7 @@ class GroupingTests(unittest.TestCase):
     def test_small_evidence_does_not_mask_a_finite_gap(self):
         # Conditioning on the first state costs log(11/7) more than
         # conditioning on the single cell, independent of the evidence.
-        for bits in (24, 1100, 11823):
+        for bits in (24, 1100, 11823, 11825):
             scale = 1 << bits
             model = dict(
                 joint=(Q(7, scale), Q(4, scale)), recognition=(1, 0), prediction=(1, 0),
@@ -178,15 +178,71 @@ class GroupingTests(unittest.TestCase):
         self.assertGreater(min(parts["observed_kl"], parts["state_kl_loss"]), 8000)
         self.assertAlmostEqual(scores["coarse_minus_fine"]["GFE"], math.log(7 / 11), delta=1e-15)
 
-    def test_gap_recheck_still_rejects_inconsistent_scores(self):
-        low, high = ((Q(1), Q(2)),), ((Q(1), Q(3)),)
-        fine, coarse, gap = math.log(2), math.log(3), math.log(1.5)
-        for i in range(3):
-            for error in (1e-8, math.inf, math.nan):
-                with self.subTest(field=i, error=error):
-                    values = [fine, coarse, gap]
-                    values[i] += error
-                    self.assertFalse(_matches_gap(*values, low, high))
+    def test_opposing_losses_preserve_both_signs_and_an_exact_tie(self):
+        # The two KL losses are both near 699 nats. Their difference is
+        # log(t)/2 even when the two absolute scores round to the same float.
+        a, evidence = Q(1, 1 << 1008), Q(1, 1 << 4800)
+        for offset in (-Q(5, 10**14), Q(0), Q(5, 10**14)):
+            t = 1 + offset
+            model = dict(
+                joint=tuple(evidence * x for x in (a, a * t / 4, 1 - a - a * t / 4, 0)),
+                recognition=(Q(1, 2), Q(1, 2), 0, 0), prediction=(0, 0, 0, 1),
+                candidate=(1, 0), preference=(1,), grouping=((1, 0),) * 3 + ((a, 1 - a),),
+                channel=((1,),) * 4,
+            )
+            for exact in (False, True):
+                with self.subTest(offset=offset, exact=exact):
+                    r = project_channel(**model, exact=exact)
+                    delta = r["coarse_minus_fine"]["GFE"]
+                    self.assertTrue(math.isclose(delta, math.log1p(offset) / 2, rel_tol=1e-14))
+                    if exact:
+                        proof = r["exact"]["coarse_minus_fine"]["GFE"]
+                        self.assertEqual(Q(proof["ratio"]) ** 2, t ** proof["denominator"])
+
+    def test_nearby_laws_have_positive_kl_even_with_an_unused_tiny_cell(self):
+        w = Q(1, 1 << 1100)
+        for digits in (26, 55, 145, 160):
+            d = Q(1, 10**digits)
+            for exact in (False, True):
+                with self.subTest(digits=digits, exact=exact):
+                    r = project_channel(
+                        joint=((1 - d) / 4, (1 + d) / 4, Q(1, 2)),
+                        recognition=(Q(1, 4), Q(1, 4), Q(1, 2)),
+                        prediction=(1, 0, 0), candidate=(1, 0, 0), preference=(1,),
+                        grouping=((1, 0, 0), (1, 0, 0), (0, w, 1 - w)), channel=((1,),) * 3,
+                        exact=exact,
+                    )
+                    loss = r["within_cell_nats"]["observed_kl"]
+                    self.assertGreater(loss, 0)
+                    self.assertEqual(r["coarse_minus_fine"]["VFE"], -loss)
+                    # -log(1-d^2)/4 agrees with its leading term to binary64 accuracy here.
+                    self.assertTrue(math.isclose(loss, float(d * d / 4), rel_tol=1e-14))
+                    if exact:
+                        product = r["exact"]["components"]["observed_kl"]
+                        self.assertEqual(product, {"ratio": str(1 / (1 - d * d)), "denominator": 4})
+
+    def test_large_common_cost_cannot_hide_a_perturbed_score(self):
+        scale = 1 << 11825
+        model = dict(
+            joint=(Q(7, scale), Q(4, scale)), recognition=(1, 0), prediction=(1, 0),
+            channel=((1,), (1,)), candidate=(1,), preference=(1,), grouping=((1,), (1,)),
+        )
+
+        def shifted(*args):
+            terms = _cost_terms(*args)
+            if len(args[0]) == 2:
+                terms["VFE"] += ((Q(1), Q(10**9 + 1, 10**9)),)
+            return terms
+
+        with patch("scripts.functional_projection._cost_terms", side_effect=shifted):
+            for exact in (False, True):
+                with self.subTest(exact=exact), self.assertRaisesRegex(ArithmeticError, "identity"):
+                    project_channel(**model, exact=exact)
+
+    def test_certificate_must_encode_the_unrounded_log_sum(self):
+        with patch("scripts.functional_projection._power", return_value={"ratio": "3", "denominator": 1}):
+            with self.assertRaisesRegex(ArithmeticError, "certificate"):
+                project_channel(**self.models["overlap-blind"], exact=True)
 
     def test_binary_groupings_exhaustively(self):
         # A direct fit on states and a direct fit on cells need to agree

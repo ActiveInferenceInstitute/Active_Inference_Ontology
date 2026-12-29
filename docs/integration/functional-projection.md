@@ -56,22 +56,24 @@ entries for all masses, and a nonnegative integer cell index per fine state.
 
 The [worked script](../../scripts/functional_projection.py) checks the
 normalizations exactly. It evaluates the [three costs](free-energy-functionals.md)
-in floating point, then independently calculates the changes from conditional
-divergences. For ordinary ratios the checker takes a single logarithm,
-even when the numerator and denominator have thousands of digits. If a
-positive ratio or nonzero weight falls outside the normal binary64 range,
-it evaluates the entire sum at 50 decimal digits before rounding.
+at both resolutions and independently calculates the changes from
+conditional divergences. Each ratio is a rational number. Repeated ratios
+share one logarithm within a model.
 
-Two large scores can share the same evidence cost. If subtracting their
-rounded values disagrees with the independently derived change, the
-checker recomputes both scores at 50 decimal digits, subtracts before
-rounding and checks all three values against the original tolerance.
+The checker uses a local 360-digit decimal context. This leaves room for
+cancellation down to the smallest numbers a binary64 display can show.
+Before conversion to floats it compares the two ways of calculating
+each change with an absolute tolerance of $10^{-330}$ nats. With
+`exact=True` it also compares every unrounded sum with the logarithm of
+its rational product divided by the recorded denominator. These numerical
+checks complement the exact rational calculations.
 
 For example, take a joint slice $(7,4)/2^k$, recognition $(1,0)$ and a
 single cell. For every $k \ge 4$ the VFE change is $\log(7/11)$, even
-when the absolute scores exceed 8,000 nats. The reported numbers still use
-floating point. Very small weighted contributions can round to zero.
-For small cases use the exact products below.
+when the absolute scores exceed 8,000 nats. Read `coarse_minus_fine`
+directly. Subtracting the displayed absolute values can lose a small
+difference or even its sign. Values below the binary64 range can still
+round to zero. Use the exact products below to decide signs in small models.
 
 ## Read the exchange record
 

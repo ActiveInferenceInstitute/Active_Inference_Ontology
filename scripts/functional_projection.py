@@ -8,7 +8,6 @@ import json
 import math
 from decimal import Context, Decimal, localcontext
 from fractions import Fraction as Q
-from sys import float_info
 
 from scripts import free_energy_example as energy
 
@@ -25,21 +24,14 @@ def _law(values: Row, *, slice_mass: bool = False) -> Row:
     return tuple(map(Q, values))
 
 
-def _log(x: Q) -> float:
-    """Take one logarithm after forming a ratio in the normal float range."""
-    if abs(x - 1) < Q(1, 2):
-        return math.log1p(x - 1)
-    return math.log(x)
-
-
-def _scores(joint, recognition, prediction, channel, candidate, costs):
+def _scores(joint, recognition, prediction, channel, candidate, nats):
     return {
         "joint": list(map(str, joint)),
         "recognition": list(map(str, recognition)),
         "prediction": list(map(str, prediction)),
         "channel": [list(map(str, row)) for row in channel],
         "candidate": list(map(str, candidate)),
-        "nats": {name: _nats(value) for name, value in costs.items()},
+        "nats": nats,
     }
 
 
@@ -60,40 +52,58 @@ def _sum_by(size, entries):
 Terms = tuple[tuple[Q, Q], ...]
 
 
-def _decimal_score(terms: Terms) -> Decimal:
+# Binary64 reaches the 10^-324 decade. Keep guard digits beyond that
+# scale while forming log ratios and subtracting nearly equal scores.
+_WORK_DIGITS = 360
+_IDENTITY_TOLERANCE = Decimal("1e-330")
+
+
+def _evaluate(blocks: dict[str, dict[str, Terms]], *, exact: bool) -> tuple[dict, dict]:
+    """Evaluate the two descriptions independently and round only at the boundary."""
+    certificates = {}
+    if exact:
+        certificates = {
+            block: {name: _power(terms) for name, terms in entries.items()}
+            for block, entries in blocks.items()
+        }
+
     def decimal(x):
         return Decimal(x.numerator) / Decimal(x.denominator)
 
-    return sum((decimal(w) * decimal(x).ln() for w, x in terms), Decimal(0))
+    # Many comparisons share a ratio. Keep this cache local to one model.
+    logs = {Q(1): Decimal(0)}
 
+    def log(x):
+        if x not in logs:
+            logs[x] = decimal(x).ln()
+        return logs[x]
 
-def _nats(terms: Terms) -> float:
-    # When one ratio would overflow or become subnormal, keep the entire
-    # sum in the same precision. Large terms can cancel within a single gap.
-    if any(
-        not float_info.min <= x <= float_info.max or 0 < abs(w) < float_info.min
-        for w, x in terms
-    ):
-        with localcontext(Context(prec=50)):
-            return float(_decimal_score(terms))
-    return math.fsum(weight * _log(ratio) for weight, ratio in terms)
+    with localcontext(Context(prec=_WORK_DIGITS)):
+        values = {}
+        for block, entries in blocks.items():
+            values[block] = {}
+            for name, terms in entries.items():
+                score = sum((decimal(w) * log(x) for w, x in terms if w), Decimal(0))
+                if not score.is_finite():
+                    raise ArithmeticError(f"Nonfinite {block} {name}")
+                if block != "coarse_minus_fine" and score < -_IDENTITY_TOLERANCE:
+                    raise ArithmeticError(f"Negative {block} {name}")
+                if exact:
+                    proof = certificates[block][name]
+                    product = log(Q(proof["ratio"])) / proof["denominator"]
+                    if abs(score - product) > _IDENTITY_TOLERANCE:
+                        raise ArithmeticError(f"Inconsistent {block} {name} certificate")
+                values[block][name] = score
+        for name, gap in values["coarse_minus_fine"].items():
+            measured = values["coarse"][name] - values["fine"][name]
+            if abs(measured - gap) > _IDENTITY_TOLERANCE:
+                raise ArithmeticError(f"{name} failed the independent projection identity")
 
-
-def _matches_gap(fine, coarse, gap, fine_terms: Terms, coarse_terms: Terms) -> bool:
-    """Check the independently derived gap even when large common costs cancel."""
-    def close(x, y):
-        return math.isclose(x, y, rel_tol=1e-12, abs_tol=1e-12)
-
-    if not all(map(math.isfinite, (fine, coarse, gap))):
-        return False
-    if close(coarse - fine, gap):
-        return True
-
-    # Subtract before rounding either absolute score to binary64. Keep the
-    # original tolerance and check all three reported numbers independently.
-    with localcontext(Context(prec=50)):
-        low, high = _decimal_score(fine_terms), _decimal_score(coarse_terms)
-        return close(fine, float(low)) and close(coarse, float(high)) and close(gap, float(high - low))
+    displays = {
+        block: {name: float(value) or 0.0 for name, value in entries.items()}
+        for block, entries in values.items()
+    }
+    return displays, certificates
 
 
 def _power(terms: Terms) -> dict:
@@ -236,31 +246,21 @@ def _project(joint, recognition, prediction, channel, candidate, preference, edg
         "candidate_information": inferred,
         "state_kl_loss": state,
     }
-    fine_costs = _cost_terms(j, q, r, a, u, c)
-    coarse_costs = _cost_terms(cj, cq, cr, pooled, b, c)
-    certificates = {}
-    if exact:
-        for key, entries in (
-            ("fine", fine_costs),
-            ("coarse", coarse_costs),
-            ("components", components),
-            ("coarse_minus_fine", terms),
-        ):
-            certificates[key] = {name: _power(value) for name, value in entries.items()}
-    fine = _scores(j, q, r, a, u, fine_costs)
-    coarse = _scores(cj, cq, cr, pooled, b, coarse_costs)
-    changes = {key: _nats(value) for key, value in terms.items()}
-    for key, gap in changes.items():
-        if not _matches_gap(
-            fine["nats"][key], coarse["nats"][key], gap, fine_costs[key], coarse_costs[key]
-        ):
-            raise ArithmeticError(f"{key} failed the independent projection identity")
+    scores, certificates = _evaluate(
+        {
+            "fine": _cost_terms(j, q, r, a, u, c),
+            "coarse": _cost_terms(cj, cq, cr, pooled, b, c),
+            "components": components,
+            "coarse_minus_fine": terms,
+        },
+        exact=exact,
+    )
     result = {
         "preference": list(map(str, c)),
-        "fine": fine,
-        "coarse": coarse,
-        "within_cell_nats": {k: _nats(v) for k, v in components.items()},
-        "coarse_minus_fine": changes,
+        "fine": _scores(j, q, r, a, u, scores["fine"]),
+        "coarse": _scores(cj, cq, cr, pooled, b, scores["coarse"]),
+        "within_cell_nats": scores["components"],
+        "coarse_minus_fine": scores["coarse_minus_fine"],
     }
     if exact:
         result["exact"] = certificates
