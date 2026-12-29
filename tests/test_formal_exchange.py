@@ -138,6 +138,64 @@ class GroupingTests(unittest.TestCase):
                     delta, result["coarse"]["nats"][key] - result["fine"]["nats"][key]
                 )
 
+    def test_two_stochastic_groupings_agree_with_their_composite(self):
+        # In the asymmetric model the first prediction on cells is (3/8, 5/8).
+        # Split off an unused third cell, then send 1/5 of cell one to zero.
+        # The final prediction is (1/2, 1/2, 0). Conditional on final cell zero,
+        # the intermediate cell has law (3/4, 1/4, 0).
+        model = self.models["overlap-asymmetric"]
+        first = tuple((*row, 0) for row in model["grouping"])
+        second = ((1, 0, 0), (Q(1, 5), Q(4, 5), 0), (0, 0, 1))
+        composite = ((1, 0, 0), (Q(3, 5), Q(2, 5), 0), (Q(1, 5), Q(4, 5), 0))
+        for h in (Q(0), Q(1, 4), Q(1, 2), Q(1)):
+            candidate = (h, 1 - h, 0)
+            middle = (3 * h / 4, 1 - 3 * h / 4, 0)
+            inner = project_channel(**dict(model, grouping=first, candidate=middle), exact=True)
+            data = inner["coarse"]
+            outer = project_channel(
+                joint=tuple(map(Q, data["joint"])),
+                recognition=tuple(map(Q, data["recognition"])),
+                prediction=tuple(map(Q, data["prediction"])),
+                channel=tuple(tuple(map(Q, row)) for row in data["channel"]),
+                preference=model["preference"], grouping=second, candidate=candidate, exact=True,
+            )
+            direct = project_channel(**dict(model, grouping=composite, candidate=candidate), exact=True)
+            self.assertEqual(outer["coarse"]["prediction"], ["1/2", "1/2", "0"])
+            self.assertEqual(outer["fine"], data)
+            self.assertEqual(direct["fine"], inner["fine"])
+            self.assertEqual(direct["coarse"], outer["coarse"])
+            # Each component separately adds, including the state KL lost in
+            # the reverse experiment. Compare products without evaluating logs.
+            for block in ("components", "coarse_minus_fine"):
+                for key in direct["exact"][block]:
+                    with self.subTest(mass=h, block=block, key=key):
+                        terms = [x["exact"][block][key] for x in (inner, outer, direct)]
+                        scale = math.lcm(*(x["denominator"] for x in terms))
+                        left, right, total = (
+                            Q(x["ratio"]) ** (scale // x["denominator"]) for x in terms
+                        )
+                        self.assertEqual(left * right, total)
+
+    def test_asymmetric_certificates_survive_independent_axis_permutations(self):
+        model = self.models["overlap-asymmetric"]
+        original = project_channel(**model, exact=True)
+        orders = [tuple(itertools.permutations(range(n))) for n in (3, 2, 3)]
+        for states, cells, reports in itertools.product(*orders):
+            with self.subTest(states=states, cells=cells, reports=reports):
+                result = project_channel(
+                    **{key: tuple(model[key][i] for i in states)
+                       for key in ("joint", "recognition", "prediction")},
+                    candidate=tuple(model["candidate"][z] for z in cells),
+                    preference=tuple(model["preference"][y] for y in reports),
+                    grouping=tuple(tuple(model["grouping"][i][z] for z in cells) for i in states),
+                    channel=tuple(tuple(model["channel"][i][y] for y in reports) for i in states),
+                    exact=True,
+                )
+                self.assertEqual(result["exact"], original["exact"])
+                self.assertEqual(
+                    result["lift"], [[original["lift"][z][i] for i in states] for z in cells]
+                )
+
 
 class ExchangeTests(unittest.TestCase):
     @classmethod

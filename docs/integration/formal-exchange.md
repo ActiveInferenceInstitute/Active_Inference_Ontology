@@ -48,6 +48,26 @@ The explicit live check reads the ontology owners as data. Successful
 comparison establishes agreement on this exchange. Native Lean checks
 and scientific interpretation each need separate review.
 
+### Trace a term to the compiler evidence
+
+With the pinned Lean workspace already built in FEP_Formal, run these
+commands there. Choose a fresh path for the declaration audit.
+
+```sh
+uv run --locked python scripts/audit_formalisms.py --receipt output/ontology-audit.json
+uv run --locked python specs/ontology-bridge/replay.py \
+  --ontology-root ../Active_Inference_Ontology \
+  --formalism-audit output/ontology-audit.json
+```
+
+In the result, start at `formalism_audit.terms["term-policy"]`. Its role
+and scope describe the interpretation. Follow one of its exact declaration
+names, such as `FEP.GeneralizedInference.total_gap`, into
+`formalism_audit.declarations` to inspect the module and axioms.
+The first command runs Lean. The second checks the supplied receipt
+against the current formal sources and the reviewed assignments. A
+lexical match alone contributes no compiler evidence.
+
 ## What the exchange preserves
 
 `active-inference-ontology/formal-exchange/v1` contains a selection of
@@ -101,6 +121,25 @@ Both report laws survive pooling, so preference risk cancels in each
 difference. Changing $b$ changes the weights on $W$ and can also change
 state complexity. If expanding and reading the cell back recovers both
 $b$ and $t$, the middle GFE term vanishes.
+
+### Compose two groupings
+
+In `overlap-asymmetric` the two predicted cell masses are $3/8$ and $5/8$.
+Keep the first cell and move one fifth of the second to the first.
+Both final masses are $1/2$. Given the first final cell, the probabilities
+of the two intermediate cells are therefore $3/4$ and $1/4$. A final
+candidate $(h,1-h)$ lifts to $(3h/4,1-3h/4)$ at the intermediate stage.
+Using that same intermediate candidate on both sides of the comparison
+makes the two signed cost changes add to the direct change.
+
+The [composition test](../../tests/test_formal_exchange.py) checks this
+identity separately for each of the four conditional divergences and
+all three costs. It includes both point masses, the prediction, a
+nonuniform interior candidate and an unused cell. It clears denominators
+and compares rational products. The corresponding Lean statement for the
+two information terms is `FEP.StateResolution.within_cascade`. The same
+test module also checks every independent permutation of state, cell and
+report labels in the original asymmetric case.
 
 ### Controls to try
 
