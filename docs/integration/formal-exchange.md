@@ -28,10 +28,19 @@ checkout alongside this one, compare its pinned copy directly.
   ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
 ```
 
-The consumer owns the links to Lean declarations, their assumptions and
-the independent calculation. A successful comparison establishes agreement
-on this exchange. It cannot certify a Lean build or validate a scientific
-interpretation of an ontology definition.
+FEP_Formal owns the links to Lean declarations and their assumptions.
+From its prepared checkout, run the following commands to read a term and
+verify the calculations and upstream files independently.
+
+```sh
+uv run --locked fep-formal methods ontology term-epistemic-value
+uv run --locked python specs/ontology-bridge/replay.py --ontology-root ../Active_Inference_Ontology
+```
+
+The lookup works from an installed wheel without a sibling checkout.
+The explicit live check reads the ontology owners as data. Successful
+comparison establishes agreement on this exchange. Native Lean checks
+and scientific interpretation each need separate review.
 
 ## What the exchange preserves
 
@@ -41,6 +50,9 @@ aliases and both definition fields. Missing text stays null. The producer
 runs strict release validation and binds the input files and producer code
 by SHA-256. The [release manifest](../../releases.json) identifies v5.
 Changing a producer or updating an input requires downstream review.
+The [checkout rules](../../.gitattributes) preserve LF line endings for
+these owners. Even an otherwise equivalent JSON file with CRLF line endings
+fails the byte comparison.
 
 The `gnn.declared` object has one entry per [reviewed label](../../GNN/declared-labels.json).
 Use key membership before inspecting a value. `ExpectedFreeEnergy` and
@@ -112,6 +124,15 @@ projection changes nothing. Yet the **choice of candidate** matters.
 The normalized geometric mean $a=(1/3,2/3)$ minimizes the future cost,
 since $D(u\Vert r)+D(u\Vert c)=2D(u\Vert a)+\log(10/9)$.
 Replacing $a$ by the forecast would increase GFE by $\log(9/8)$.
+
+There is a practical distinction between identifying an optimum and
+computing it. In this example the direct update $x_{n+1,i}\propto r_i c_i/x_{n,i}$
+alternates between prediction and preferences. Taking the normalized
+geometric mean of the old and new laws gives the optimum in one step.
+From the FEP_Formal checkout, `uv run --locked python -m specs.ontology-bridge.optimize`
+computes separate fine and coarse candidates for each experiment.
+It checks their excess cost with rational products. This is an additional
+calculation on the same inputs. It leaves the exchanged candidates intact.
 
 Each `costs` block gives `fine`, `coarse`, `components` and
 `coarse_minus_fine`. A pair $(x,d)$ in fields `ratio` and `denominator`

@@ -1,0 +1,19 @@
+# Stable bytes for the v5 manifest and formal exchange on all checkouts.
+/ontology.source.json text eol=lf
+/ontology.json text eol=lf
+/ontology.toml text eol=lf
+/releases.json text eol=lf
+/Ontology_v5_May_25_2023.csv text eol=lf
+/site/index.html text eol=lf
+/schemas/source-v2.json text eol=lf
+/schemas/export-v2.json text eol=lf
+/schemas/manifest-v2.json text eol=lf
+/schemas/gnn-terms-v1.json text eol=lf
+/.github/gnn-pin.json text eol=lf
+/GNN/declared-labels.json text eol=lf
+/GNN/act_inf_ontology_terms.json text eol=lf
+/scripts/ontology.py text eol=lf
+/scripts/validate_gnn_conformance.py text eol=lf
+/scripts/free_energy_example.py text eol=lf
+/scripts/functional_projection.py text eol=lf
+/scripts/formal_exchange.py text eol=lf
