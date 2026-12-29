@@ -29,6 +29,7 @@ This index lists the topic pages and related repository references. The
 - [Delayed reports](integration/observable-evidence.md) checks policy identification when a recorder can hide refresh times.
 - [Approximate traces](integration/trace-approximation.md) compares native GNN models and a continuous sensor under feedback.
 - [Projecting three costs](integration/functional-projection.md) tests which scores change after grouping hidden states.
+- [Formal exchange](integration/formal-exchange.md) supplies exact rational cases, GNN binding states and provenance for independent replay in FEP_Formal.
 - [Adaptive measurements](integration/adaptive-experiments.md) bounds the gain from choosing controls after seeing a report.
 - [Control budgets](integration/control-budget.md) connects unequal prior odds to the number of available control sequences.
 - [Free energy functionals](integration/free-energy-functionals.md) distinguishes VFE, EFE and GFE with a numerical counterexample.

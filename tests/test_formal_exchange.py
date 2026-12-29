@@ -1,0 +1,223 @@
+"""Cross-check the portable rational examples without a downstream checkout."""
+
+import hashlib
+import itertools
+import json
+import math
+import subprocess
+import sys
+import tempfile
+import unittest
+from fractions import Fraction as Q
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import formal_exchange as exchange
+from scripts import ontology
+from scripts.functional_projection import _power, project, project_channel
+
+
+def log_units(certificate):
+    """Numerical cross-check only. Equality of products is tested separately."""
+    return math.log(Q(certificate["ratio"])) / certificate["denominator"]
+
+
+class GroupingTests(unittest.TestCase):
+    def setUp(self):
+        self.models = exchange.examples()
+
+    def test_exact_partition_signed_changes(self):
+        for name, past, future in (
+            ("partition-posterior", 0, Q(1, 4)),
+            ("partition-mismatch", -1, Q(-3, 4)),
+            ("partition-predictive", 0, Q(1, 2)),
+        ):
+            result = project_channel(**self.models[name], exact=True)
+            changes = result["exact"]["coarse_minus_fine"]
+            for key, exponent in (("VFE", past), ("EFE", Q(1, 2)), ("GFE", future)):
+                with self.subTest(model=name, cost=key):
+                    value = changes[key]
+                    power = exponent * value["denominator"]
+                    self.assertEqual(power, int(power))
+                    self.assertEqual(Q(value["ratio"]), Q(2) ** int(power))
+            self.assertEqual(result["within_cell_nats"]["state_kl_loss"], 0)
+            partition = dict(self.models[name], cells=(0, 0, 1))
+            del partition["grouping"]
+            old = project(**partition)
+            for key in ("fine", "coarse", "preference", "coarse_minus_fine"):
+                self.assertEqual(old[key], result[key])
+            self.assertNotIn("state_kl_loss", old["within_cell_nats"])
+            self.assertNotIn("exact", old)
+
+    def test_overlap_can_erase_state_complexity_even_with_a_blind_sensor(self):
+        for name, bits in (("overlap-blind", 0), ("overlap-revealing", 1)):
+            result = project_channel(**self.models[name], exact=True)
+            self.assertEqual(result["fine"]["candidate"], ["1/2", "1/2"])
+            self.assertEqual(result["coarse"]["candidate"], ["1", "0"])
+            parts = result["within_cell_nats"]
+            self.assertEqual(parts["observed_kl"], 0)
+            self.assertAlmostEqual(parts["state_kl_loss"], math.log(2))
+            self.assertAlmostEqual(parts["candidate_information"], bits * math.log(2))
+            self.assertAlmostEqual(result["coarse_minus_fine"]["GFE"], (bits + 1) * math.log(2))
+
+    def test_every_product_matches_absolute_costs_and_gaps(self):
+        for name, inputs in self.models.items():
+            result = project_channel(**inputs, exact=True)
+            for key, values in result["exact"].items():
+                scores = {
+                    "fine": result["fine"]["nats"],
+                    "coarse": result["coarse"]["nats"],
+                    "components": result["within_cell_nats"],
+                    "coarse_minus_fine": result["coarse_minus_fine"],
+                }[key]
+                self.assertEqual(scores.keys(), values.keys())
+                for field, product in values.items():
+                    with self.subTest(model=name, cost=key, field=field):
+                        self.assertGreaterEqual(product["denominator"], 1)
+                        self.assertGreater(Q(product["ratio"]), 0)
+                        self.assertAlmostEqual(log_units(product), scores[field], delta=1e-12)
+
+    def test_zero_prediction_and_unused_rows(self):
+        model = self.models["null-cell"]
+        result = project_channel(**model)
+        self.assertEqual(result["lift"], [["1", "0"], ["1", "0"]])
+        self.assertEqual(result["coarse"]["channel"], [["1", "0"], ["1", "0"]])
+        self.assertEqual(set(result["coarse_minus_fine"].values()), {0})
+        self.assertAlmostEqual(result["fine"]["nats"]["VFE"], math.log(3))
+        with self.assertRaisesRegex(ValueError, "Candidate"):
+            project_channel(**{**model, "candidate": (0, 1)})
+
+    def test_channel_and_cell_order_and_bad_masses(self):
+        model = self.models["partition-posterior"]
+        for change in (
+            {"grouping": tuple(zip(*model["grouping"]))},
+            {"grouping": ((1,),) * 3},
+            {"grouping": ((0, 0),) * 3},
+            {"grouping": ((-1, 2),) * 3},
+            {"grouping": ((False, 1),) * 3},
+            {"grouping": ((0.5, 0.5),) * 3},
+            {"channel": ((Q(1, 3),) * 3,) * 2},
+            {"channel": ((1,),) * 3},
+            {"joint": (0, 1, 0)},
+            {"preference": (1, 0)},
+            {"exact": 1},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                project_channel(**{**model, **change})
+
+    def test_exact_resource_guards(self):
+        with self.assertRaisesRegex(ValueError, "common denominator"):
+            _power(((Q(1, 1009), Q(2)), (Q(1, 1013), Q(3))))
+        with self.assertRaisesRegex(ValueError, "size bound"):
+            _power(((Q(1, 10000), Q(2)), (Q(1), Q(2))))
+
+    def test_log_of_small_evidence_does_not_round_to_log_zero(self):
+        result = project_channel(
+            joint=(Q(1, 2**1100),), recognition=(1,), prediction=(1,),
+            channel=((1,),), candidate=(1,), preference=(1,), grouping=((1,),), exact=True,
+        )
+        self.assertEqual(result["exact"]["fine"]["VFE"], {"ratio": str(2**1100), "denominator": 1})
+        self.assertAlmostEqual(result["coarse"]["nats"]["VFE"], 1100 * math.log(2))
+
+    def test_binary_groupings_exhaustively(self):
+        # A direct fit on states and a direct fit on cells need to agree
+        # with every component identity, including zeros and overlaps.
+        laws = ((1, 0), (Q(1, 2), Q(1, 2)), (0, 1))
+        template = self.models["overlap-revealing"]
+        for x, y, q, b, a in itertools.product(laws, repeat=5):
+            model = dict(template, grouping=(x, y), recognition=q, candidate=b, channel=(a, laws[2]))
+            if any(w and not (u or v) for w, u, v in zip(b, x, y, strict=True)):
+                with self.assertRaises(ValueError):
+                    project_channel(**model)
+                continue
+            result = project_channel(**model)
+            for value in result["within_cell_nats"].values():
+                self.assertGreaterEqual(value, -1e-14)
+            for key, delta in result["coarse_minus_fine"].items():
+                self.assertAlmostEqual(
+                    delta, result["coarse"]["nats"][key] - result["fine"]["nats"][key]
+                )
+
+
+class ExchangeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = exchange.exchange()
+
+    def test_binding_states_and_aliases(self):
+        labels = self.data["gnn"]["declared"]
+        self.assertNotIn("GeneralizedFreeEnergy", labels)
+        self.assertIn("ExpectedFreeEnergyPerPolicy", labels)
+        self.assertIsNone(labels["ExpectedFreeEnergyPerPolicy"])
+        self.assertEqual(labels["ExpectedFreeEnergy"], "term-expected-free-energy")
+        self.assertEqual(labels["VariationalFreeEnergy"], "term-variational-free-energy")
+        self.assertEqual(labels["LikelihoodMatrix"], labels["LikelihoodMapping"])
+        self.assertIsNone(self.data["terms"]["term-bayesian-surprise"]["definitions"]["primary"])
+        self.assertEqual(self.data["schema"], "active-inference-ontology/formal-exchange/v1")
+        for name, expected in self.data["owners_sha256"].items():
+            self.assertEqual(hashlib.sha256((ontology.ROOT / name).read_bytes()).hexdigest(), expected)
+
+    def test_mean_posterior_kl_is_not_surprisal(self):
+        rows = self.data["examples"]
+        blind = rows["overlap-blind"]
+        self.assertAlmostEqual(log_units(blind["costs"]["fine"]["VFE"]), math.log(2))
+        self.assertEqual(log_units(blind["posterior_gain"]["mean_kl"]), 0)
+        revealing = rows["overlap-revealing"]
+        self.assertAlmostEqual(log_units(revealing["posterior_gain"]["mean_kl"]), math.log(2))
+        unused = rows["null-cell"]["posterior_gain"]
+        self.assertEqual(unused["reports"][1], {"mass": "0", "posterior": None})
+        self.assertEqual(log_units(unused["mean_kl"]), 0)
+        middle = rows["overlap-asymmetric"]["posterior_gain"]["reports"][1]
+        self.assertEqual(middle, {"mass": "13/24", "posterior": ["3/13", "6/13", "4/13"]})
+
+    def test_revealing_candidate_improves_on_prediction(self):
+        scores = self.data["examples"]["revealing-optimum"]["costs"]["fine"]
+        self.assertAlmostEqual(log_units(scores["GFE"]), math.log(2) + math.log(10 / 9))
+        self.assertAlmostEqual(
+            log_units(scores["VFE"]) + log_units(scores["EFE"]) - log_units(scores["GFE"]),
+            math.log(9 / 8),
+        )
+
+    def test_pin_requires_identifiable_version_and_vocabulary(self):
+        pin = ontology.read_json(ontology.ROOT / ".github/gnn-pin.json")
+        labels = ontology.read_json(ontology.ROOT / "GNN/declared-labels.json")["source"]
+        self.assertIn("schemas/gnn-terms-v1.json", self.data["owners_sha256"])
+        for field in (None, "", " "):
+            with self.subTest(tag=field), self.assertRaises(ontology.OntologyError):
+                exchange._check_pin(dict(pin, tag=field), dict(labels, release=field))
+        with self.assertRaises(ontology.OntologyError):
+            exchange._check_pin(pin, dict(labels, path="other.json"))
+
+    def test_fails_closed_on_content_and_provenance_drift(self):
+        with patch.object(exchange, "_owners", side_effect=[{"a": "1"}, {"a": "2"}]):
+            with self.assertRaisesRegex(ontology.OntologyError, "changed"):
+                exchange.exchange()
+        read = ontology.read_json
+
+        def stale_pin(path):
+            result = read(path)
+            if path.name == "gnn-pin.json":
+                result["revision"] = "f" * 40
+            return result
+
+        with patch.object(ontology, "read_json", side_effect=stale_pin):
+            with self.assertRaisesRegex(ontology.OntologyError, "pin disagrees"):
+                exchange.exchange()
+        with patch.object(ontology, "load_and_validate", return_value=({}, {}, ["stale export"])):
+            with self.assertRaisesRegex(ontology.OntologyError, "stale export"):
+                exchange.exchange()
+
+    def test_cli_deterministic_no_floats_and_read_only_comparison(self):
+        cmd = [sys.executable, "-m", "scripts.formal_exchange"]
+        data = subprocess.check_output(cmd, cwd=ontology.ROOT)
+        self.assertEqual(data, ontology.canonical_json(self.data).encode())
+        self.assertEqual(json.loads(data, parse_float=self.fail), self.data)
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "exchange.json"
+            copy.write_bytes(data)
+            subprocess.run([*cmd, "--check", copy], cwd=ontology.ROOT, check=True)
+            copy.write_bytes(data + b" ")
+            bad = subprocess.run([*cmd, "--check", copy], cwd=ontology.ROOT, capture_output=True)
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn(b"stale", bad.stderr)
+            self.assertEqual(copy.read_bytes(), data + b" ")

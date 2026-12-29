@@ -9,8 +9,9 @@ import math
 from fractions import Fraction as Q
 
 from scripts import free_energy_example as energy
-from scripts.trace_approximation import grid
-from scripts.trace_equivalence import Matrix, Row
+
+Row = tuple[Q | int, ...]
+Matrix = tuple[Row, ...]
 
 
 def _law(values: Row, *, slice_mass: bool = False) -> Row:
@@ -23,21 +24,211 @@ def _law(values: Row, *, slice_mass: bool = False) -> Row:
 
 
 def _log(x: Q) -> float:
+    if abs(x - 1) < Q(1, 2):
+        return math.log1p(x - 1)
     return math.log(x.numerator) - math.log(x.denominator)
 
 
-def _scores(joint, recognition, prediction, channel, candidate, preference):
-    vfe = energy.variational(recognition, joint)
-    efe = energy.expected(prediction, channel, preference)
-    gfe = energy.generalized(vfe, candidate, prediction, channel, preference)
+def _scores(joint, recognition, prediction, channel, candidate, costs):
     return {
         "joint": list(map(str, joint)),
         "recognition": list(map(str, recognition)),
         "prediction": list(map(str, prediction)),
         "channel": [list(map(str, row)) for row in channel],
         "candidate": list(map(str, candidate)),
-        "nats": {"VFE": vfe, "EFE": efe, "GFE": gfe},
+        "nats": {name: _nats(value) for name, value in costs.items()},
     }
+
+
+def _push(law: Row, kernel: Matrix) -> Row:
+    """Marginalize a row-stochastic kernel with exact weights."""
+    return tuple(sum(w * p for w, p in zip(law, col, strict=True)) for col in zip(*kernel, strict=True))
+
+
+def _sum_by(size, entries):
+    """Sum an edge list without materializing a dense partition matrix."""
+    masses = [Q(0)] * size
+    for index, mass in entries:
+        masses[index] += mass
+    return tuple(masses)
+
+
+# A term is a weight and a positive ratio. It contributes weight * log(ratio).
+Terms = tuple[tuple[Q, Q], ...]
+
+
+def _nats(terms: Terms) -> float:
+    return math.fsum(weight * _log(ratio) for weight, ratio in terms)
+
+
+def _power(terms: Terms) -> dict:
+    """Encode a small exact example as log(product) / denominator.
+
+    Bound both the multiplier and product size before exponentiation. The
+    numerical interface works without this optional exact representation.
+    """
+    terms = tuple((w, x) for w, x in terms if w and x != 1)
+    scale = 1
+    for weight, _ in terms:
+        scale = math.lcm(scale, weight.denominator)
+        if scale > 1_000_000:
+            raise ValueError("Exact example has too large a common denominator")
+    product = Q(1)
+    remaining = 12_000
+    for weight, ratio in terms:
+        exponent = int(weight * scale)
+        remaining -= abs(exponent) * max(ratio.numerator.bit_length(), ratio.denominator.bit_length())
+        if remaining < 0:
+            raise ValueError("Exact example exceeds the product size bound")
+        product *= ratio ** exponent
+    return {"ratio": str(product), "denominator": scale}
+
+
+def _cost_terms(j, q, r, a, b, c):
+    """Express each absolute cost in natural-log units, preserving evidence."""
+    def divergence(law, ref):
+        return tuple((p, p / x) for p, x in zip(law, ref, strict=True) if p)
+
+    def future(law):
+        ambiguity = tuple(
+            (-w * p, p)
+            for w, row in zip(law, a, strict=True) if w
+            for p in row if p
+        )
+        return divergence(_push(law, a), c) + ambiguity
+
+    past = divergence(q, j)
+    return {"VFE": past, "EFE": future(r), "GFE": past + divergence(b, r) + future(b)}
+
+
+def project_channel(
+    *,
+    joint: Row,
+    recognition: Row,
+    prediction: Row,
+    channel: Matrix,
+    candidate: Row,
+    preference: Row,
+    grouping: Matrix,
+    exact: bool = False,
+) -> dict:
+    """Group via P(cell | state), using the predictive Bayes inverse to lift.
+
+    This also handles overlapping cells. A reverse step can then forget
+    which cell generated the state, contracting the state complexity.
+    Set exact=True for bounded rational products in natural-log units.
+    """
+    if type(exact) is not bool:
+        raise ValueError("exact must be a boolean")
+    group = tuple(map(_law, grouping))
+    if len(group) != len(prediction) or any(len(row) != len(candidate) for row in group):
+        raise ValueError("Match the grouping columns to the candidate cells")
+    edges = tuple(
+        (i, z, mass) for i, row in enumerate(group) for z, mass in enumerate(row) if mass
+    )
+    result, reverse = _project(
+        joint, recognition, prediction, channel, candidate, preference, edges, exact
+    )
+    result["grouping"] = [list(map(str, row)) for row in group]
+    lift = [["0"] * len(prediction) for _ in candidate]
+    for z, i, mass in reverse:
+        lift[z][i] = str(mass)
+    result["lift"] = lift
+    return result
+
+
+def _project(joint, recognition, prediction, channel, candidate, preference, edges, exact):
+    j = _law(joint, slice_mass=True)
+    q, r, b, c = map(_law, (recognition, prediction, candidate, preference))
+    a = tuple(map(_law, channel))
+    if not (len(j) == len(q) == len(r) == len(a)):
+        raise ValueError("Supply one row and one cell per state")
+    if any(len(row) != len(c) for row in a):
+        raise ValueError("Match the channel and preference alphabets")
+    if not all(c) or any(qi and not ji for qi, ji in zip(q, j, strict=True)):
+        raise ValueError("Positive preference and observed support required")
+
+    def group(law):
+        return _sum_by(len(b), ((z, law[i] * mass) for i, z, mass in edges))
+
+    cj, cq, cr = map(group, (j, q, r))
+    if any(weight and not mass for weight, mass in zip(b, cr, strict=True)):
+        raise ValueError("Candidate needs positive predicted mass on its support")
+    # Null cells use the original prediction as an explicit fallback. Neither
+    # the prediction nor a supported candidate can assign weight to that row.
+    lift = tuple(
+        (z, i, r[i] * mass / cr[z]) for i, z, mass in edges if r[i]
+    ) + tuple(
+        (z, i, mass) for z, total in enumerate(cr) if not total
+        for i, mass in enumerate(r) if mass
+    )
+
+    def expand(law):
+        return _sum_by(len(r), ((i, law[z] * mass) for z, i, mass in lift))
+
+    pooled = tuple(zip(*(
+        _sum_by(len(b), ((z, mass * a[i][y]) for z, i, mass in lift))
+        for y in range(len(c))
+    ), strict=True))
+    u = expand(b)
+    if expand(cr) != r or _push(b, pooled) != _push(u, a) or _push(cr, pooled) != _push(r, a):
+        raise ArithmeticError("Inconsistent Bayes lift or report marginal")
+
+    observed = tuple(
+        (q[i] * mass, q[i] * cj[z] / (j[i] * cq[z]))
+        for i, z, mass in edges if q[i]
+    )
+
+    def within(law: Row) -> Terms:
+        return tuple(
+            (law[z] * mass * p, p / pooled[z][y])
+            for z, i, mass in lift if law[z]
+            for y, p in enumerate(a[i]) if p
+        )
+
+    # KL(b || cr) - KL(u || r), expressed as conditional KL on the
+    # reverse experiment. No subtraction of almost equal KL scores.
+    state = tuple(
+        (b[z] * mass, b[z] * r[i] / (cr[z] * u[i]))
+        for z, i, mass in lift if b[z]
+    )
+    predictive, inferred = within(cr), within(b)
+    negative = tuple((-w, ratio) for w, ratio in observed)
+    terms = {"VFE": negative, "EFE": predictive, "GFE": inferred + state + negative}
+    components = {
+        "observed_kl": observed,
+        "predictive_information": predictive,
+        "candidate_information": inferred,
+        "state_kl_loss": state,
+    }
+    fine_costs = _cost_terms(j, q, r, a, u, c)
+    coarse_costs = _cost_terms(cj, cq, cr, pooled, b, c)
+    certificates = {}
+    if exact:
+        for key, entries in (
+            ("fine", fine_costs),
+            ("coarse", coarse_costs),
+            ("components", components),
+            ("coarse_minus_fine", terms),
+        ):
+            certificates[key] = {name: _power(value) for name, value in entries.items()}
+    fine = _scores(j, q, r, a, u, fine_costs)
+    coarse = _scores(cj, cq, cr, pooled, b, coarse_costs)
+    changes = {key: _nats(value) for key, value in terms.items()}
+    for key, gap in changes.items():
+        measured = coarse["nats"][key] - fine["nats"][key]
+        if not math.isfinite(measured) or not math.isclose(measured, gap, rel_tol=1e-12, abs_tol=1e-12):
+            raise ArithmeticError(f"{key} failed the independent projection identity")
+    result = {
+        "preference": list(map(str, c)),
+        "fine": fine,
+        "coarse": coarse,
+        "within_cell_nats": {k: _nats(v) for k, v in components.items()},
+        "coarse_minus_fine": changes,
+    }
+    if exact:
+        result["exact"] = certificates
+    return result, lift
 
 
 def project(
@@ -50,71 +241,26 @@ def project(
     preference: Row,
     cells: tuple[int, ...],
 ) -> dict:
-    """Evaluate both models and independently reconstruct each signed change.
-
-    The candidate is a law on coarse cells. On each cell lift it using the
-    predicted conditional state law. Channel rows describe future outcomes.
-    """
-    j = _law(joint, slice_mass=True)
-    q, r, v, c = map(_law, (recognition, prediction, candidate, preference))
-    a = tuple(map(_law, channel))
-    if not (len(j) == len(q) == len(r) == len(a) == len(cells)):
-        raise ValueError("Supply one row and one cell per state")
-    if any(len(row) != len(c) for row in a):
-        raise ValueError("Match the channel and preference alphabets")
-    if any(type(z) is not int for z in cells) or set(cells) != set(range(len(v))):
+    """Use a partition and preserve the original v1 report shape."""
+    if any(type(z) is not int for z in cells) or set(cells) != set(range(len(candidate))):
         raise ValueError("Use every candidate index as a cell")
-    if not all(r) or not all(c) or any(qi and not ji for qi, ji in zip(q, j)):
-        raise ValueError("Positive prediction, preference and observed support required")
-
-    groups = [[i for i, label in enumerate(cells) if label == z] for z in range(len(v))]
-
-    def group(row):
-        return tuple(sum(row[i] for i in g) for g in groups)
-
-    coarse_j, coarse_q, coarse_r = map(group, (j, q, r))
-    pooled = tuple(
-        tuple(sum(r[i] * a[i][y] for i in g) / coarse_r[z] for y in range(len(c)))
-        for z, g in enumerate(groups)
+    if len(cells) != len(prediction):
+        raise ValueError("Supply one row and one cell per state")
+    if not all(prediction):
+        raise ValueError("Positive prediction required")
+    edges = tuple((i, label, Q(1)) for i, label in enumerate(cells))
+    result, _ = _project(
+        joint, recognition, prediction, channel, candidate, preference, edges, False
     )
-    u = tuple(v[z] * r[i] / coarse_r[z] for i, z in enumerate(cells))
-    fine = _scores(j, q, r, a, u, c)
-    coarse = _scores(coarse_j, coarse_q, coarse_r, pooled, v, c)
-    observed = math.fsum(
-        q[i] * _log(q[i] * coarse_j[z] / (j[i] * coarse_q[z])) for i, z in enumerate(cells) if q[i]
-    )
-
-    def lost(law):
-        return math.fsum(
-            law[i] * p * _log(p / pooled[z][y])
-            for i, z in enumerate(cells)
-            for y, p in enumerate(a[i])
-            if p
-        )
-
-    predictive = lost(r)
-    inferred = lost(u)
-    changes = {"VFE": -observed, "EFE": predictive, "GFE": inferred - observed}
-    for key, gap in changes.items():
-        measured = coarse["nats"][key] - fine["nats"][key]
-        if not math.isfinite(measured) or not math.isclose(measured, gap, abs_tol=1e-12):
-            raise ArithmeticError(f"{key} failed the independent projection identity")
-    return {
-        "cells": list(cells),
-        "preference": list(map(str, c)),
-        "fine": fine,
-        "coarse": coarse,
-        "within_cell_nats": {
-            "observed_kl": observed,
-            "predictive_information": predictive,
-            "candidate_information": inferred,
-        },
-        "coarse_minus_fine": changes,
-    }
+    if result["within_cell_nats"].pop("state_kl_loss") != 0:
+        raise ArithmeticError("A partition must preserve lifted state complexity")
+    return {"cells": list(cells), **result}
 
 
 def report() -> dict:
     """Condition on an initial success and use a fresh independent future draw."""
+    from scripts.trace_approximation import grid
+
     declared = energy.report()
     model = grid(4)
     r = model.start

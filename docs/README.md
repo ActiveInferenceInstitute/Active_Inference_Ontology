@@ -14,6 +14,7 @@ and verify the artifacts published from each release.
 | Can a lower-resolution model preserve measurements and costs? | [Bound the record error](integration/trace-approximation.md) and [compute three separate cost changes](integration/functional-projection.md). |
 | Can feedback improve model identification? | [A sharp bound and exact decision trees](integration/adaptive-experiments.md). |
 | Compare variational, expected and generalized free energy | [Three functionals and a worked example](integration/free-energy-functionals.md). |
+| Check exact examples against FEP_Formal | [Replay rational models and trace the vocabulary](integration/formal-exchange.md). |
 | Understand IDs, fields, schema versions, or the graph | [Data reference](reference/README.md). |
 | Add, rename, retire, or review a term | [Curation guides](curation/README.md). |
 | Set up the repository, run validation, or check the docs | [Development guide](development/README.md). |

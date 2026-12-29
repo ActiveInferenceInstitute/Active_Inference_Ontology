@@ -90,6 +90,11 @@ Run `python3 -m scripts.control_budget` to reproduce the [control budget example
 
 ## Model resolution
 
+`python3 -m scripts.formal_exchange` validates the release and emits a
+[portable exchange](../docs/integration/formal-exchange.md) for FEP_Formal.
+It requires the pinned schema validator. Use `--check PATH` to compare a copy
+without updating it. The tests exercise both byte stability and input drift.
+
 Run `python3 -m scripts.trace_approximation` for [record errors](../docs/integration/trace-approximation.md)
 and `python3 -m scripts.functional_projection` for [signed cost changes](../docs/integration/functional-projection.md).
 Both examples use the Python standard library. The GNN arm separately

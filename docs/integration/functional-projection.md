@@ -57,8 +57,9 @@ entries for all masses, and a nonnegative integer cell index per fine state.
 The [worked script](../../scripts/functional_projection.py) checks the
 normalizations exactly. It evaluates the [three costs](free-energy-functionals.md)
 in floating point, then independently calculates the changes from conditional
-divergences. Use ordinary numerical scales. Extremely small rational weights
-can underflow in floating-point entropy calculations.
+divergences. Logarithms use rational numerators and denominators separately
+for extreme ratios. Very small weighted contributions can still round to
+zero in floating point. For small cases use the exact products below.
 
 ## Read the exchange record
 
@@ -74,3 +75,34 @@ to recover the exact masses.
 This interface tests one fixed candidate lift. If the candidate changes
 the prediction's within-cell proportions, both its forecast risk and its
 state complexity can change. Recompute the full costs in that case.
+
+## Overlapping groups
+
+Use `project_channel` with a stochastic `grouping` row per state in place
+of `cells`. It accepts zero predicted state masses when every cell with
+positive candidate mass has positive predicted mass. An unused cell
+expands to the prediction by convention. The choice has zero weight in
+both future scores. The observed experiment may still visit that cell.
+
+For example, hide a fair bit behind a completely independent cell label
+and a completely uninformative sensor. The candidate chooses cell zero.
+
+```python
+from fractions import Fraction as Q
+from scripts.functional_projection import project_channel
+
+fair = (Q(1, 2), Q(1, 2))
+result = project_channel(
+    joint=(Q(1, 4), Q(1, 4)), recognition=fair, prediction=fair,
+    channel=(fair, fair), candidate=(1, 0), preference=fair,
+    grouping=(fair, fair), exact=True,
+)
+assert result["fine"]["candidate"] == ["1/2", "1/2"]
+assert result["exact"]["coarse_minus_fine"]["EFE"]["ratio"] == "1"
+```
+
+VFE and EFE are unchanged. The coarse candidate pays $\log 2$ nats for
+selecting one cell. After expansion, it agrees with the fine prediction
+and pays zero. The `state_kl_loss` term therefore adds $\log 2$ to the
+coarse GFE. A partition preserves the cell label on expansion and this
+term vanishes. See the [exchange equations and controls](formal-exchange.md).

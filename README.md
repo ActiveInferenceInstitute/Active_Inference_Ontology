@@ -38,6 +38,7 @@ separate from its ontology term.
 - To compare model implementations, check [state-space conventions](docs/integration/state-space-models.md)
   and [variational, expected and generalized free energy](docs/integration/free-energy-functionals.md).
 - To compare two resolutions of a sensor, read the [mathematical supplement](docs/manuscript/representation-resolution.md) and run the [GNN experiments](docs/integration/trace-approximation.md).
+- To check the same models against a formal development, export [exact scores and vocabulary bindings for FEP_Formal](docs/integration/formal-exchange.md).
 - For a spreadsheet, open the [v5 CSV export](Ontology_v5_May_25_2023.csv).
 - To read or reproduce the publication, see the [manuscript guide](docs/manuscript/README.md)
   and the [native Template render guide](docs/manuscript/TEMPLATE.md).

@@ -11,6 +11,7 @@
 - [Delayed reports](observable-evidence.md) checks policy identification when a recorder can hide refresh times.
 - [Approximate traces](trace-approximation.md) compares native GNN models and a continuous sensor under feedback.
 - [Projecting three costs](functional-projection.md) tests which scores change after grouping hidden states.
+- [Formal exchange](formal-exchange.md) prepares small models and exact score certificates for the FEP_Formal consumer.
 - [Adaptive measurements](adaptive-experiments.md) bounds the gain from choosing controls after seeing a report.
 - [Control budgets](control-budget.md) connects unequal prior odds to the number of available control sequences.
 - [Free energy functionals](free-energy-functionals.md) connects VFE, EFE and GFE to distinct IDs and tests when their scores differ.

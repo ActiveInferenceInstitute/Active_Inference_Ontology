@@ -1,0 +1,129 @@
+# Check a finite model against FEP_Formal
+
+A shared label cannot tell us which distribution a score used. The
+[exchange producer](../../scripts/formal_exchange.py) sends the **inputs**
+along with the result. For example, a blind sensor and a perfect sensor
+can both report a fair bit. The expected information gained from these
+reports is respectively zero and $\log 2$ nats.
+
+## Export or compare
+
+Use Python 3.11 or newer with the [gate dependencies](../../requirements-ci.txt).
+From the ontology checkout, run the following commands.
+
+```sh
+candidate="$(mktemp)"
+.venv/bin/python -m scripts.formal_exchange > "$candidate"
+.venv/bin/python -m scripts.formal_exchange --check "$candidate"
+.venv/bin/python -m unittest tests.test_formal_exchange
+```
+
+The first command writes canonical UTF-8 JSON to stdout. The second compares
+the exact bytes, including the final newline, and leaves the file alone.
+With the matching [FEP_Formal](https://github.com/ActiveInferenceInstitute/fep_formal)
+checkout alongside this one, compare its pinned copy directly.
+
+```sh
+.venv/bin/python -m scripts.formal_exchange --check \
+  ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
+```
+
+The consumer owns the links to Lean declarations, their assumptions and
+the independent calculation. A successful comparison establishes agreement
+on this exchange. It cannot certify a Lean build or validate a scientific
+interpretation of an ontology definition.
+
+## What the exchange preserves
+
+`active-inference-ontology/formal-exchange/v1` contains a selection of
+published [v2 export](../../ontology.json) terms with stable IDs, labels,
+aliases and both definition fields. Missing text stays null. The producer
+runs strict release validation and binds the input files and producer code
+by SHA-256. The [release manifest](../../releases.json) identifies v5.
+Changing a producer or updating an input requires downstream review.
+
+The `gnn.declared` object has one entry per [reviewed label](../../GNN/declared-labels.json).
+Use key membership before inspecting a value. `ExpectedFreeEnergy` and
+`VariationalFreeEnergy` have stable IDs. `ExpectedFreeEnergyPerPolicy`
+has a null value. `GeneralizedFreeEnergy` has no entry at this revision.
+The published `term-generalized-free-energy` remains available by ID.
+Lexical resolution supplies no formula. Two different labels such as
+`LikelihoodMapping` and `LikelihoodMatrix` can resolve to one ID.
+
+## Replay the projection
+
+Each example uses a single policy of unit weight and one future step.
+All masses are reduced rational strings. The [three costs](free-energy-functionals.md)
+use natural logarithms and are minimized. `joint` is the *unnormalized*
+observed slice. Keep its total when computing VFE. The future prediction
+is supplied independently of the observed posterior.
+
+Write $q$ for the observed trial, $p$ for the normalized joint slice,
+$r$ for the future prediction and $b$ for a candidate on cells.
+Rows of $C$ give cells conditional on states. Rows of $A$ give reports
+conditional on states. The cell prediction is $t=rC$. Expand using
+$R_{zi}=r_i C_{iz}/t_z$ when $t_z>0$, and $R_z=r$ otherwise. The fine
+candidate is $bR$, and the pooled sensor is $RA$. Require $q$ supported
+on $p$, $b$ supported on $t$, and positive preferences. The observed
+and future supports can differ.
+
+Let $D$ denote KL divergence. Write $L(u,v,K)=D(u\Vert v)-D(uK\Vert vK)$
+for the loss in distinguishability and
+$W(w)=\sum_{z,i} w_z R_{zi} D(A_i\Vert (RA)_z)$ for the remaining
+information about the state in a report once its cell is known.
+The producer evaluates the losses by conditional divergences.
+
+| Coarse cost minus fine cost | Value |
+| --- | --- |
+| VFE | $-L(q,p,C)$ |
+| EFE | $W(t)$ |
+| GFE | $W(b)+L(b,t,R)-L(q,p,C)$ |
+
+Both report laws survive pooling, so preference risk cancels in each
+difference. Changing $b$ changes the weights on $W$ and can also change
+state complexity. If expanding and reading the cell back recovers both
+$b$ and $t$, the middle GFE term vanishes.
+
+### Controls to try
+
+The table uses multiples of $\log 2$ for ease of inspection. The JSON
+itself always uses nats.
+
+| Example | VFE change | EFE change | GFE change |
+| --- | ---: | ---: | ---: |
+| `partition-posterior` | 0 | 1/2 | 1/4 |
+| `partition-mismatch` | −1 | 1/2 | −3/4 |
+| `partition-predictive` | 0 | 1/2 | 1/2 |
+| `overlap-blind` | 0 | 0 | 1 |
+| `overlap-revealing` | 0 | 1 | 2 |
+| `null-cell` | 0 | 0 | 0 |
+| `revealing-optimum` | 0 | 0 | 0 |
+
+The eighth case, `overlap-asymmetric`, pools a three-state, three-report
+sensor into a two-cell, three-report sensor with unequal cell masses
+and nonuniform preferences. This checks the axes
+and distinguishes predicted and candidate report laws. In `null-cell`,
+the observed state has zero **future** probability. Its observed VFE
+is still $\log 3$ in both representations.
+
+In `revealing-optimum` a perfect sensor reports the state, the forecast
+is fair, and the preferences are $(1/5,4/5)$. With singleton cells, the
+projection changes nothing. Yet the **choice of candidate** matters.
+The normalized geometric mean $a=(1/3,2/3)$ minimizes the future cost,
+since $D(u\Vert r)+D(u\Vert c)=2D(u\Vert a)+\log(10/9)$.
+Replacing $a$ by the forecast would increase GFE by $\log(9/8)$.
+
+Each `costs` block gives `fine`, `coarse`, `components` and
+`coarse_minus_fine`. A pair $(x,d)$ in fields `ratio` and `denominator`
+means $\log(x)/d$. For small cases compare two pairs by testing
+$x_1^{d_2}=x_2^{d_1}$ in rational arithmetic. Compare $x$ with one
+to determine the sign. Bound inputs and powers before computation.
+The producer caps the common denominator at one million and budgets
+12,000 bits per product. This representation targets small examples.
+
+`posterior_gain` uses the fine future prediction. A report of positive
+mass produces a posterior. A zero-mass report has a null posterior and
+contributes zero to the mean posterior-to-prior KL. In `overlap-blind`
+this mean is zero while observed surprisal and exact VFE are both
+$\log 2$. A prior-to-posterior difference cannot generally bound surprisal.
+See [the executable projection](functional-projection.md) for another model.

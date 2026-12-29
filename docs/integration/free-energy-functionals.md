@@ -21,7 +21,8 @@ generalized coordinates (`term-generalized-coordinates`) still leaves its
 objective as VFE.
 
 Before comparing scores, [check the state-space conventions](state-space-models.md)
-with an asymmetric observation model. The [paper](../manuscript/README.md#cover-and-opening-figures)
+with an asymmetric observation model. The [formal exchange](formal-exchange.md)
+provides exact inputs and results for independent replay. The [paper](../manuscript/README.md#cover-and-opening-figures)
 places the three scores on page 4 and derives a candidate-dependent bound
 in the discussion.
 
