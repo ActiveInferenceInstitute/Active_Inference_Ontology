@@ -265,6 +265,38 @@ calculations with exact products. The general proofs and the two controls
 are compiled in the FEP_Formal exchange probe. These are downstream
 experiments. The exchanged examples and their identities stay fixed.
 
+### Changing preferences or renaming reports
+
+The [producer tests](../../tests/test_formal_exchange.py) distinguish two
+operations that may look alike in a table. Renaming reports moves the
+sensor columns, preferences and posterior rows together. The scores stay
+the same. Moving only preference mass changes what the model favors.
+
+For a concrete test, take $2k$ equally likely states, one report per state
+and two cells of size $k$. Use a uniform posterior and forecast, evidence
+$1/2$ and a recognition law that puts half its mass on the first state in
+each cell. Give each report in the first cell mass $1/(3k)$ and each
+in the second $2/(3k)$ under the preference law.
+
+For any trial $(b,1-b)$, grouping discards $\log k$ of observed KL and
+adds $\log k$ of ambiguity. The two changes cancel. Swapping the first
+and last preference masses leaves this gap at zero, while changing
+**each** trial GFE by $(1-2b)\log(2)/k$. At $b=1/2$ all six absolute
+scores are identical before and after the swap. At $b=3/4$ both trial
+GFE scores decrease, and at $b=1/4$ they increase. The tests compare
+integer powers of the exact products for $k=2$ through $8$.
+
+An equal trial score does not imply equal minima. In the FEP_Formal
+threshold command, `balanced_controls` compares independent minima for
+the fair trial examples. They tie before the swap. After it the coarse
+minimum is strictly larger. With perfect reports and common reverse-row
+entropy, the downstream Lean result `perfect_loss_iff` characterizes
+equality in the future penalty bound. With positive state, cell and
+preference masses, the preference-to-forecast ratio must be constant on
+the support of each reverse row, and that condition suffices. The swap
+breaks it. These additional examples leave the eight published exchange
+cases unchanged.
+
 ### When the most probable policy changes
 
 FEP_Formal also compares `partition-mismatch` with `partition-posterior`

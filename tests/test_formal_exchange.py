@@ -23,6 +23,20 @@ def log_units(certificate):
     return math.log(Q(certificate["ratio"])) / certificate["denominator"]
 
 
+def balanced_inputs(width, first):
+    """Perfect fine reports and two cells with equal numbers of states."""
+    size = 2 * width
+    return {
+        "joint": (Q(1, 2 * size),) * size,
+        "recognition": ((Q(1, 2),) + (0,) * (width - 1)) * 2,
+        "prediction": (Q(1, size),) * size,
+        "channel": tuple(tuple(int(i == j) for j in range(size)) for i in range(size)),
+        "preference": tuple(Q(w, 3 * width) for w in (1, 2) for _ in range(width)),
+        "grouping": ((1, 0),) * width + ((0, 1),) * width,
+        "candidate": (first, 1 - first),
+    }
+
+
 class GroupingTests(unittest.TestCase):
     def setUp(self):
         self.models = exchange.examples()
@@ -145,6 +159,56 @@ class GroupingTests(unittest.TestCase):
                 self.assertEqual(factor(fixed["coarse_minus_fine"]["GFE"], 8), Q(1, 4))
                 bound = factor(grouped["coarse"]["GFE"], 12) / factor(fine["fine"]["GFE"], 12)
                 self.assertEqual(bound, Q(9, 8) ** 6)
+
+    def test_swapping_preferences_changes_risk_but_preserves_the_grouping_gap(self):
+        # Moving a factor of two in preference from the last report to
+        # the first changes both trial costs by (1 - 2b) log(2) / width.
+        # The prediction is uniform, so the two EFE scores stay fixed.
+        for width in range(2, 9):
+            for first, factor in ((Q(1, 2), 1), (Q(3, 4), Q(1, 2)), (Q(1, 4), 2)):
+                with self.subTest(width=width, first=first):
+                    model = balanced_inputs(width, first)
+                    prefs = list(model["preference"])
+                    prefs[0], prefs[-1] = prefs[-1], prefs[0]
+                    before = exchange._case(model)["costs"]
+                    after = exchange._case(dict(model, preference=tuple(prefs)))["costs"]
+                    self.assertEqual(before["coarse_minus_fine"], after["coarse_minus_fine"])
+                    self.assertEqual(before["components"], after["components"])
+                    parts = before["components"]
+                    for key in ("observed_kl", "candidate_information", "predictive_information"):
+                        item = parts[key]
+                        self.assertEqual(Q(item["ratio"]), width ** item["denominator"])
+                    self.assertEqual(Q(parts["state_kl_loss"]["ratio"]), 1)
+                    self.assertEqual(Q(before["coarse_minus_fine"]["GFE"]["ratio"]), 1)
+                    for level in ("fine", "coarse"):
+                        for score in ("VFE", "EFE"):
+                            self.assertEqual(before[level][score], after[level][score])
+                        a, b = before[level]["GFE"], after[level]["GFE"]
+                        scale = math.lcm(2 * width, a["denominator"], b["denominator"])
+                        left = Q(a["ratio"]) ** (scale // a["denominator"])
+                        right = Q(b["ratio"]) ** (scale // b["denominator"])
+                        self.assertEqual(right / left, factor ** (scale // (2 * width)))
+                    if first == Q(1, 2):
+                        self.assertEqual(before, after)
+
+    def test_consistent_report_relabeling_moves_posteriors_with_their_reports(self):
+        # Changing labels must leave even the asymmetric trial costs
+        # invariant. A preference permutation alone need not do so.
+        model = balanced_inputs(2, Q(3, 4))
+        original = exchange._case(model)
+        gain = original["posterior_gain"]
+        for order in itertools.permutations(range(4)):
+            with self.subTest(order=order):
+                renamed = exchange._case(dict(
+                    model,
+                    preference=tuple(model["preference"][j] for j in order),
+                    channel=tuple(tuple(row[j] for j in order) for row in model["channel"]),
+                ))
+                self.assertEqual(renamed["costs"], original["costs"])
+                self.assertEqual(renamed["posterior_gain"]["mean_kl"], gain["mean_kl"])
+                self.assertEqual(
+                    renamed["posterior_gain"]["reports"], [gain["reports"][j] for j in order]
+                )
 
     def test_every_product_matches_absolute_costs_and_gaps(self):
         for name, inputs in self.models.items():
