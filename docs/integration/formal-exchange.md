@@ -284,18 +284,24 @@ and last preference masses leaves this gap at zero, while changing
 **each** trial GFE by $(1-2b)\log(2)/k$. At $b=1/2$ all six absolute
 scores are identical before and after the swap. At $b=3/4$ both trial
 GFE scores decrease, and at $b=1/4$ they increase. The tests compare
-integer powers of the exact products for $k=2$ through $8$.
+integer powers of the exact products for $k=1$ through $8$.
 
 An equal trial score does not imply equal minima. In the FEP_Formal
 threshold command, `balanced_controls` compares independent minima for
-the fair trial examples. They tie before the swap. After it the coarse
-minimum is strictly larger. With perfect reports and common reverse-row
-entropy, the downstream Lean result `perfect_loss_iff` characterizes
+the fair trial examples with $2 \le k \le 8$. They tie before the swap.
+After it the coarse minimum is strictly larger.
+
+At $k=1$ each cell contains just one state. The fine and grouped models
+then agree for every trial before and after the swap, so their minima
+remain equal. The strict comparison requires $k \ge 2$.
+
+With perfect reports and common reverse-row entropy, the downstream
+Lean result `perfect_loss_iff` characterizes
 equality in the future penalty bound. With positive state, cell and
 preference masses, the preference-to-forecast ratio must be constant on
 the support of each reverse row, and that condition suffices. The swap
-breaks it. These additional examples leave the eight published exchange
-cases unchanged.
+breaks it when $k \ge 2$. These additional examples leave the eight
+published exchange cases unchanged.
 
 ### When the most probable policy changes
 

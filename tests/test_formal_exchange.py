@@ -164,7 +164,7 @@ class GroupingTests(unittest.TestCase):
         # Moving a factor of two in preference from the last report to
         # the first changes both trial costs by (1 - 2b) log(2) / width.
         # The prediction is uniform, so the two EFE scores stay fixed.
-        for width in range(2, 9):
+        for width in range(1, 9):
             for first, factor in ((Q(1, 2), 1), (Q(3, 4), Q(1, 2)), (Q(1, 4), 2)):
                 with self.subTest(width=width, first=first):
                     model = balanced_inputs(width, first)
@@ -188,6 +188,10 @@ class GroupingTests(unittest.TestCase):
                         left = Q(a["ratio"]) ** (scale // a["denominator"])
                         right = Q(b["ratio"]) ** (scale // b["denominator"])
                         self.assertEqual(right / left, factor ** (scale // (2 * width)))
+                    if width == 1:
+                        # Singleton cells preserve the entire state law under either preference.
+                        for scores in (before, after):
+                            self.assertEqual(scores["fine"], scores["coarse"])
                     if first == Q(1, 2):
                         self.assertEqual(before, after)
 
