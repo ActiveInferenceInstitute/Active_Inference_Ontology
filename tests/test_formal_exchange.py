@@ -195,6 +195,39 @@ class GroupingTests(unittest.TestCase):
                     if first == Q(1, 2):
                         self.assertEqual(before, after)
 
+    def test_one_shared_state_loses_half_the_cell_divergence(self):
+        """The future report reveals the fine state, and can leave its cell ambiguous."""
+        prior = (Q(1, 4), Q(1, 2), Q(1, 4))
+        inputs = dict(
+            joint=tuple(p / 2 for p in prior),
+            recognition=(0, 1, 0),
+            prediction=prior,
+            channel=((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+            grouping=((1, 0), (Q(1, 2), Q(1, 2)), (0, 1)),
+        )
+        for preference in (prior, (prior[1], prior[0], prior[2]), (Q(1, 3),) * 3):
+            for k in range(9):
+                trial = (Q(k, 8), Q(8 - k, 8))
+                with self.subTest(preference=preference, trial=trial):
+                    result = project_channel(
+                        **inputs, preference=preference, candidate=trial, exact=True
+                    )
+                    costs = result["exact"]
+                    parts = costs["components"]
+                    for name in ("observed_kl", "predictive_information", "candidate_information"):
+                        value = parts[name]
+                        self.assertEqual(Q(value["ratio"]), 2 ** value["denominator"])
+                    # The expanded candidate is (b0/2, 1/2, b1/2). Exactly half
+                    # the cell KL disappears when the middle state hides its origin.
+                    expected = math.prod((2 * p) ** int(8 * p) for p in trial if p)
+                    for value in (parts["state_kl_loss"], costs["coarse_minus_fine"]["GFE"]):
+                        self.assertEqual(Q(value["ratio"]) ** 16, expected ** value["denominator"])
+                    if k == 4 and preference[-1] == Q(1, 4):
+                        fourth = 256 if preference == prior else 512
+                        for level in ("fine", "coarse"):
+                            score = costs[level]["GFE"]
+                            self.assertEqual(Q(score["ratio"]) ** 4, fourth ** score["denominator"])
+
     def test_consistent_report_relabeling_moves_posteriors_with_their_reports(self):
         # Changing labels must leave even the asymmetric trial costs
         # invariant. A preference permutation alone need not do so.

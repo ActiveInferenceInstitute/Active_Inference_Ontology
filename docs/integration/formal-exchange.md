@@ -303,6 +303,37 @@ the support of each reverse row, and that condition suffices. The swap
 breaks it when $k \ge 2$. These additional examples leave the eight
 published exchange cases unchanged.
 
+### When two cells share a state
+
+A three-state example separates a stochastic grouping from a partition.
+The past observation has evidence $1/2$, posterior $(1/4,1/2,1/4)$ and
+recognition $(0,1,0)$. The forecast $r$ equals the posterior. A **future**
+report identifies the state perfectly. The first and last states go to
+different cells and the middle state goes to either cell with probability
+$1/2$.
+
+The cell forecast $t$ is fair. Expanding the trial $b=(u,1-u)$ gives
+$(u/2,1/2,(1-u)/2)$. The report risk agrees across resolutions and the
+extra ambiguity cancels the loss of observed KL. The common middle state
+hides the originating cell, so the state complexity drops by exactly half
+of $D(b\Vert t)$ on expansion. The resulting grouped minus fine GFE at the
+trial is $D(b\Vert t)/2$. The [projection tests](../../tests/test_formal_exchange.py)
+check nine trials under three preference laws, including both point trials.
+
+At $b=t$ the gap is zero for every positive preference law. Changing
+preferences from $r$ to $(1/2,1/4,1/4)$ raises both trial costs by
+$\log(2)/4$. In the equal-width example above, all six absolute scores
+stay fixed at the fair trial. Comparing only the gaps at these trials
+would hide this difference.
+
+The companion FEP_Formal experiment in `specs/ontology-bridge/reference.py`
+varies the future laws independently. The two cells share a state, so their
+preference-to-forecast ratios must agree for the minimum costs to tie.
+Normalization then forces preferences to equal $r$. For the swapped law,
+a shared report reference $(200,225,144)/569$ certifies that the grouped
+minimum is strictly higher. The projection API here evaluates the supplied
+laws. The optimization and proof checks live in FEP_Formal.
+
 ### When the most probable policy changes
 
 FEP_Formal also compares `partition-mismatch` with `partition-posterior`
