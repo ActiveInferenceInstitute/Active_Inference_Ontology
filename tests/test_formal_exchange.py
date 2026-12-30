@@ -61,6 +61,91 @@ class GroupingTests(unittest.TestCase):
             self.assertAlmostEqual(parts["candidate_information"], bits * math.log(2))
             self.assertAlmostEqual(result["coarse_minus_fine"]["GFE"], (bits + 1) * math.log(2))
 
+    def test_information_vanishes_exactly_on_compatible_supported_rows(self):
+        # Compare the original rows pairwise. An inverse at a null cell
+        # and a state of zero predicted mass cannot affect this decision.
+        sparse = dict(self.models["null-cell"], grouping=((1, 0), (1, 0)))
+        zero = set()
+        for name, model in {**self.models, "sparse": sparse}.items():
+            with self.subTest(model=name):
+                occupied = [
+                    {
+                        row
+                        for mass, weight, row in zip(
+                            model["prediction"], column, model["channel"], strict=True
+                        )
+                        if mass and weight
+                    }
+                    for column in zip(*model["grouping"], strict=True)
+                ]
+                sufficient = all(len(rows) <= 1 for rows in occupied)
+                parts = project_channel(**model, exact=True)["exact"]["components"]
+                factor = Q(parts["predictive_information"]["ratio"])
+                self.assertGreaterEqual(factor, 1)
+                self.assertEqual(factor == 1, sufficient)
+                if sufficient:
+                    zero.add(name)
+        self.assertEqual(zero, {"overlap-blind", "null-cell", "revealing-optimum", "sparse"})
+
+    def test_overlapping_bit_entropy_criterion_including_boundary_ties(self):
+        # Independent formula for the two identical grouping rows.
+        # The blind trial gap is H(q) - H(b). The perfect sensor adds log 2.
+        grid = [(Q(i, 8), Q(8 - i, 8)) for i in range(9)]
+
+        def mass_product(law):
+            # exp(-8 H(law)), with the zero terms omitted.
+            return math.prod(w ** int(8 * w) for w in law if w)
+
+        for model, offset in (("overlap-blind", 1), ("overlap-revealing", 256)):
+            for q, b in itertools.product(grid, repeat=2):
+                with self.subTest(model=model, recognition=q, candidate=b):
+                    m = dict(self.models[model], recognition=q, candidate=b)
+                    exact = project_channel(**m, exact=True)["exact"]
+                    cert = exact["coarse_minus_fine"]["GFE"]
+                    expected = offset * mass_product(b) / mass_product(q)
+                    self.assertEqual(Q(cert["ratio"]) ** 8, expected ** cert["denominator"])
+                    # A fair b maximizes its entropy. Both sensors have a fair
+                    # fine optimum for these preferences and a fair forecast.
+                    optimum = offset * mass_product(grid[4]) / mass_product(q)
+                    self.assertEqual(expected == optimum, b == grid[4])
+                    self.assertGreaterEqual(expected, optimum)
+                    if model == "overlap-blind":
+                        self.assertEqual(
+                            expected == 1, b in (q, tuple(reversed(q)))
+                        )
+                        self.assertEqual(
+                            optimum < 1 < expected, max(b) > max(q) > Q(1, 2)
+                        )
+                    else:
+                        self.assertGreaterEqual(optimum, 1)
+                        self.assertEqual(optimum == 1, max(q) == 1)
+
+    def test_partition_matched_report_bound_is_preference_independent(self):
+        # The fair cell law and uniform fine law both predict a fair report.
+        # At fair preferences the latter is the exact fine optimum. At
+        # other preferences this trial still gives an upper bound on it.
+        fair = (Q(1, 2), Q(1, 2))
+        uniform = (Q(1, 3),) * 3
+        singleton = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+        model = dict(self.models["partition-posterior"], recognition=(fair[0], 0, fair[1]))
+
+        def factor(cert, scale):
+            d = cert["denominator"]
+            self.assertEqual(scale % d, 0)
+            return Q(cert["ratio"]) ** (scale // d)
+
+        for x in (Q(1, 100), Q(1, 3), Q(1, 2), Q(2, 3), Q(99, 100)):
+            with self.subTest(first_preference=x):
+                base = dict(model, preference=(x, 1 - x))
+                fixed = project_channel(**base, exact=True)["exact"]
+                grouped = project_channel(**dict(base, candidate=fair), exact=True)["exact"]
+                fine = project_channel(
+                    **dict(base, candidate=uniform, grouping=singleton), exact=True
+                )["exact"]
+                self.assertEqual(factor(fixed["coarse_minus_fine"]["GFE"], 8), Q(1, 4))
+                bound = factor(grouped["coarse"]["GFE"], 12) / factor(fine["fine"]["GFE"], 12)
+                self.assertEqual(bound, Q(9, 8) ** 6)
+
     def test_every_product_matches_absolute_costs_and_gaps(self):
         for name, inputs in self.models.items():
             result = project_channel(**inputs, exact=True)

@@ -214,6 +214,57 @@ computes separate fine and coarse candidates for each experiment.
 It checks their excess cost with rational products. This is an additional
 calculation on the same inputs. It leaves the exchanged candidates intact.
 
+### When separate optimization changes the ranking
+
+The table above compares the **supplied** cell candidate with its expansion.
+The two representations predict the same reports at those trials. Changing
+the preference law alone therefore leaves their GFE difference unchanged.
+
+To allow each representation to choose its own future law, keep recognition
+fixed and run the following from the matching FEP_Formal checkout.
+
+```sh
+uv run --locked python -m specs.ontology-bridge.minima
+uv run --locked python -m specs.ontology-bridge.thresholds
+```
+
+The first command encloses the two minimum costs. The second compares the
+observed KL lost by grouping with two future penalties. For either choice
+of future laws, subtract the observed loss from the corresponding penalty
+to obtain the signed GFE change. A strict reversal occurs precisely when
+the observed loss lies strictly between the two penalties. The factors in
+the output use a common power within each row, so rational comparison
+suffices. Equality at an endpoint gives a tie.
+
+A useful check needs only the original input tables. In each cell, collect
+the sensor rows of states with positive **prediction times grouping
+probability**. If all rows in each collection agree, the optimized future
+penalty vanishes. A single disagreement makes it positive for every
+preference law positive on possible reports. This test allows stochastic
+overlap. It ignores null cells and zero-probability future states.
+
+Both directions occur with the same observations and future models as the
+exported examples. Change only the recognition law.
+
+| Starting example | Recognition | Supplied trial gap | Independently optimized gap |
+| --- | --- | ---: | ---: |
+| `partition-posterior` | $(1/2,0,1/2)$ | $-\log(2)/4$ | $\geq \log(9/8)/2$ |
+| `overlap-blind` | $(3/4,1/4)$ | $\log(256/27)/4$ | $\log(16/27)/4$ |
+
+These signs hold for every positive preference law. In the first row the
+bound is attained exactly at fair preferences. A fair cell law and a
+uniform fine law predict the same fair report. Comparing their costs gives
+the bound because the former minimizes the grouped objective and the
+latter is a feasible fine competitor. In the second row every state and
+cell already predicts that same report. For arbitrary recognition $q$
+and cell trial $b$, the fixed gap in this blind example is $H(q)-H(b)$.
+The fair cell law makes the optimized gap $H(q)-\log 2$.
+
+The [projection tests](../../tests/test_formal_exchange.py) check these
+calculations with exact products. The general proofs and the two controls
+are compiled in the FEP_Formal exchange probe. These are downstream
+experiments. The exchanged examples and their identities stay fixed.
+
 ### When the most probable policy changes
 
 FEP_Formal also compares `partition-mismatch` with `partition-posterior`
