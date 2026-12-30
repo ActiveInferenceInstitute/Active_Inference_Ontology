@@ -334,6 +334,38 @@ a shared report reference $(200,225,144)/569$ certifies that the grouped
 minimum is strictly higher. The projection API here evaluates the supplied
 laws. The optimization and proof checks live in FEP_Formal.
 
+The [projection tests](../../tests/test_formal_exchange.py) also check
+the **absolute** costs at and away from the two proposed optima. Write
+any positive preference law as $(2x^6,m^2,2z^6)/N$ with **positive real**
+$x,m,z$ and $N=2x^6+m^2+2z^6$. Put $s=x^3+z^3$ and $k=x^2+z^2$.
+The optimal fine law is
+$g=(x^3,m,z^3)/(s+m)$ and the optimal cell law is $h=(x^2,z^2)/k$.
+For fine and cell trials $a,b$ the total scores satisfy
+
+$$
+\begin{aligned}
+T_f(a)&=\log\frac{8N}{(s+m)^2}+2D(a\Vert g),\\
+T_c(b)&=\tfrac12\log\frac{8N^2}{m^2k^3}+\tfrac32D(b\Vert h).
+\end{aligned}
+$$
+
+Use identity grouping to supply $a$ directly. Otherwise its middle
+probability would always be $1/2$, which excludes the fine optimum
+whenever $m\ne s$. Five rational examples check both formulas using
+integer powers, including trials that put all their mass on one state
+or cell. FEP_Formal proves the formulas for arbitrary positive
+preferences in `OntologyReplay.MixedSwap.ClosedForm.solve`.
+
+The optimized gap has two nonnegative contributions. One vanishes when
+$g$ puts half its mass on the shared state, the other when the exclusive
+reports have equal preference. For $(x,m,z)=(1,3,1)$ only the first
+contributes. For $(1,9,2)$ only the second contributes.
+
+Since both models have the same cost at the fair cell trial, the
+optimized gap is at most $2D(r\Vert g)$. Equality holds exactly when
+$h$ is fair, or equivalently when $c_0=c_2$. This need not make the
+gap zero. The choice $(1,3,1)$ attains a strictly positive bound.
+
 ### When the most probable policy changes
 
 FEP_Formal also compares `partition-mismatch` with `partition-posterior`

@@ -37,6 +37,18 @@ def balanced_inputs(width, first):
     }
 
 
+def shared_state_inputs():
+    """A perfect future sensor with the middle state split between cells."""
+    prior = (Q(1, 4), Q(1, 2), Q(1, 4))
+    return dict(
+        joint=tuple(p / 2 for p in prior),
+        recognition=(0, 1, 0),
+        prediction=prior,
+        channel=((1, 0, 0), (0, 1, 0), (0, 0, 1)),
+        grouping=((1, 0), (Q(1, 2), Q(1, 2)), (0, 1)),
+    )
+
+
 class GroupingTests(unittest.TestCase):
     def setUp(self):
         self.models = exchange.examples()
@@ -197,14 +209,8 @@ class GroupingTests(unittest.TestCase):
 
     def test_one_shared_state_loses_half_the_cell_divergence(self):
         """The future report reveals the fine state, and can leave its cell ambiguous."""
-        prior = (Q(1, 4), Q(1, 2), Q(1, 4))
-        inputs = dict(
-            joint=tuple(p / 2 for p in prior),
-            recognition=(0, 1, 0),
-            prediction=prior,
-            channel=((1, 0, 0), (0, 1, 0), (0, 0, 1)),
-            grouping=((1, 0), (Q(1, 2), Q(1, 2)), (0, 1)),
-        )
+        inputs = shared_state_inputs()
+        prior = inputs["prediction"]
         for preference in (prior, (prior[1], prior[0], prior[2]), (Q(1, 3),) * 3):
             for k in range(9):
                 trial = (Q(k, 8), Q(8 - k, 8))
@@ -227,6 +233,60 @@ class GroupingTests(unittest.TestCase):
                         for level in ("fine", "coarse"):
                             score = costs[level]["GFE"]
                             self.assertEqual(Q(score["ratio"]) ** 4, fourth ** score["denominator"])
+
+    def test_absolute_profiles_of_overlapping_cells(self):
+        """Check the proposed optima, point trials and both excess coefficients."""
+        inputs = shared_state_inputs()
+        # Identity grouping permits any fine trial, including one that the
+        # two-cell expansion could never produce.
+        identity = dict(inputs, grouping=inputs["channel"])
+        fair = (Q(1, 2), Q(1, 2))
+
+        def check_profile(score, trial, optimum, minimum_squared, twice_rate):
+            # If T(b) = T* + rate D(b || optimum), exponentiate at a
+            # common integer scale. Neither logs nor roots are rounded.
+            d = math.lcm(*(v.denominator for v in trial))
+            product = math.prod(
+                (v / p) ** int(v * d) for v, p in zip(trial, optimum, strict=True) if v
+            )
+            self.assertGreaterEqual(product, 1)
+            self.assertEqual(product == 1, trial == optimum)
+            target = minimum_squared**d * product**twice_rate
+            self.assertEqual(
+                Q(score["ratio"]) ** (2 * d), target ** score["denominator"]
+            )
+
+        # Neither loss, just the shared-state loss, just the split loss,
+        # then both losses with each possible direction of asymmetry.
+        for x, m, z in ((1, 2, 1), (1, 3, 1), (1, 9, 2), (1, 8, 2), (2, 10, 1)):
+            with self.subTest(x=x, m=m, z=z):
+                n = 2 * x**6 + m**2 + 2 * z**6
+                c = tuple(Q(v, n) for v in (2 * x**6, m**2, 2 * z**6))
+                s, k = x**3 + z**3, x**2 + z**2
+                g = tuple(Q(v, s + m) for v in (x**3, m, z**3))
+                h = (Q(x**2, k), Q(z**2, k))
+                fine_squared = Q(8 * n, (s + m) ** 2) ** 2
+                cell_squared = Q(8 * n**2, m**2 * k**3)
+
+                for a in dict.fromkeys((g, inputs["prediction"], (Q(0), Q(1), Q(0)))):
+                    result = project_channel(**identity, preference=c, candidate=a, exact=True)
+                    costs = result["exact"]
+                    self.assertEqual(costs["fine"], costs["coarse"])
+                    check_profile(costs["fine"]["GFE"], a, g, fine_squared, 4)
+
+                for b in dict.fromkeys((h, fair, (Q(1), Q(0)), (Q(0), Q(1)))):
+                    result = project_channel(**inputs, preference=c, candidate=b, exact=True)
+                    costs = result["exact"]
+                    lifted = (b[0] / 2, Q(1, 2), b[1] / 2)
+                    check_profile(costs["fine"]["GFE"], lifted, g, fine_squared, 4)
+                    check_profile(costs["coarse"]["GFE"], b, h, cell_squared, 3)
+
+                shared = Q((s + m) ** 2, 4 * s * m)
+                split_squared = Q(2 * s**2, k**3)
+                self.assertEqual(cell_squared / fine_squared, shared**2 * split_squared)
+                self.assertEqual(shared == 1, g[1] == Q(1, 2))
+                self.assertEqual(split_squared == 1, c[0] == c[2])
+                self.assertEqual(cell_squared == fine_squared, c == inputs["prediction"])
 
     def test_consistent_report_relabeling_moves_posteriors_with_their_reports(self):
         # Changing labels must leave even the asymmetric trial costs
