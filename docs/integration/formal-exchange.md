@@ -366,6 +366,65 @@ optimized gap is at most $2D(r\Vert g)$. Equality holds exactly when
 $h$ is fair, or equivalently when $c_0=c_2$. This need not make the
 gap zero. The choice $(1,3,1)$ attains a strictly positive bound.
 
+### Vary recognition and keep the future fixed
+
+Only replace `recognition`. Normalize the joint slice to get posterior
+$p$, retain the grouping $C$, and condition $p$ on each occupied cell.
+The expected log loss of reconstructing a particular supported state is
+
+$$
+\ell_i=\sum_{z:C_{iz}>0} C_{iz}\log\frac{(pC)_z}{p_iC_{iz}}.
+$$
+
+Let $M$ be the largest of these losses. For any supported recognition
+law $q$, the observed KL lost by grouping is the $q$-weighted mean of
+the point losses minus $H_q(S\mid Z)$. The loss ranges over $[0,M]$.
+A strict reversal between the trial and optimized gaps is possible
+exactly when the two future penalties differ and the smaller is below
+$M$. Equality at that boundary leaves only a tie there.
+
+For `overlap-asymmetric`, the two conditional probabilities of the
+shared state are $1/3$ and $1/5$. Hence its point loss is
+$\log(15)/2$, the maximum. Try the following in this checkout.
+
+```python
+from fractions import Fraction as Q
+from scripts.formal_exchange import examples
+from scripts.functional_projection import project_channel
+
+model = examples()["overlap-asymmetric"]
+model["recognition"] = (Q(7, 10), Q(1, 15), Q(7, 30))
+result = project_channel(**model, exact=True)
+gap = result["exact"]["coarse_minus_fine"]["GFE"]
+assert Q(gap["ratio"]) < 1
+```
+
+That trial favors grouping. FEP_Formal checks the opposite sign for
+the two independent minima. Run
+`uv run --locked python -m specs.ontology-bridge.recognition` in its
+checkout to read the rational bounds. The other witnesses are
+$(3/4,1/4)$ for `overlap-blind` and $(0,3/5,2/5)$ for all three
+`partition-` cases. The blind case reverses in the other direction.
+The [projection tests](../../tests/test_formal_exchange.py) check all
+five trials, every supported point and a grid of recognition laws.
+They also verify the log-loss identity from joint and marginal entropies.
+The [exchange](../../scripts/formal_exchange.py) retains its original
+eight examples and the same vocabulary.
+
+When the future sensor reveals the state and the prediction equals $p$,
+two checks decide whether the grouped minimum can ever be lower.
+The state losses must all equal $H_p(S\mid Z)$, and so must the
+entropies of all occupied cell posteriors. These conditions are
+independent. With two fair states, reveal each state half the time and
+otherwise send a common blank. The state losses agree. The blank has
+entropy $\log 2$ and the identifying cells have entropy zero. With
+preference $p$ and point recognition, reducing the blank probability
+from $1/2$ to $1/3$ while splitting the remainder evenly gives
+$\exp(2\Delta_{\rm trial})=8/9$. The lifted law is still the optimal
+fine forecast. Conversely a single cell with $p=(1/3,2/3)$ has only
+one row entropy but unequal point losses. FEP_Formal proves the
+criterion in `OntologyReplay.Recognition.perfect_iff`.
+
 ### When the most probable policy changes
 
 FEP_Formal also compares `partition-mismatch` with `partition-posterior`

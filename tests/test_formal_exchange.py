@@ -288,6 +288,134 @@ class GroupingTests(unittest.TestCase):
                 self.assertEqual(split_squared == 1, c[0] == c[2])
                 self.assertEqual(cell_squared == fine_squared, c == inputs["prediction"])
 
+    def test_recognition_range_on_all_supported_quarter_laws(self):
+        """Compare observed KL to the point losses and two joint entropies."""
+        top = {
+            "overlap-asymmetric": (1,),
+            "overlap-blind": (0, 1),
+            "overlap-revealing": (0, 1),
+            "revealing-optimum": (0, 1),
+            "null-cell": (1,),
+        }
+
+        def power(cert, k):
+            factor, rem = divmod(k, cert["denominator"])
+            self.assertEqual(rem, 0)
+            return Q(cert["ratio"]) ** factor
+
+        def entropy(law, k):
+            self.assertTrue(all((k * x).denominator == 1 for x in law))
+            return math.prod(Q(x) ** -int(k * x) for x in law if x)
+
+        for name, model in self.models.items():
+            j, rows = model["joint"], model["grouping"]
+            support = [i for i, w in enumerate(j) if w]
+
+            def loss(q):
+                case = exchange._case(dict(model, recognition=q))
+                return case["costs"]["components"]["observed_kl"]
+
+            points = {
+                i: loss(tuple(int(i == a) for a in range(len(j)))) for i in support
+            }
+            # The recognition grid and grouping rows have denominators
+            # dividing 4 and 2. Point scores use their own integer scales.
+            k = math.lcm(8, *(v["denominator"] for v in points.values()))
+            scores = {i: power(v, k) for i, v in points.items()}
+            largest = max(scores.values())
+            best = tuple(i for i, v in scores.items() if v == largest)
+            self.assertEqual(best, top.get(name, (0, 1)))
+            if name == "overlap-asymmetric":
+                self.assertEqual(largest**2, 15**k)
+            for counts in itertools.product(range(5), repeat=len(support)):
+                if sum(counts) != 4:
+                    continue
+                weights = dict(zip(support, counts, strict=True))
+                q = tuple(Q(weights.get(i, 0), 4) for i in range(len(j)))
+                joint = [tuple(u * v for v in row) for u, row in zip(q, rows, strict=True)]
+                cells = tuple(sum(column) for column in zip(*joint, strict=True))
+                h = entropy([x for row in joint for x in row], k) / entropy(cells, k)
+                mean = math.prod(scores[i] ** n for i, n in weights.items())
+                actual = power(loss(q), k)
+                determined = all(
+                    sum(x > 0 for x in column) <= 1 for column in zip(*joint, strict=True)
+                )
+                with self.subTest(model=name, recognition=q):
+                    self.assertEqual((actual * h) ** 4, mean)
+                    self.assertTrue(1 <= actual <= largest)
+                    self.assertEqual(h == 1, determined)
+                    self.assertEqual(
+                        actual == largest,
+                        determined and all(i in best for i, w in weights.items() if w),
+                    )
+
+    def test_rational_recognition_witnesses_keep_the_future_fixed(self):
+        """Check the trial side of the five reversals, leaving minima to Lean."""
+        for name, law in (
+            ("overlap-asymmetric", (Q(7, 10), Q(1, 15), Q(7, 30))),
+            ("overlap-blind", (Q(3, 4), Q(1, 4))),
+            ("partition-mismatch", (0, Q(3, 5), Q(2, 5))),
+            ("partition-posterior", (0, Q(3, 5), Q(2, 5))),
+            ("partition-predictive", (0, Q(3, 5), Q(2, 5))),
+        ):
+            row = self.models[name]
+            before = exchange._case(row)
+            after = exchange._case(dict(row, recognition=law))
+            with self.subTest(model=name):
+                self.assertEqual(before["posterior_gain"], after["posterior_gain"])
+                for field in ("candidate_information", "state_kl_loss", "predictive_information"):
+                    self.assertEqual(
+                        before["costs"]["components"][field],
+                        after["costs"]["components"][field],
+                    )
+                gap = Q(after["costs"]["coarse_minus_fine"]["GFE"]["ratio"])
+                self.assertNotEqual(gap, 1)
+                self.assertEqual(gap > 1, name == "overlap-blind")
+
+    def test_state_and_cell_conditions_for_perfect_reports_are_independent(self):
+        half = Q(1, 2)
+        fair = (half, half)
+        model = dict(
+            prediction=fair, preference=fair, joint=(Q(1, 4),) * 2,
+            recognition=(1, 0), channel=((1, 0), (0, 1)),
+        )
+
+        def factors(row, d):
+            cert = project_channel(**row, exact=True)["exact"]
+            observed = cert["components"]["observed_kl"]
+            gap = cert["coarse_minus_fine"]["GFE"]
+            return tuple((Q(v["ratio"]) ** d, v["denominator"]) for v in (observed, gap))
+
+        # Each state is revealed half the time. Only the blank leaves
+        # uncertainty. The prior cell law ties, but reducing the blank
+        # probability to 1/3 strictly improves the grouped score.
+        erase = ((half, 0, half), (0, half, half))
+        for q in ((1, 0), (0, 1)):
+            row = dict(model, grouping=erase, recognition=q)
+            for candidate, ratio in (((Q(1, 4), Q(1, 4), half), 1), ((Q(1, 3),) * 3, Q(8, 9))):
+                (loss, k), (gap, n) = factors(dict(row, candidate=candidate), 2)
+                self.assertEqual(loss, 2**k)
+                self.assertEqual(gap, ratio**n)
+
+        # One cell has constant row entropy trivially. The rarer of two
+        # states has the larger point loss and makes the grouped cost lower.
+        p = (Q(1, 3), Q(2, 3))
+        blind = dict(
+            model, prediction=p, preference=p, joint=tuple(w / 2 for w in p),
+            grouping=((1,), (1,)), candidate=(1,),
+        )
+        (loss, k), (gap, n) = factors(blind, 3)
+        self.assertEqual(loss, 27**k)
+        self.assertEqual(gap, Q(1, 4) ** n)
+
+        # Neither reverse row is uniform, but both lists are constant.
+        noisy = ((Q(3, 4), Q(1, 4)), (Q(1, 4), Q(3, 4)))
+        for q in ((1, 0), (0, 1)):
+            row = dict(model, grouping=noisy, recognition=q, candidate=fair)
+            (loss, k), (gap, _) = factors(row, 4)
+            self.assertEqual(loss, Q(256, 27) ** k)
+            self.assertEqual(gap, 1)
+
     def test_consistent_report_relabeling_moves_posteriors_with_their_reports(self):
         # Changing labels must leave even the asymmetric trial costs
         # invariant. A preference permutation alone need not do so.
