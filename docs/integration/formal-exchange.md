@@ -146,9 +146,11 @@ the required pattern but does not exist.
 
 ## What the exchange preserves
 
-`active-inference-ontology/formal-exchange/v1` contains a selection of
+`active-inference-ontology/formal-exchange/v1` contains a selection of 27
 published [v2 export](../../ontology.json) terms with stable IDs, labels,
-aliases and both definition fields. Missing text stays null. The producer
+aliases and both definition fields. Beyond the initial 19 core terms, the
+selection includes action planning, belief updating, free energy, outcome,
+policy posterior, policy prior, policy selection and prediction. Missing text stays null. The producer
 runs strict release validation. The [release manifest](../../releases.json)
 identifies v5. Each [configured path](../../ontology.toml) has a specific
 role. Use the exact repository spelling and forward slashes on every
