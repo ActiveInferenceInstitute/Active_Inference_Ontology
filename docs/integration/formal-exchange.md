@@ -135,6 +135,39 @@ returns both the policy and generalized free energy entries. The
 selected set. Keep that outcome separate from a null match and from
 an unrecognized spelling.
 
+### Review two v1 snapshots
+
+Compare the pinned exchange with the candidate prepared above. The
+[comparison tool](../../scripts/formal_exchange_diff.py) reads both files
+locally and prints deterministic JSON with their original SHA-256 digests.
+
+```sh
+.venv/bin/python -B -m scripts.formal_exchange_diff \
+  ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json "$candidate"
+```
+
+Read `classification` first. For `semantic` changes, inspect `terms` by
+stable ID, `gnn_declared` by label and `examples` by case name. A removed
+label differs from one whose new value is null. Changed cases list input
+fields, zero-based report indices and before/after score certificates.
+The tool compares rational masses and log certificates exactly. For example,
+$\log(8)/3$ and $\log(4)/2$ agree. Report order matters. The tool treats
+aliases as a set.
+
+`sources` records release metadata, owner digests and GNN revision or
+vocabulary changes even when the payload also changed. `source-only` means
+only this provenance changed in value. `encoding-only` covers different
+bytes with equal values. `identical` means the files match byte for byte.
+
+The command returns 0 after comparison. Add `--fail-on-semantic-change`
+to return 1 for a semantic change. Invalid input returns 2. The tool
+checks the [v1 schema](../../schemas/formal-exchange-v1.json), dimensions,
+probability totals and supports. It applies the size limits below and
+allows up to 7,400 characters per posterior mass token. Selections can
+differ. Review every changed digest with `--check` and downstream replay
+before updating a pin. A comparison alone cannot verify source provenance,
+the arithmetic behind the supplied scores or the interpretation of a term.
+
 ### Check the v1 consumer profile
 
 FEP_Formal v1 expects the reviewed owners, terms and examples. A different
