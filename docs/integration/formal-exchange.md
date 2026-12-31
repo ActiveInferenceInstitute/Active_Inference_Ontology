@@ -115,6 +115,35 @@ returns both the policy and generalized free energy entries. The
 selected set. Keep that outcome separate from a null match and from
 an unrecognized spelling.
 
+### Check the v1 consumer profile
+
+FEP_Formal v1 expects the reviewed owners, terms and examples. A different
+selection can pass the general exchange schema. In the reviewed v5 exchange,
+the reader expects 64 declared GNN labels, 17 with a resolved term. Each
+spelling must match `[A-Z][A-Za-z0-9]+` in full. These counts and spellings
+belong to the consumer profile, along with the following limits.
+
+| Item | FEP_Formal v1 limit |
+| --- | --- |
+| Each file in the offline pair | At most 256 KiB |
+| Each state, report or cell alphabet during replay | 1–16 entries |
+| Each mass string in `inputs` | At most 16 characters |
+| Each certificate `ratio` string | At most 7,400 characters |
+
+Count the slash in a fraction. The input limit applies only to supplied
+masses. Replay recomputes the posterior reports independently.
+
+When writing a reader, bound each read, verify the digest of the original
+bytes and decode as strict UTF-8. Reject duplicate keys at every depth.
+Only integer JSON number tokens are allowed. For example, `future_steps`
+must use `1`. Reject `1.0`, `1e0` and non-finite constants during parsing,
+before schema validation. In Python, use `object_pairs_hook` to detect
+repeated keys and make `parse_float` and `parse_constant` raise an error.
+
+Draft 2020-12 makes `format` checking optional. Enable it for `release.date`
+or check the calendar date separately. A date such as `2025-02-29` matches
+the required pattern but does not exist.
+
 ## What the exchange preserves
 
 `active-inference-ontology/formal-exchange/v1` contains a selection of

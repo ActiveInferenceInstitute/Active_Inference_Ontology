@@ -47,17 +47,38 @@ check the schema and the emitted document separately from `schema-check`.
 python3 -m unittest tests.test_formal_exchange_schema
 ```
 
+Before schema validation, decode the original bytes as strict UTF-8
+without a leading byte order mark. Reject duplicate keys in every object.
+Accept only integer JSON number tokens such as `1`. Reject `1.0`, `1e0`,
+`NaN`, `Infinity` and `-Infinity`. Parsing can discard repeated keys, and
+JSON Schema treats `1.0` as an integer.
+
 The schema checks the structure of published terms, GNN bindings, provenance,
 model inputs, posterior reports and exact cost certificates. Both definition
 keys are required and may be null. A declared GNN label with a null value is
 unresolved. A missing key means the label was absent. A report has a null
 posterior exactly when its mass is `"0"`.
 
+The `text` rule covers release labels, term names, aliases and declared GNN
+keys. It requires at least one character left after Python's `str.strip()`.
+The explicit character class avoids differences in how regex engines
+interpret `\S`. U+0085 alone is blank. U+FEFF inside a string counts as
+content.
+
+The pattern for `release.date` checks the shape `YYYY-MM-DD`. Draft 2020-12
+makes `format` checks optional. Enable `date` format checking or verify
+the calendar date separately.
+
 Masses and certificate ratios are strings. Write integers without a slash.
 For a fraction `p/q`, both parts must be positive decimal integers without
 leading zeros and `q` must exceed one. Preferences and ratios must be positive.
 Each certificate has a separate integer `denominator` between 1 and 1,000,000
 for `log(ratio)/denominator`.
+
+The general schema accepts different nonempty sets of owners, terms and
+examples. It sets no maximum length for ratio strings. The
+[FEP_Formal v1 profile](../docs/integration/formal-exchange.md#check-the-v1-consumer-profile)
+specifies a reviewed selection and additional limits for that consumer.
 
 Schema validation alone leaves the release, owner files, selected records
 and exact bytes unverified. Follow the [clean comparison procedure](../docs/integration/formal-exchange.md#export-or-compare)

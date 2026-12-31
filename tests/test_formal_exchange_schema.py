@@ -1,11 +1,31 @@
 """Check the portable exchange schema against the producer and damaged copies."""
 
+import json
+import re
+import subprocess
+import sys
 import unittest
 from copy import deepcopy
 
 from jsonschema import Draft202012Validator, FormatChecker
 
 from scripts import formal_exchange, ontology
+
+
+def _decode_exchange(data: bytes):
+    """Keep token-level errors visible before validating the object."""
+    def unique(pairs):
+        values = dict(pairs)
+        if len(values) != len(pairs):
+            raise ValueError("duplicate object key")
+        return values
+
+    def reject(token):
+        raise ValueError(f"noninteger JSON token: {token}")
+
+    return json.loads(
+        data.decode("utf-8"), object_pairs_hook=unique, parse_float=reject, parse_constant=reject
+    )
 
 
 class FormalExchangeSchemaTests(unittest.TestCase):
@@ -16,13 +36,27 @@ class FormalExchangeSchemaTests(unittest.TestCase):
         schema = ontology.read_json(ontology.ROOT / cls.schema_path)
         Draft202012Validator.check_schema(schema)
         cls.validator = Draft202012Validator(schema, format_checker=FormatChecker())
-        cls.document = formal_exchange.exchange()
+        data = subprocess.check_output(
+            [sys.executable, "-B", "-m", "scripts.formal_exchange"], cwd=ontology.ROOT
+        )
+        cls.document = _decode_exchange(data)
         cls.term = ("terms", next(iter(cls.document["terms"])))
         cls.case = ("examples", next(iter(cls.document["examples"])))
 
     def test_emitted_exchange(self):
         self.assertNotIn(self.schema_path, self.document["owners_sha256"])
         self.validator.validate(self.document)
+        for invalid in (
+            b'{"term":{"label": "A", "label": "A"}}',
+            b'{"future_steps": 1.0}',
+            b'{"future_steps": 1e0}',
+            b'{"future_steps": NaN}',
+            b'{"future_steps": Infinity}',
+            b'{"future_steps": -Infinity}',
+            '{"future_steps": 1}'.encode("utf-16"),
+        ):
+            with self.subTest(raw=invalid), self.assertRaises(ValueError):
+                _decode_exchange(invalid)
 
     def test_schema_leaves_the_selection_and_arithmetic_to_replay(self):
         data = deepcopy(self.document)
@@ -33,6 +67,8 @@ class FormalExchangeSchemaTests(unittest.TestCase):
         data["examples"] = {"another-model": case}
         case["inputs"]["preference"] = ["1/10", "9/10"]
         case["posterior_gain"]["mean_kl"] = {"ratio": "13/10", "denominator": 1_000_000}
+        # A consumer may impose a length limit on an otherwise valid ratio.
+        case["costs"]["fine"]["VFE"]["ratio"] = "1" * 7_401
         self.validator.validate(data)
 
     def reject(self, path, *values):
@@ -75,7 +111,18 @@ class FormalExchangeSchemaTests(unittest.TestCase):
         self.reject(("schema",), formal_exchange.SCHEMA + "0")
         self.reject(("release", "version"), "v01", "v1\n")
         self.reject(("release", "date"), "2025-02-29")
-        self.reject(("release", "label"), " ")
+
+        # Python's default \S agrees with str.strip(). Check that the pattern
+        # also works when the regex engine restricts shorthand classes to ASCII.
+        nonblank = re.compile(self.validator.schema["$defs"]["text"]["pattern"], re.ASCII)
+        for label in ("", " ", "\u001c", "\u0085", "\u2007\u2028\u3000", "\ufeff", "\u0085A\n"):
+            with self.subTest(label=label):
+                expected = bool(label.strip())
+                self.assertEqual(bool(nonblank.search(label)), expected)
+                data = deepcopy(self.document)
+                data["release"]["label"] = label
+                self.assertEqual(self.validator.is_valid(data), expected)
+
         digest = "a" * 64
         self.reject(("owners_sha256",), {}, {"../file": digest}, {"file": digest + "\n"})
         self.reject(("gnn", "revision"), "a" * 39, "a" * 40 + "\n")
