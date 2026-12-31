@@ -161,12 +161,19 @@ bytes with equal values. `identical` means the files match byte for byte.
 
 The command returns 0 after comparison. Add `--fail-on-semantic-change`
 to return 1 for a semantic change. Invalid input returns 2. The tool
-checks the [v1 schema](../../schemas/formal-exchange-v1.json), dimensions,
-probability totals and supports. It applies the size limits below and
-allows up to 7,400 characters per posterior mass token. Selections can
-differ. Review every changed digest with `--check` and downstream replay
-before updating a pin. A comparison alone cannot verify source provenance,
-the arithmetic behind the supplied scores or the interpretation of a term.
+checks the [v1 schema](../../schemas/formal-exchange-v1.json), dimensions
+and probability totals. Recognition can assign positive mass only to
+states with positive observed joint mass. The candidate can assign
+positive mass only to cells with positive predicted mass. For each
+posterior, the tool checks shape and normalization. A report of zero
+mass requires a null posterior. The size limits below apply, with up to
+7,400 characters per posterior mass token. Selections can differ.
+
+Before updating a pin, use `--check` to compare the candidate with the
+producer. Run downstream arithmetic replay to verify that the report
+masses and posteriors agree with the prediction and channel, and to
+recompute the supplied scores. Review source provenance and the
+interpretation of each changed term separately.
 
 ### Check the v1 consumer profile
 
