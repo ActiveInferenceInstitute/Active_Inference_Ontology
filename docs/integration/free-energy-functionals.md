@@ -35,6 +35,20 @@ with zero weight contribute zero. Positive mass against a zero reference
 gives infinite divergence. These conventions matter when comparing utilities
 or code that reports a negated score.
 
+The [numerical example](../../scripts/free_energy_example.py) keeps positive
+paths through the channel even when multiplying two binary floating-point
+masses would round their product to zero. It evaluates log ratios and sums
+with 360 decimal digits before returning a floating-point cost. This also
+preserves the small residual when the two laws nearly coincide. The
+function keeps the supplied masses, so a law accepted within the
+normalization tolerance can leave a small signed residual. The observed
+cost check allows the same mass deficit of $10^{-12}$ plus rounding of
+the two totals. This follows from $x\log(x/y)\ge x-y$ for positive
+masses. A sufficiently
+small result can round to zero. Use the
+[exact products](formal-exchange.md) to establish ties or strict inequalities
+in the exchanged cases.
+
 ### Variational free energy
 
 Hold the observation $o$ fixed. With trial state belief $q$ and joint
