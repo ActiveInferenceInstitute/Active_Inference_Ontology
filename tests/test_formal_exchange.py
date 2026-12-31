@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from decimal import Inexact, localcontext
 from fractions import Fraction as Q
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest.mock import patch
 
 from scripts import formal_exchange as exchange
@@ -711,8 +711,65 @@ class ExchangeTests(unittest.TestCase):
         self.assertEqual(labels["LikelihoodMatrix"], labels["LikelihoodMapping"])
         self.assertIsNone(self.data["terms"]["term-bayesian-surprise"]["definitions"]["primary"])
         self.assertEqual(self.data["schema"], "active-inference-ontology/formal-exchange/v1")
+        self.assertEqual(self.data["owners_sha256"].keys(), {
+            "ontology.toml", "ontology.source.json", "ontology.json", "releases.json",
+            ".github/gnn-pin.json", "GNN/declared-labels.json", "GNN/act_inf_ontology_terms.json",
+            "schemas/gnn-terms-v1.json", "scripts/ontology.py", "scripts/validate_gnn_conformance.py",
+            "scripts/free_energy_example.py", "scripts/functional_projection.py", "scripts/formal_exchange.py",
+        })
         for name, expected in self.data["owners_sha256"].items():
             self.assertEqual(hashlib.sha256((ontology.ROOT / name).read_bytes()).hexdigest(), expected)
+
+        paths = ontology.configured_paths(ontology.load_config())
+        reviewed = ontology.load_gnn_declared_labels(paths["gnn_declared_labels"])
+        bridge = ontology.read_json(paths["gnn_terms"])
+        self.assertEqual(labels.keys(), {item["label"] for item in reviewed["labels"]})
+        self.assertEqual(labels, {key: row["id"] for key, row in bridge["declared"].items()})
+        self.assertEqual(self.data["gnn"]["vocabulary_sha256"], reviewed["source"]["sha256"])
+        self.assertEqual(self.data["gnn"]["revision"], reviewed["source"]["commit"])
+
+        # The exchange rereads the bridge after strict validation. Give that
+        # read a different mapping, including a plausible but incorrect ID.
+        source = ontology.read_json(paths["source"])
+        declared = bridge["declared"]
+        for change, mapping in (
+            ("missing", {key: row for key, row in declared.items() if key != "Action"}),
+            ("extra", dict(declared, Extra=declared["Action"])),
+            ("wrong target", dict(declared, Action=declared["Policy"])),
+            ("lost match", dict(declared, Action=declared["ExpectedFreeEnergyPerPolicy"])),
+            ("false match", dict(declared, ExpectedFreeEnergyPerPolicy=declared["Action"])),
+        ):
+            with self.subTest(change=change), patch.dict(bridge, declared=mapping):
+                self._reject_bridge(paths, source, bridge, "reviewed label resolutions")
+
+        # An unpublished term can still match a label in both tables.
+        self.assertEqual(labels["Action"], "term-action")
+        self.assertNotIn("term-action", self.data["terms"])
+        action = next(term for term in source["terms"] if term["id"] == "term-action")
+        record = bridge["terms"]["Action"]
+        for status in ("draft", "deprecated", "merged", "retired"):
+            with (
+                self.subTest(status=status),
+                patch.dict(action, status=status),
+                patch.dict(record, status=status),
+            ):
+                self._reject_bridge(paths, source, bridge, "published term: term-action")
+        for change in ({"status": "draft"}, {"id": "term-policy"}):
+            with self.subTest(record=change), patch.dict(record, change):
+                self._reject_bridge(paths, source, bridge, "target disagrees")
+
+    def _reject_bridge(self, paths, source, bridge, message):
+        read = ontology.read_json
+
+        def reread(path):
+            return bridge if path == paths["gnn_terms"] else read(path)
+
+        with (
+            patch.object(ontology, "load_and_validate", return_value=(source, paths, [])),
+            patch.object(ontology, "read_json", side_effect=reread),
+            self.assertRaisesRegex(ontology.OntologyError, message),
+        ):
+            exchange._vocabulary()
 
     def test_mean_posterior_kl_is_not_surprisal(self):
         rows = self.data["examples"]
@@ -762,6 +819,7 @@ class ExchangeTests(unittest.TestCase):
 
     def test_selected_definitions_and_aliases_equal_the_release(self):
         export = ontology.read_json(ontology.ROOT / "ontology.json")
+        self.assertEqual(self.data["release"], export["release"])
         rows = {term["id"]: term for term in export["terms"]}
         self.assertEqual(self.data["terms"].keys(), set(exchange.TERM_IDS))
         self.assertEqual(len(exchange.TERM_IDS), len(set(exchange.TERM_IDS)))
@@ -775,12 +833,55 @@ class ExchangeTests(unittest.TestCase):
     def test_pin_requires_identifiable_version_and_vocabulary(self):
         pin = ontology.read_json(ontology.ROOT / ".github/gnn-pin.json")
         labels = ontology.read_json(ontology.ROOT / "GNN/declared-labels.json")["source"]
-        self.assertIn("schemas/gnn-terms-v1.json", self.data["owners_sha256"])
         for field in (None, "", " "):
             with self.subTest(tag=field), self.assertRaises(ontology.OntologyError):
                 exchange._check_pin(dict(pin, tag=field), dict(labels, release=field))
         with self.assertRaises(ontology.OntologyError):
             exchange._check_pin(pin, dict(labels, path="other.json"))
+
+        config = ontology.load_config()
+        paths = ontology.configured_paths(config)
+        # Configured paths use POSIX spelling. Native paths may have
+        # Windows separators, and Windows path equality ignores letter case.
+        root = PureWindowsPath("C:/checkout")
+        native = {key: root / name for key, name in config["paths"].items()}
+        with patch.object(ontology, "ROOT", root):
+            exchange._check_paths(config, native)
+            for path in (root / "gnn/declared-labels.json", root.parent / "GNN/declared-labels.json"):
+                with (
+                    self.subTest(native=path),
+                    self.assertRaisesRegex(ontology.OntologyError, "gnn_declared_labels"),
+                ):
+                    exchange._check_paths(config, dict(native, gnn_declared_labels=path))
+
+        for name in (
+            "GNN//declared-labels.json",
+            "GNN/./declared-labels.json",
+            "GNN/../GNN/declared-labels.json",
+            r"GNN\declared-labels.json",
+            str(paths["gnn_declared_labels"]),
+        ):
+            with (
+                self.subTest(configured=name),
+                patch.dict(config["paths"], gnn_declared_labels=name),
+                patch.object(ontology, "load_config", return_value=config),
+                patch.object(ontology, "load_and_validate") as validate,
+            ):
+                with self.assertRaisesRegex(ontology.OntologyError, "gnn_declared_labels"):
+                    exchange._vocabulary()
+                validate.assert_not_called()
+        for role, other in (
+            ("source", "export"),
+            ("gnn_terms", "gnn_declared_labels"),
+            ("manifest", "gnn_terms_schema"),
+        ):
+            swapped = {**paths, role: paths[other], other: paths[role]}
+            with (
+                self.subTest(role=role, other=other),
+                patch.object(ontology, "load_and_validate", return_value=({}, swapped, [])),
+                self.assertRaisesRegex(ontology.OntologyError, "Unbound exchange input"),
+            ):
+                exchange._vocabulary()
 
     def test_fails_closed_on_content_and_provenance_drift(self):
         with patch.object(exchange, "_owners", side_effect=[{"a": "1"}, {"a": "2"}]):
@@ -801,12 +902,65 @@ class ExchangeTests(unittest.TestCase):
             with self.assertRaisesRegex(ontology.OntologyError, "stale export"):
                 exchange.exchange()
 
+        # Use real file replacements in a private tree. Only the producers
+        # need content here because the vocabulary checks have their own cases.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            producers = {}
+            for name in exchange._input_versions():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if name.endswith(".py"):
+                    path.write_bytes((ontology.ROOT / name).read_bytes())
+                    producers[name] = path
+                else:
+                    path.touch()
+
+            with (
+                patch.object(ontology, "ROOT", root),
+                patch.dict(exchange.PRODUCERS, producers),
+                patch.object(exchange, "_vocabulary", return_value={}),
+            ):
+                # Both digest passes would agree on bytes edited before the call.
+                for name, path in producers.items():
+                    original = path.read_bytes()
+                    path.write_bytes(original + b"# edit\n")
+                    with (
+                        self.subTest(producer=name),
+                        self.assertRaisesRegex(ontology.OntologyError, "changed since import"),
+                    ):
+                        exchange.exchange()
+                    path.write_bytes(original)
+
+                # Identical source bytes in a different checkout cannot establish origin.
+                with (
+                    patch.dict(exchange.PRODUCERS, {"scripts/ontology.py": ontology.__file__}),
+                    self.assertRaisesRegex(ontology.OntologyError, "origin"),
+                ):
+                    exchange.exchange()
+
+                # Restore the same bytes during serialization, with a new file identity.
+                render = ontology.canonical_json
+
+                def replace_while_rendering(document):
+                    replacement = root / "replacement.json"
+                    replacement.touch()
+                    replacement.replace(root / "ontology.source.json")
+                    return render(document)
+
+                with (
+                    patch.object(ontology, "canonical_json", side_effect=replace_while_rendering),
+                    self.assertRaisesRegex(ontology.OntologyError, "changed while reading"),
+                ):
+                    exchange._generate(as_text=True)
+
     def test_cli_deterministic_no_floats_and_read_only_comparison(self):
         cmd = [sys.executable, "-m", "scripts.formal_exchange"]
-        data = subprocess.check_output(cmd, cwd=ontology.ROOT)
-        self.assertEqual(data, ontology.canonical_json(self.data).encode())
-        self.assertEqual(json.loads(data, parse_float=self.fail), self.data)
         with tempfile.TemporaryDirectory() as tmp:
+            fresh = [sys.executable, "-B", "-X", f"pycache_prefix={tmp}", "-m", "scripts.formal_exchange"]
+            data = subprocess.check_output(fresh, cwd=ontology.ROOT)
+            self.assertEqual(data, ontology.canonical_json(self.data).encode())
+            self.assertEqual(json.loads(data, parse_float=self.fail), self.data)
             copy = Path(tmp) / "exchange.json"
             copy.write_bytes(data)
             subprocess.run([*cmd, "--check", copy], cwd=ontology.ROOT, check=True)

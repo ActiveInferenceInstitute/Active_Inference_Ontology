@@ -9,22 +9,37 @@ reports is respectively zero and $\log 2$ nats.
 ## Export or compare
 
 Use Python 3.11 or newer with the [gate dependencies](../../requirements-ci.txt).
-From the ontology checkout, run the following commands.
+For an authoritative comparison, start each command in a fresh interpreter
+at the root of a clean, trusted ontology checkout. Record the ontology
+commit alongside the result. Leave the checkout unchanged throughout.
 
 ```sh
-candidate="$(mktemp)"
-.venv/bin/python -m scripts.formal_exchange > "$candidate"
-.venv/bin/python -m scripts.formal_exchange --check "$candidate"
+work="$(mktemp -d)" || exit 1
+candidate="$work/formal-exchange.json"
+.venv/bin/python -B -X pycache_prefix="$work/cache" -m scripts.formal_exchange > "$candidate" &&
+  .venv/bin/python -B -X pycache_prefix="$work/cache" -m scripts.formal_exchange --check "$candidate"
 .venv/bin/python -m unittest tests.test_formal_exchange
 ```
 
-The first command writes canonical UTF-8 JSON to stdout. The second compares
-the exact bytes, including the final newline, and leaves the file alone.
+The producer writes canonical UTF-8 JSON to stdout. `--check` regenerates
+it and compares the exact bytes, including the final newline, without
+writing the supplied file. Use the candidate only if both commands succeed.
+The empty cache prefix keeps Python from reading old bytecode. `-B` keeps
+the cache empty.
+
+When `scripts.formal_exchange` loads, it records the producer source
+digests. It checks these digests and compares input hashes and file
+metadata before and after generation. These checks can catch edits during
+a run. They cannot reconstruct what a previously loaded dependency
+executed or guarantee a simultaneous snapshot of a changing checkout.
+After an edit, restart Python and repeat the comparison with a new
+temporary directory.
+
 With the matching [FEP_Formal](https://github.com/ActiveInferenceInstitute/fep_formal)
 checkout alongside this one, compare its pinned copy directly.
 
 ```sh
-.venv/bin/python -m scripts.formal_exchange --check \
+.venv/bin/python -B -X pycache_prefix="$work/cache" -m scripts.formal_exchange --check \
   ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
 ```
 
@@ -68,14 +83,52 @@ The first command runs Lean. The second checks the supplied receipt
 against the current formal sources and the reviewed assignments. A
 lexical match alone contributes no compiler evidence.
 
+## Carry the two files into another project
+
+The [exchange schema](../../schemas/formal-exchange-v1.json) checks the
+record structure, axes, rational strings and treatment of missing values.
+Run the [conformance tests](../../tests/test_formal_exchange_schema.py)
+with `python -m unittest tests.test_formal_exchange_schema`. Arithmetic
+and source provenance have separate checks. See the
+[schema guide](../../schemas/README.md) for their boundaries.
+
+A matching FEP_Formal checkout can export a small pair of JSON files for
+a consumer that has neither project installed. From that checkout, run
+
+```sh
+uv run --locked fep-formal --project-root . methods export --output-root output/methods
+python3 -ISB specs/ontology-bridge/read_trace.py output/methods \
+  --expect-sha256 "$TRUSTED_TRACE_SHA256" --term term-generalized-free-energy
+```
+
+Keep `formal-exchange.json` and `ontology-trace.json` together. The
+former retains this producer's exact bytes. FEP_Formal supplies the
+latter, including the reviewed mapping, statement text, variables in
+scope and owner digests. Obtain the expected trace digest independently
+from the reviewed FEP_Formal revision. The reader checks the assignment
+and both files before answering. A successful lookup establishes the
+reviewed link. It supplies no new compilation or calculation.
+
+The reverse query `--declaration FEP.GeneralizedInference.common_future_minimum`
+returns both the policy and generalized free energy entries. The
+`--label Action` query instead identifies a published term outside the
+selected set. Keep that outcome separate from a null match and from
+an unrecognized spelling.
+
 ## What the exchange preserves
 
 `active-inference-ontology/formal-exchange/v1` contains a selection of
 published [v2 export](../../ontology.json) terms with stable IDs, labels,
 aliases and both definition fields. Missing text stays null. The producer
-runs strict release validation and binds the input files and producer code
-by SHA-256. The [release manifest](../../releases.json) identifies v5.
-Changing a producer or updating an input requires downstream review.
+runs strict release validation. The [release manifest](../../releases.json)
+identifies v5. Each [configured path](../../ontology.toml) has a specific
+role. Use the exact repository spelling and forward slashes on every
+platform, including Windows. Swapping two files on the owner list fails.
+
+`owners_sha256` records SHA-256 digests of the configuration, source, export,
+manifest, GNN pin, reviewed labels, current bridge, bridge schema and
+producer scripts. Changes to these files require downstream review,
+including code edits that leave every example unchanged.
 The [checkout rules](../../.gitattributes) preserve LF line endings for
 these owners. Even an otherwise equivalent JSON file with CRLF line endings
 fails the byte comparison.
@@ -87,6 +140,26 @@ has a null value. `GeneralizedFreeEnergy` has no entry at this revision.
 The published `term-generalized-free-energy` remains available by ID.
 Lexical resolution supplies no formula. Two different labels such as
 `LikelihoodMapping` and `LikelihoodMatrix` can resolve to one ID.
+
+The producer recomputes each resolution from the full source and the
+reviewed labels. It checks the label set, resolutions and target records
+against the [current bridge](../../GNN/act_inf_ontology_terms.json).
+Every resolved target must be published, including IDs outside the
+exchange selection. For example, `Action` resolves to `term-action`.
+Look up that ID in the full export. Its absence from the exchange's
+`terms` object leaves the mapping intact.
+
+### Verify the upstream vocabulary separately
+
+`gnn.revision` identifies the [pinned GNN commit](../../.github/gnn-pin.json).
+`gnn.vocabulary_sha256` comes from the reviewed provenance for the vocabulary
+bundled at that commit. The local bridge has its own digest in
+`owners_sha256["GNN/act_inf_ontology_terms.json"]`. Generating the exchange
+checks the local records offline. To verify the upstream bytes, run
+`./run.sh gnn` in the ontology checkout with network access. This
+[conformance check](downstream-integration.md#freshness-and-pinning)
+installs the pinned parser and checks its origin, vocabulary digest,
+parsed labels and declared URI values.
 
 ### Why a GNN checkout can resolve fewer labels
 

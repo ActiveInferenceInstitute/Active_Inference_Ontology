@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://activeinference.org/schemas/ontology-formal-exchange-v1.json",
+  "title": "Active Inference Ontology formal exchange v1",
+  "$comment": "Token patterns end with (?![\\s\\S]) because Python's $ also matches before a final newline.",
+  "type": "object",
+  "required": ["schema", "owners_sha256", "release", "terms", "gnn", "convention", "examples"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "active-inference-ontology/formal-exchange/v1"},
+    "owners_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*(?![\\s\\S])",
+        "not": {"pattern": "(^|/)\\.\\.?(/|$)"}
+      },
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "release": {
+      "type": "object",
+      "required": ["version", "label", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "string", "pattern": "^v(?:0|[1-9][0-9]*)(?![\\s\\S])"},
+        "label": {"$ref": "#/$defs/text"},
+        "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"}
+      }
+    },
+    "terms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/term"}
+    },
+    "gnn": {
+      "type": "object",
+      "required": ["revision", "vocabulary_sha256", "declared"],
+      "additionalProperties": false,
+      "properties": {
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}(?![\\s\\S])"},
+        "vocabulary_sha256": {"$ref": "#/$defs/sha256"},
+        "declared": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/text"},
+          "additionalProperties": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}
+        }
+      }
+    },
+    "convention": {
+      "const": {
+        "cost": "minimize",
+        "units": "nats",
+        "difference": "coarse-minus-fine",
+        "future_steps": 1,
+        "policy_mass": "1",
+        "channel_axes": ["state", "report"],
+        "grouping_axes": ["state", "cell"],
+        "lift": "predictive-bayes-reverse",
+        "certificate": "log(ratio)/denominator"
+      }
+    },
+    "examples": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"},
+      "additionalProperties": {"$ref": "#/$defs/example"}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "id": {"type": "string", "pattern": "^term-[a-z0-9]+(?:-[a-z0-9]+)*(?![\\s\\S])"},
+    "term": {
+      "type": "object",
+      "required": ["term", "status", "aliases", "definitions"],
+      "additionalProperties": false,
+      "properties": {
+        "term": {"$ref": "#/$defs/text"},
+        "status": {"const": "published"},
+        "aliases": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "definitions": {
+          "type": "object",
+          "required": ["primary", "secondary"],
+          "additionalProperties": false,
+          "properties": {
+            "primary": {"type": ["string", "null"]},
+            "secondary": {"type": ["string", "null"]}
+          }
+        }
+      }
+    },
+    "fraction": {"type": "string", "pattern": "^[1-9][0-9]*/(?:[2-9]|[1-9][0-9]+)(?![\\s\\S])"},
+    "mass": {"anyOf": [{"enum": ["0", "1"]}, {"$ref": "#/$defs/fraction"}]},
+    "vector": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mass"}},
+    "matrix": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vector"}},
+    "inputs": {
+      "type": "object",
+      "required": ["joint", "recognition", "prediction", "channel", "candidate", "preference", "grouping"],
+      "additionalProperties": false,
+      "properties": {
+        "joint": {"$ref": "#/$defs/vector"},
+        "recognition": {"$ref": "#/$defs/vector"},
+        "prediction": {"$ref": "#/$defs/vector"},
+        "channel": {"$ref": "#/$defs/matrix"},
+        "candidate": {"$ref": "#/$defs/vector"},
+        "preference": {"$ref": "#/$defs/vector", "items": {"not": {"const": "0"}}},
+        "grouping": {"$ref": "#/$defs/matrix"}
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": ["mass", "posterior"],
+      "additionalProperties": false,
+      "properties": {
+        "mass": {"$ref": "#/$defs/mass"},
+        "posterior": {}
+      },
+      "if": {"properties": {"mass": {"const": "0"}}},
+      "then": {"properties": {"posterior": {"type": "null"}}},
+      "else": {"properties": {"posterior": {"$ref": "#/$defs/vector"}}}
+    },
+    "certificate": {
+      "type": "object",
+      "required": ["ratio", "denominator"],
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "anyOf": [
+            {"type": "string", "pattern": "^[1-9][0-9]*(?![\\s\\S])"},
+            {"$ref": "#/$defs/fraction"}
+          ]
+        },
+        "denominator": {"type": "integer", "minimum": 1, "maximum": 1000000}
+      }
+    },
+    "scores": {
+      "type": "object",
+      "required": ["VFE", "EFE", "GFE"],
+      "additionalProperties": false,
+      "properties": {
+        "VFE": {"$ref": "#/$defs/certificate"},
+        "EFE": {"$ref": "#/$defs/certificate"},
+        "GFE": {"$ref": "#/$defs/certificate"}
+      }
+    },
+    "costs": {
+      "type": "object",
+      "required": ["fine", "coarse", "components", "coarse_minus_fine"],
+      "additionalProperties": false,
+      "properties": {
+        "fine": {"$ref": "#/$defs/scores"},
+        "coarse": {"$ref": "#/$defs/scores"},
+        "coarse_minus_fine": {"$ref": "#/$defs/scores"},
+        "components": {
+          "type": "object",
+          "required": ["observed_kl", "predictive_information", "candidate_information", "state_kl_loss"],
+          "additionalProperties": false,
+          "properties": {
+            "observed_kl": {"$ref": "#/$defs/certificate"},
+            "predictive_information": {"$ref": "#/$defs/certificate"},
+            "candidate_information": {"$ref": "#/$defs/certificate"},
+            "state_kl_loss": {"$ref": "#/$defs/certificate"}
+          }
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["inputs", "posterior_gain", "costs"],
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {"$ref": "#/$defs/inputs"},
+        "posterior_gain": {
+          "type": "object",
+          "required": ["reports", "mean_kl"],
+          "additionalProperties": false,
+          "properties": {
+            "reports": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/report"}},
+            "mean_kl": {"$ref": "#/$defs/certificate"}
+          }
+        },
+        "costs": {"$ref": "#/$defs/costs"}
+      }
+    }
+  }
+}
