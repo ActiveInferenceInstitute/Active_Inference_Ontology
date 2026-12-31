@@ -83,6 +83,26 @@ The first command runs Lean. The second checks the supplied receipt
 against the current formal sources and the reviewed assignments. A
 lexical match alone contributes no compiler evidence.
 
+### Bind GNN model annotations
+
+A GNN Markdown document's `ActInfOntologyAnnotation` block names variables by
+published ontology labels. From a matching FEP_Formal checkout, bind those
+variables through this reviewed pair to exact formal declarations:
+
+```sh
+python3 -m specs.ontology-bridge.annotations path/to/model.md \
+  docs/mathematical-positioning --expect-sha256 "$TRUSTED_TRACE_SHA256" \
+  --gnn-root ../Generalized_Notation_Notation
+```
+
+The report distinguishes `linked`, `outside-selection`, `unresolved`,
+`absent` and `not-declared` labels, and gives linked terms their FEP scope,
+topics, declarations and source coordinates. With `--gnn-root`, it verifies
+GNN's pinned ontology bridge copy and reports any label still marked
+unresolved there. The command writes nothing and does not execute GNN or Lean.
+A linked term remains a reviewed interpretation, not a claim that a GNN
+variable or executable model is equivalent to the formal statement.
+
 ## Carry the two files into another project
 
 The [exchange schema](../../schemas/formal-exchange-v1.json) checks the
