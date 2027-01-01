@@ -1,10 +1,13 @@
-"""Review two local v1 formal exchanges without running either producer."""
+"""Compare local v1 formal exchanges against a baseline without running a producer."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+from collections.abc import Sequence
+from copy import deepcopy
+from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -118,13 +121,23 @@ def _validate(raw: bytes):
     return doc
 
 
-def _read(path: Path):
+@dataclass(frozen=True, slots=True)
+class _Snapshot:
+    raw: bytes
+    sha256: str
+    document: dict
+
+
+def _read(path: Path, baseline: _Snapshot | None = None) -> _Snapshot:
+    """Always read this file. Only exact bytes can reuse a validated document."""
     try:
         if not path.is_file():
             raise ValueError("expected a regular file")
         with path.open("rb") as stream:
             raw = stream.read(_LIMIT + 1)
-        return raw, _validate(raw)
+        if baseline is not None and raw == baseline.raw:
+            return baseline
+        return _Snapshot(raw, hashlib.sha256(raw).hexdigest(), _validate(raw))
     except (ValueError, RecursionError) as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
@@ -156,7 +169,9 @@ def _same_score(left, right):
 
 
 def _pair(before, after):
-    return {"before": before, "after": after}
+    # Repeated changes can refer to the same baseline alias list or score.
+    # Keep the returned reports independent if one consumer edits its copy.
+    return {"before": deepcopy(before), "after": after}
 
 
 def _fields(before, after):
@@ -208,29 +223,29 @@ def _delta(before, after, compare=None):
     return {"added": added, "removed": removed, "changed": changed}
 
 
-def compare_snapshots(before: Path, after: Path) -> dict:
-    """Return a deterministic value-level review. No source checkout is needed."""
-    old_bytes, old = _read(before)
-    new_bytes, new = _read(after)
+def _compare(before: _Snapshot, after: _Snapshot) -> dict:
+    old, new = before.document, after.document
     terms = _delta(old["terms"], new["terms"], _term)
     examples = _delta(old["examples"], new["examples"], _example)
-    labels = _delta(old["gnn"].pop("declared"), new["gnn"].pop("declared"))
+    labels = _delta(old["gnn"]["declared"], new["gnn"]["declared"])
     owners = _delta(old["owners_sha256"], new["owners_sha256"])
     release = _fields(old["release"], new["release"])
-    gnn = _fields(old["gnn"], new["gnn"])
+    gnn = {
+        key: _pair(old["gnn"][key], new["gnn"][key])
+        for key in ("revision", "vocabulary_sha256")
+        if old["gnn"][key] != new["gnn"][key]
+    }
     if any(any(section.values()) for section in (terms, examples, labels)):
         kind = "semantic"
     elif release or gnn or any(owners.values()):
         kind = "source-only"
-    elif old_bytes != new_bytes:
+    elif before.raw != after.raw:
         kind = "encoding-only"
     else:
         kind = "identical"
     return {
         "classification": kind,
-        "sha256": _pair(
-            hashlib.sha256(old_bytes).hexdigest(), hashlib.sha256(new_bytes).hexdigest()
-        ),
+        "sha256": _pair(before.sha256, after.sha256),
         "terms": terms,
         "gnn_declared": labels,
         "examples": examples,
@@ -238,20 +253,42 @@ def compare_snapshots(before: Path, after: Path) -> dict:
     }
 
 
+def compare_candidates(before: Path, candidates: Sequence[Path]) -> list[dict]:
+    """Review files in order against one baseline captured for this call.
+
+    Read each candidate separately, including repeated paths. A failed read or
+    validation aborts the batch. No file or validation cache survives the call.
+    """
+    if not candidates:
+        raise ValueError("at least one candidate is required")
+    baseline = _read(before)
+    return [_compare(baseline, _read(path, baseline)) for path in candidates]
+
+
+def compare_snapshots(before: Path, after: Path) -> dict:
+    """Return a deterministic value-level review. No source checkout is needed."""
+    return compare_candidates(before, [after])[0]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("before", type=Path)
-    parser.add_argument("after", type=Path)
+    parser.add_argument(
+        "after", type=Path, nargs="+", help="candidate file(s), reviewed in argument order"
+    )
     parser.add_argument(
         "--fail-on-semantic-change", action="store_true", help="exit 1 for payload changes"
     )
     args = parser.parse_args(argv)
     try:
-        result = compare_snapshots(args.before, args.after)
+        reports = compare_candidates(args.before, args.after)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
+    result = reports[0] if len(reports) == 1 else reports
     print(json.dumps(result, indent=2, sort_keys=True))
-    return int(args.fail_on_semantic_change and result["classification"] == "semantic")
+    return int(
+        args.fail_on_semantic_change and any(r["classification"] == "semantic" for r in reports)
+    )
 
 
 if __name__ == "__main__":

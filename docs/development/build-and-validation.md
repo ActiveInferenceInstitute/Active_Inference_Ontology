@@ -6,7 +6,13 @@ order for writing generated ontology artifacts.
 
 ## Local setup
 
-From the repository root, use Python 3.11 or later and install the pinned dependencies.
+The ontology scripts require Python 3.11 or later. For `./run.sh all` and
+`./run.sh gnn` use Python 3.12 through 3.14. The [pinned GNN parser](../../.github/gnn-pin.json)
+at v6.0.0 declares `Requires-Python: >=3.12,<3.15`. Python 3.15 can run
+the [snapshot comparison](../integration/formal-exchange.md#review-several-candidates-against-one-baseline)
+independently. Use the supported parser environment for final acceptance.
+
+From the repository root, install the pinned dependencies.
 
 ```bash
 python3 -m venv .venv

@@ -9,6 +9,7 @@ import unittest
 from copy import deepcopy
 from itertools import product
 from pathlib import Path
+from unittest.mock import patch
 
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -117,6 +118,60 @@ class FormalExchangeSchemaTests(unittest.TestCase):
                     else:
                         expected = json.dumps(self.compare(data), sort_keys=True, indent=2) + "\n"
                         self.assertEqual(result.stdout.decode(), expected)
+
+    def test_ordered_batch_reuses_only_validated_baseline_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old, same, changed, source = (Path(folder) / name for name in ("old", "same", "changed", "source"))
+            raw = json.dumps(self.document).encode()
+            old.write_bytes(raw)
+            same.write_bytes(raw)
+            candidate = deepcopy(self.document)
+            candidate["gnn"]["declared"]["Action"] = None
+            candidate["terms"]["term-likelihood"]["aliases"].append("Another alias")
+            changed.write_bytes(json.dumps(candidate).encode())
+            candidate = deepcopy(self.document)
+            candidate["gnn"]["revision"] = "1" * 40
+            source.write_bytes(json.dumps(candidate).encode())
+            paths = [same, changed, source, changed, old]
+            expected = [formal_exchange_diff.compare_snapshots(old, path) for path in paths]
+            with patch.object(formal_exchange_diff, "_validate", wraps=formal_exchange_diff._validate) as validate:
+                reports = formal_exchange_diff.compare_candidates(old, paths)
+            # Baseline once, both reads of the changed path and one source change.
+            self.assertEqual(validate.call_count, 4)
+            self.assertEqual(reports, expected)
+            self.assertEqual(
+                [report["classification"] for report in reports],
+                ["identical", "semantic", "source-only", "semantic", "identical"],
+            )
+            reports[1]["terms"]["changed"]["term-likelihood"]["aliases"]["before"].append("local")
+            self.assertEqual(reports[3], expected[3])
+            same.write_bytes(changed.read_bytes())
+            self.assertEqual(formal_exchange_diff.compare_candidates(old, [same]), [expected[1]])
+            with self.assertRaisesRegex(ValueError, "at least one"):
+                formal_exchange_diff.compare_candidates(old, [])
+            old.write_bytes(b'{"x": 1, "x": 1}')
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                formal_exchange_diff.compare_snapshots(old, old)
+
+    def test_batch_cli_fails_as_a_unit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old, changed, last = (Path(folder) / name for name in ("old", "changed", "last"))
+            raw = json.dumps(self.document).encode()
+            old.write_bytes(raw)
+            changed.write_bytes(raw.replace(b'"Action": "term-action"', b'"Action": null'))
+            last.write_bytes(raw + b"\n")
+            cmd = [
+                sys.executable, "-B", "-m", "scripts.formal_exchange_diff",
+                "--fail-on-semantic-change", str(old), str(changed), str(last),
+            ]
+            result = subprocess.run(cmd, cwd=ontology.ROOT, capture_output=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertEqual(json.loads(result.stdout), [self.compare(p.read_bytes()) for p in (changed, last)])
+            last.write_bytes(raw[:-1])
+            result = subprocess.run(cmd, cwd=ontology.ROOT, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(str(last), result.stderr.decode())
+            self.assertEqual(result.stdout, b"")
 
     def test_schema_leaves_the_selection_and_arithmetic_to_replay(self):
         data = deepcopy(self.document)

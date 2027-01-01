@@ -175,6 +175,60 @@ masses and posteriors agree with the prediction and channel, and to
 recompute the supplied scores. Review source provenance and the
 interpretation of each changed term separately.
 
+### Review several candidates against one baseline
+
+Pass the baseline first and one or more candidates in the order to review.
+For example, compare an archived export and a new producer run against the
+same pin.
+
+```sh
+.venv/bin/python -B -m scripts.formal_exchange_diff --fail-on-semantic-change \
+  baseline.json archived.json candidate.json
+```
+
+A single candidate returns the original JSON object. Multiple candidates
+return an array in argument order. Each entry includes the two byte digests.
+The flag returns 1 if **any** entry is semantic. An unreadable or invalid
+file stops the entire batch with exit 2 and no partial JSON.
+
+The Python API `compare_candidates(before, candidates)` always returns a list.
+It captures and validates the baseline once per call. Every candidate is read
+separately, including repeated paths. Only a byte-for-byte match with that
+validated baseline can reuse its parsed document. A subsequent call rereads
+the baseline. Keep the input files fixed during a review.
+
+To check parity and time the same inputs under two interpreters, run this
+example from the repository root in each environment. It measures file
+reads, validation and comparison in a warm process. It excludes interpreter
+startup and CLI serialization. Use the same package versions and confirm
+that the printed report digests agree.
+
+```sh
+python -B - baseline.json archived.json candidate.json <<'PY'
+import hashlib, json, platform, statistics, sys, time
+from pathlib import Path
+from scripts.formal_exchange_diff import compare_candidates, compare_snapshots
+
+before, *paths = map(Path, sys.argv[1:])
+jobs = {
+    "pairs": lambda: [compare_snapshots(before, path) for path in paths],
+    "batch": lambda: compare_candidates(before, paths),
+}
+expected = jobs["pairs"]()
+print(platform.python_version(), hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest())
+samples = {name: [] for name in jobs}
+for n in range(10):
+    for name in (jobs if n % 2 else reversed(jobs)):
+        start = time.perf_counter_ns()
+        reports = jobs[name]()
+        samples[name].append((time.perf_counter_ns() - start) / 1e6)
+        if reports != expected:
+            raise SystemExit("comparison results differ")
+for name, times in samples.items():
+    print(name, statistics.median(times), "ms per candidate set")
+PY
+```
+
 ### Check the v1 consumer profile
 
 FEP_Formal v1 expects the reviewed owners, terms and examples. A different
