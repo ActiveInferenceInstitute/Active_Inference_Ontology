@@ -1,0 +1,241 @@
+{
+  "schema": "active-inference-ontology/qualified-roles/v1",
+  "vocabulary": "a9639fbabc2e227adcf00450aad23638ceaaa384caea29824ae2d063a4559d1c",
+  "roles": {
+    "ActionFactor1": {
+      "base": "term-action",
+      "relation": "specialization",
+      "role": "Action on controllable factor 1."
+    },
+    "BetaParameter": {
+      "base": "term-parameter",
+      "relation": "specialization",
+      "role": "Model-specific beta. The update equation determines whether beta acts as an inverse temperature or a precision."
+    },
+    "BetaUpdateTerm": {
+      "base": "term-parameter",
+      "relation": "update",
+      "role": "One contribution to the beta update. Check its sign and units against the recurrence."
+    },
+    "ConstraintParameter": {
+      "base": "term-parameter",
+      "relation": "specialization",
+      "role": "Strength or weight of a constraint. Check the objective and units."
+    },
+    "ControlInputMatrix": {
+      "base": "term-matrix",
+      "relation": "specialization",
+      "role": "Maps control input into state dynamics. Distinguish it from a conditional state transition."
+    },
+    "ControlVariance": {
+      "base": "term-variance",
+      "relation": "specialization",
+      "role": "Variance of control inputs or process noise. Specify which variable is random."
+    },
+    "ExpectedFreeEnergyPerPolicy": {
+      "base": "term-expected-free-energy",
+      "relation": "specialization",
+      "role": "Value evaluated for a particular policy. Preserve horizon and policy index."
+    },
+    "GammaParameter": {
+      "base": "term-parameter",
+      "relation": "specialization",
+      "role": "Model-specific gamma. Require an equation before interpreting it as learning rate, discount or precision."
+    },
+    "GoalConstraintVariance": {
+      "base": "term-variance",
+      "relation": "specialization",
+      "role": "Dispersion associated with the goal constraint, with state and units explicit."
+    },
+    "Habit": {
+      "base": "term-prior",
+      "relation": "specialization",
+      "role": "Habitual distribution over actions or policies. This is distinct from the process of learning a habit."
+    },
+    "HiddenStateFactor0": {
+      "base": "term-hidden-state",
+      "relation": "specialization",
+      "role": "Hidden state at this factor."
+    },
+    "HiddenStateFactor1": {
+      "base": "term-hidden-state",
+      "relation": "specialization",
+      "role": "Hidden state at this factor."
+    },
+    "InferenceIterations": {
+      "base": "term-inference",
+      "relation": "count",
+      "role": "Number of inference or optimization steps, independent of model time."
+    },
+    "InitialBeta": {
+      "base": "term-parameter",
+      "relation": "initialization",
+      "role": "Starting value of beta before the first update."
+    },
+    "InitialPolicyProbability": {
+      "base": "term-policy-prior",
+      "relation": "specialization",
+      "role": "Policy distribution at initialization before incorporating new evidence."
+    },
+    "InitialStateVariance": {
+      "base": "term-variance",
+      "relation": "specialization",
+      "role": "Variance of the initial state distribution. Preserve state dimension."
+    },
+    "LikelihoodMatrixModality0": {
+      "base": "term-likelihood",
+      "relation": "representation",
+      "role": "Observation likelihood for this modality. Keep its own outcome axis."
+    },
+    "LikelihoodMatrixModality1": {
+      "base": "term-likelihood",
+      "relation": "representation",
+      "role": "Observation likelihood for this modality. Keep its own outcome axis."
+    },
+    "LikelihoodMatrixModality2": {
+      "base": "term-likelihood",
+      "relation": "representation",
+      "role": "Observation likelihood for this modality. Keep its own outcome axis."
+    },
+    "LogPreferenceVector": {
+      "base": "term-preference",
+      "relation": "representation",
+      "role": "Log-scale values over states or observations. The domain and normalization belong to the model."
+    },
+    "LogPreferenceVectorModality0": {
+      "base": "term-preference",
+      "relation": "representation",
+      "role": "Log-scale preference vector for this modality. Preserve the scale."
+    },
+    "LogPreferenceVectorModality1": {
+      "base": "term-preference",
+      "relation": "representation",
+      "role": "Log-scale preference vector for this modality. Preserve the scale."
+    },
+    "LogPreferenceVectorModality2": {
+      "base": "term-preference",
+      "relation": "representation",
+      "role": "Log-scale preference vector for this modality. Preserve the scale."
+    },
+    "NextHiddenState": {
+      "base": "term-hidden-state",
+      "relation": "specialization",
+      "role": "Successor hidden state at time t + 1."
+    },
+    "NextHiddenStateFactor0": {
+      "base": "term-hidden-state",
+      "relation": "specialization",
+      "role": "Successor state at this factor, one time step ahead."
+    },
+    "NextHiddenStateFactor1": {
+      "base": "term-hidden-state",
+      "relation": "specialization",
+      "role": "Successor state at this factor, one time step ahead."
+    },
+    "NumberOfAgents": {
+      "base": "term-agent",
+      "relation": "count",
+      "role": "Count of modeled agents in the population."
+    },
+    "ObservableState": {
+      "base": "term-state",
+      "relation": "specialization",
+      "role": "A directly observable state. An observation of it is a different variable."
+    },
+    "ObservationMatrix": {
+      "base": "term-matrix",
+      "relation": "specialization",
+      "role": "Maps state to observable output. A linear observation operator need not be a normalized likelihood."
+    },
+    "ObservationModality0": {
+      "base": "term-observation",
+      "relation": "specialization",
+      "role": "Observed outcome vector in this modality."
+    },
+    "ObservationModality1": {
+      "base": "term-observation",
+      "relation": "specialization",
+      "role": "Observed outcome vector in this modality."
+    },
+    "ObservationModality2": {
+      "base": "term-observation",
+      "relation": "specialization",
+      "role": "Observed outcome vector in this modality."
+    },
+    "PolicyVector": {
+      "base": "term-policy",
+      "relation": "related",
+      "role": "An action sequence or a vector of weights over sequences. Resolve the encoding from the axes."
+    },
+    "PolicyVectorFactor1": {
+      "base": "term-policy",
+      "relation": "related",
+      "role": "Factor 1 plan or policy weights. Determine the encoding from the model."
+    },
+    "PosteriorBelief": {
+      "base": "term-posterior",
+      "relation": "specialization",
+      "role": "Belief conditional on the observed data. Preserve conditioning and the updated variable."
+    },
+    "PrecisionParameter": {
+      "base": "term-precision",
+      "relation": "representation",
+      "role": "Scalar precision in the inverse-variance sense. Specify the distribution and parameterization."
+    },
+    "PriorBelief": {
+      "base": "term-prior",
+      "relation": "specialization",
+      "role": "Belief about a variable before conditioning on the new observation."
+    },
+    "PriorOnAction": {
+      "base": "term-prior",
+      "relation": "specialization",
+      "role": "Distribution over actions or policies before expected free energy is applied."
+    },
+    "PriorOverHiddenStatesFactor0": {
+      "base": "term-prior",
+      "relation": "specialization",
+      "role": "Initial distribution on the hidden states of this factor."
+    },
+    "PriorOverHiddenStatesFactor1": {
+      "base": "term-prior",
+      "relation": "specialization",
+      "role": "Initial distribution on the hidden states of this factor."
+    },
+    "RecognitionMatrix": {
+      "base": "term-likelihood",
+      "relation": "representation",
+      "role": "In this vocabulary the direction is observation given state. Reverse recognition densities are outside this mapping."
+    },
+    "SoftminTemperature": {
+      "base": "term-parameter",
+      "relation": "specialization",
+      "role": "Softmin temperature controls choice sharpness. Check reciprocal convention before converting to precision."
+    },
+    "StateTransitionMatrix": {
+      "base": "term-transition",
+      "relation": "representation",
+      "role": "Matrix of state dynamics. Check whether the model uses a stochastic kernel or a state-space operator."
+    },
+    "TimeStep": {
+      "base": "term-time",
+      "relation": "increment",
+      "role": "Discrete increment of model time. Preserve the unit and distinguish the step from a timestamp."
+    },
+    "TrajectoryLength": {
+      "base": "term-trajectory",
+      "relation": "count",
+      "role": "Count of time steps or waypoints. Confirm whether the initial point is included."
+    },
+    "TransitionMatrixFactor0": {
+      "base": "term-transition",
+      "relation": "representation",
+      "role": "Transition kernel for this factor, conditional on applicable controls."
+    },
+    "TransitionMatrixFactor1": {
+      "base": "term-transition",
+      "relation": "representation",
+      "role": "Transition kernel for this factor, conditional on applicable controls."
+    }
+  }
+}
