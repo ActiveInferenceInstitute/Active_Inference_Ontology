@@ -61,3 +61,44 @@ python scripts/ontology.py gnn-terms --check
 ```
 
 See the [conformance guide](../.github/GNN.md) for the pin contract.
+
+## Resolve a qualified annotation
+
+Use the [role registry](qualified-roles.json) alongside the reviewed release
+bridge when an application needs the exact scope of each declaration.
+
+```bash
+python3 -m scripts.qualified_gnn --check
+python3 -m scripts.qualified_gnn LikelihoodMatrixModality0
+python3 -m scripts.qualified_gnn > /tmp/qualified-annotations.json
+```
+
+The [resolver](../scripts/qualified_gnn.py) preserves every direct release
+match. Each remaining declaration has a distinct vocabulary key, a published
+base concept and a relation. The base supports navigation. For example,
+`NumberOfAgents` is a count over agents. Using its base ID as a replacement
+would change the meaning. Keep the key and the complete role, including the
+axis and index where present. Check model equations for ambiguous parameters.
+The release ID stays null for a qualified role. Undeclared names fail.
+The role input is bound to the declared vocabulary digest. Rerun the
+[regression tests](../tests/test_qualified_gnn.py) after either input changes.
+
+## Compare a working vocabulary
+
+The [comparison tool](../scripts/reconcile_terms.py) reads a local JSON object
+with a `rows` array. Each record needs a permanent string `row`, a `label` and
+optional `primary` text. An optional `decisions` array records a published
+`id`, one `preferred` row ID, all `companions` as a list of IDs and a `reason`.
+Use synthetic IDs when sharing examples.
+
+```bash
+python3 -m scripts.reconcile_terms working.json > first.json
+python3 -m scripts.reconcile_terms working.json --previous first.json > next.json
+```
+
+Review directional proposals and conflicts by ID. A spelling suggests a
+candidate under Unicode NFKC, whitespace normalization and case folding.
+An unreviewed collision stays ambiguous. Changing a reviewed group stops
+the comparison. Check source references and translations separately.
+The tool only writes to standard output. Keep snapshots local and submit
+accepted changes through normal source review and regeneration.
