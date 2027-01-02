@@ -143,6 +143,10 @@ the same gate. See the [conformance guide](../../.github/GNN.md).
 
 The [label matching study](gnn-matching.md) tests how many declarations resolve under each rule and counts unique ontology targets.
 
+The [GEO_INFER walkthrough](../../GNN/README.md#compare-a-geo_infer-annotation-receipt)
+compares a model and its pinned annotation receipt with this checkout.
+Use it before updating a consumer pin to see which direct IDs would change.
+
 ### Declared GNN identifiers
 
 Join a resolved GNN entry to the ontology using its stable `id`. GNN's bundled

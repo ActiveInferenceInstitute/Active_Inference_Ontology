@@ -133,3 +133,70 @@ used by a local parser, supply its file with
 vocabulary digest independently of the parser version. The reader records
 the text inside the brackets. Use the GNN parser and model-specific checks
 to verify dimensions, axis order and numerical meaning.
+
+## Compare a GEO_INFER annotation receipt
+
+Which [Smith River model][smith-river] labels gained an ontology ID since
+GEO_INFER pinned its vocabulary? Compare the original receipt with the
+bindings in this checkout. Use a GEO_INFER revision that includes
+[the companion receipt update][geo-receipt-update]. Start with clean
+checkouts and select the GNN revision in GEO_INFER's `.github/gnn-pair.json`.
+For example, GNN `v2026.12.12` supplies [this pinned bridge][paired-bridge].
+The [GEO_INFER companion guide][geo-companions] describes how to prepare
+the paired GNN environment.
+
+Run from the Ontology root. Use `ontology.json` from the paired
+interchange CI artifact for your GEO_INFER revision, or reproduce it
+locally with the companion command below. If you downloaded the receipt,
+place it at `$out/ontology.json` and run only the comparison and `jq`.
+
+```bash
+geo=/absolute/path/to/GEO_INFER
+gnn=/absolute/path/to/paired/Generalized_Notation_Notation
+out=$(mktemp -d)
+model="$geo/GEO-INFER-ACT/examples/cascadia/data/smith_river_homing.gnn.md"
+bridge="$gnn/src/gnn/ontology/active_inference_ontology_terms.json"
+PYTHONPATH="$geo/GEO-INFER-TEST/src" "$gnn/.venv/bin/python" -B \
+  -m geo_infer_test.companion_links --geo-root "$geo" --gnn-root "$gnn" \
+  > "$out/ontology.json"
+python3 -m scripts.compare_geo_annotations "$out/ontology.json" "$bridge" "$model" \
+  > "$out/comparison.json"
+jq '{changed, A: .annotations.A, E: .annotations.E, local_bridge: .local.bridge}' \
+  "$out/comparison.json"
+```
+
+Use the `geo-infer-companion-links/v1` receipt with a `term` field in each
+annotation. The [comparison tool](../scripts/compare_geo_annotations.py)
+checks the exact model bytes and flat declarations, the supplied bridge
+digest, and the receipt's bindings and counts. It carries forward the
+receipt's ontology pin and relies on GEO_INFER and its paired workflow
+for Git source identity. It does not authenticate Git checkouts.
+
+Each annotation shows its declared label and the pinned and local status,
+canonical term and release ID. `changed` lists variables where any of those
+three fields differ, including a renamed term with a stable ID.
+
+For the paired bridge at `ad808b12` and the [reference bridge][reference-bridge]
+at `70236eb0`, six of twelve labels resolve in the paired version and eight
+in the reference. The two changes are `A=LikelihoodMatrix` to
+`term-likelihood` and `D=PriorOverHiddenStates` to `term-prior`. A valid
+comparison succeeds even when the bindings differ. It leaves both inputs
+and the model unchanged.
+
+`E=Habit` has a null release ID and a local qualified
+role whose base concept is `term-prior`. Keep the role and its scope when
+using that base for navigation.
+
+GEO_INFER's [three-gauge USGS replay][gauge-replay] uses factored JSON
+with one observation modality. Its vocabulary discussion is a manual
+interpretation. For example, `python3 -m scripts.qualified_gnn PosteriorBelief`
+shows a qualified role and a null release ID. The comparison above covers
+the annotated Smith River GNN document. Check dimensions, axis order and
+numerical behavior with the relevant GNN parser and GEO_INFER validators.
+
+[smith-river]: https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/cb6b021f6db3c4a11daf90126836730267c38701/GEO-INFER-ACT/examples/cascadia/data/smith_river_homing.gnn.md
+[geo-receipt-update]: https://github.com/ActiveInferenceInstitute/GEO_INFER/pull/286
+[paired-bridge]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/20989d4af4b57e8afcce95bf1106c8ccf980c253/src/gnn/ontology/active_inference_ontology_terms.json
+[geo-companions]: https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/cb6b021f6db3c4a11daf90126836730267c38701/GEO-INFER-INTRA/docs/integration/companion_releases.md#check-model-annotations-and-formal-references
+[gauge-replay]: https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/cb6b021f6db3c4a11daf90126836730267c38701/GEO-INFER-INTRA/docs/examples/gauge_replay.md
+[reference-bridge]: https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/70236eb05c4909cd5a4da089b025319c3359cf73/GNN/act_inf_ontology_terms.json
