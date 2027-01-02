@@ -6,46 +6,46 @@
     {
       "arm": "deps",
       "status": "pass",
-      "wall_seconds": 0.8
+      "wall_seconds": 1.98
     },
     {
       "arm": "lint",
       "status": "pass",
-      "wall_seconds": 0.14
+      "wall_seconds": 0.58
     },
     {
       "arm": "ontology",
       "status": "pass",
-      "wall_seconds": 2.35
+      "wall_seconds": 1.99
     },
     {
       "arm": "manuscript",
       "status": "pass",
-      "wall_seconds": 2.2
+      "wall_seconds": 2.23
     },
     {
       "arm": "full",
       "status": "pass",
-      "wall_seconds": 159.81
+      "wall_seconds": 138.76
     },
     {
       "arm": "docs",
       "status": "pass",
-      "wall_seconds": 3.02
+      "wall_seconds": 3.92
     },
     {
       "arm": "fast",
       "status": "pass",
-      "wall_seconds": 30.81
+      "wall_seconds": 24.23
     },
     {
       "arm": "gnn",
       "status": "pass",
-      "wall_seconds": 29.9
+      "wall_seconds": 26.97
     }
   ],
   "counts": {
-    "regression_tests": 211,
+    "regression_tests": 214,
     "terms": 429
   },
   "excluded_arms": {
@@ -53,10 +53,10 @@
     "bench": "measures the other arms; measuring itself is meaningless",
     "render": "needs the Pandoc/XeLaTeX/qpdf toolchain and rewrites publication bytes"
   },
-  "generated": "2027-01-02T04:25:37+00:00",
+  "generated": "2027-01-02T05:11:15+00:00",
   "host": {
     "machine": "arm64",
-    "python": "3.12.16",
+    "python": "3.14.10",
     "system": "Darwin"
   },
   "measured_arms": [
@@ -78,21 +78,21 @@ metadata block above and the tables below are written by that script, and
 `./run.sh docs` fails when the recorded arm list or counts drift from the
 repository.
 
-- Measured: 2027-01-02T04:25:37+00:00
-- Host: Darwin arm64, Python 3.12.16
+- Measured: 2027-01-02T05:11:15+00:00
+- Host: Darwin arm64, Python 3.14.10
 
 ## Arms
 
 | Arm | Public job | Wall time (s) | Result | Runs |
 | --- | --- | ---: | --- | --- |
-| `deps` | gate | 0.80 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
-| `lint` | gate | 0.14 | pass | `ruff check`, policy in `ruff.toml` |
-| `ontology` | gate | 2.35 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
-| `manuscript` | gate | 2.20 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
-| `full` | gate | 159.81 | pass | `python -m unittest discover -s tests -v` |
-| `docs` | gate | 3.02 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
-| `fast` | local | 30.81 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
-| `gnn` | gnn-conformance | 29.90 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
+| `deps` | gate | 1.98 | pass | install the pinned dependencies in `requirements-manuscript.txt` |
+| `lint` | gate | 0.58 | pass | `ruff check`, policy in `ruff.toml` |
+| `ontology` | gate | 1.99 | pass | `validate --strict`, `schema-check`, `build`, `export-csv`, `site` checks, `report`, `diff` |
+| `manuscript` | gate | 2.23 | pass | read-only generated freshness, render provenance, `validate --strict`, `check` |
+| `full` | gate | 138.76 | pass | `python -m unittest discover -s tests -v` |
+| `docs` | gate | 3.92 | pass | `scripts/check_docs.py`: relative links, anchors, index coverage |
+| `fast` | local | 24.23 | pass | regression subset without the publication layer (`test_ontology`, `test_sidecar`) |
+| `gnn` | gnn-conformance | 26.97 | pass | pinned GNN install, vocabulary verification, bootstrap consistency test, shared importer check, and `gnn-terms --check` |
 
 Wall time is one run per arm on the host above, including the interpreter
 startup of each command in the arm. It is a measurement, not a budget.
@@ -103,7 +103,7 @@ environment also pays the cost of downloading and installing dependencies.
 
 | Measurement | Value | Source |
 | --- | ---: | --- |
-| Regression tests | 211 | `unittest` discovery in a child interpreter |
+| Regression tests | 214 | `unittest` discovery in a child interpreter |
 | Source terms | 429 | `ontology.source.json` |
 
 ## Not measured here

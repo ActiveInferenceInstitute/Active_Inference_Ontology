@@ -44,8 +44,11 @@ def bound(fine: Model, coarse: Model, cells: tuple[int, ...], steps: int) -> Bou
         available = list(q)
         value = Q()
         for j in order:
-            paired = min(p[j], available[cells[j]])
-            available[cells[j]] -= paired
+            cell = cells[j]
+            if not p[j] or not available[cell]:
+                continue
+            paired = min(p[j], available[cell])
+            available[cell] -= paired
             value += paired * survival[j]
         return value
 
@@ -76,15 +79,16 @@ def bound(fine: Model, coarse: Model, cells: tuple[int, ...], steps: int) -> Bou
     return Bound(1 - start, 1 - retained, 1 - start * retained**steps, refined)
 
 
-def _centres(size: int) -> Row:
+def _midpoint_numerators(size: int) -> range:
+    """All grid points have the common denominator 2 * size."""
     if type(size) is not int or size < 1:
         raise ValueError("Expected a positive integer number of cells")
-    return tuple(Q(2 * i + 1, 2 * size) for i in range(size))
+    return range(1, 2 * size, 2)
 
 
 def grid(size: int) -> Model:
     """A uniform grid of Bernoulli sensors, with identity and reflection actions."""
-    centres = _centres(size)
+    centres = tuple(Q(p, 2 * size) for p in _midpoint_numerators(size))
     kernels = {}
     for a in ("hold", "reflect"):
         for y in ("0", "1"):
@@ -107,19 +111,27 @@ class Approximation:
     curvature: Q
 
 
+def _midpoint_tv(size: int, steps: int) -> Q:
+    """Sum integer count-law differences before a single exact reduction."""
+    numerators = _midpoint_numerators(size)
+    scale = size * (2 * size) ** steps
+    gap = 0
+    # Reflecting the grid exchanges k and steps-k. Count the middle class once.
+    for k in range(steps // 2 + 1):
+        mass = sum(p**k * (2 * size - p) ** (steps - k) for p in numerators)
+        difference = abs(scale - (steps + 1) * comb(steps, k) * mass)
+        gap += difference if 2 * k == steps else 2 * difference
+    return Q(gap, 2 * (steps + 1) * scale)
+
+
 def midpoint(size: int, steps: int) -> Approximation:
     """Exact trace TV by count classes, valid also for adaptive reflections."""
     if type(steps) is not int or steps < 0:
         raise ValueError("Expected a nonnegative integer horizon")
-    centres = _centres(size)
-    target = Q(1, steps + 1)
-    gap = Q()
-    for k in range(steps + 1):
-        mass = sum(p**k * (1 - p) ** (steps - k) for p in centres) / size
-        gap += abs(target - comb(steps, k) * mass)
+    exact = _midpoint_tv(size, steps)
     radius = Q(1, 2 * size)
     mismatch = 1 - (1 - (1 - radius) ** (steps + 1)) / (radius * (steps + 1))
-    return Approximation(gap / 2, mismatch, Q(steps * (steps - 1), 12 * size**2))
+    return Approximation(exact, mismatch, Q(steps * (steps - 1), 12 * size**2))
 
 
 def report() -> dict:

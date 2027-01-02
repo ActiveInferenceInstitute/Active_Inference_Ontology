@@ -5,7 +5,7 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction as Q
 
-from scripts.trace_equivalence import Model, compare, examples, report, verify
+from scripts.trace_equivalence import Model, _advance, compare, examples, report, verify
 
 
 def explicit(model, word):
@@ -52,6 +52,15 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(proof.masses, (tiny, 0))
         self.assertEqual(proof.witness, (("a", "0"),))
         self.assertTrue(verify(biased(tiny), biased(0), proof))
+
+    def test_transition_keeps_signed_basis_entries(self):
+        # The verifier evolves reduced rows as well as probability laws.
+        tiny = Q(1, 10**90)
+        row = (tiny, Q(0), -tiny)
+        matrix = ((Q(1, 2), 0, Q(1, 2)), (1, 0, 0), (Q(1, 2), Q(1, 2), 0))
+        got = _advance(row, matrix)
+        self.assertEqual(got, (0, -tiny / 2, tiny / 2))
+        self.assertTrue(all(isinstance(value, Q) for value in got))
 
     def test_late_disagreement_requires_correct_dimension(self):
         # Deterministic countdown reaches a nonzero symbol exactly at step n.

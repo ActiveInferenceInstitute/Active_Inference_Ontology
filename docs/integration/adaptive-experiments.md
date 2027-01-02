@@ -52,8 +52,31 @@ Choose one action at the current node. Each ensuing report selects its
 own optimal continuation. The leaf contributions add because the
 complete paths are disjoint. This proves the recurrence by induction.
 Maximizing separately for each **current** report would let the
-controller see the future. For fixed experiments enumerate control words,
-keeping the same remaining controls on every branch.
+controller see the future.
+
+## Share work across fixed experiments
+
+For a fixed sequence, one action must apply to all reports at the same
+depth. Collect the pairs $(u,v)$ reached under a common control prefix
+and record how many report histories lead to each pair. This multiset
+is the frontier. Applying an action replaces each pair with one successor
+pair per report. Each successor inherits the parent's multiplicity.
+Combine counts whenever the new pairs are exactly equal.
+
+At the horizon, sum each pair's leaf contribution times its count. This
+equals the sum over all records because the records partition by their
+paired rows. At earlier depths, equal frontiers have identical successor
+frontiers for every action. They therefore have the same optimal suffix
+and value by induction. The planner reuses that suffix at the same
+remaining depth. It chooses the first action in sorted order on ties,
+preserving the lexicographically first maximizing control word.
+
+For example, let two reports each produce the same scalar mass pair
+$(1/4,0)$, and a third produce $(1/2,1)$. The variation at this step is
+$2(1/8)+1/4=1/2$. Counting the first pair just once gives the wrong answer.
+For feedback, each report retains its own branch even when several branches
+share the same continuation. Both searches reuse exact one-step updates
+within a call. Replay recomputes the updates independently.
 
 ## A sharp finite-horizon bound
 
@@ -102,7 +125,7 @@ and an explicit policy tree. Its replay checks the depth and requires
 exactly one continuation per public report. It uses exact fractions and
 memoizes repeated subproblems. The worst case still grows exponentially.
 The [tests](../../tests/test_experiment_design.py) compare the result
-against all 128 binary policies of depth three for each of five model pairs.
+against all 128 binary policies of depth three for each model pair.
 They also check the sharp examples and replay malformed plans.
 
 This experiment distinguishes **models**. It uses an equal-prior terminal

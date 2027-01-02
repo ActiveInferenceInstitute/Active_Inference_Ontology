@@ -7,6 +7,7 @@ docs/integration/adaptive-experiments.md for the bound and its assumptions.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import cache
@@ -75,10 +76,25 @@ def design(left: Model, right: Model, steps: int) -> Design:
     n = len(left.start)
 
     @cache
-    def fixed(row: Row, controls: tuple[str, ...]) -> Q:
-        if not controls:
-            return _leaf(row, n)
-        return sum(fixed(_step(left, right, row, (controls[0], y)), controls[1:]) for y in reports)
+    def successors(row: Row, action: str) -> tuple[Row, ...]:
+        return tuple(_step(left, right, row, (action, y)) for y in reports)
+
+    @cache
+    def fixed(frontier: frozenset[tuple[Row, int]], depth: int) -> tuple[Q, tuple[str, ...]]:
+        # One action must apply to *every* report history in this frontier.
+        # Equal paired rows have equal futures, but their multiplicities matter.
+        if depth == 0:
+            return sum(count * _leaf(row, n) for row, count in frontier), ()
+
+        def examine(action):
+            counts = Counter()
+            for row, count in frontier:
+                for child in successors(row, action):
+                    counts[child] += count
+            value, suffix = fixed(frozenset(counts.items()), depth - 1)
+            return value, (action, *suffix)
+
+        return max(map(examine, actions), key=lambda x: x[0])
 
     @cache
     def adaptive(row: Row, depth: int) -> tuple[Q, Plan]:
@@ -86,17 +102,22 @@ def design(left: Model, right: Model, steps: int) -> Design:
             return _leaf(row, n), Plan()
 
         def examine(a):
-            branches = [(y, *adaptive(_step(left, right, row, (a, y)), depth - 1)) for y in reports]
-            return sum(value for _, value, _ in branches), Plan(
-                a, tuple((y, p) for y, _, p in branches)
-            )
+            branches = [adaptive(child, depth - 1) for child in successors(row, a)]
+            children = tuple(zip(reports, (plan for _, plan in branches), strict=True))
+            return sum(value for value, _ in branches), Plan(a, children)
 
         return max(map(examine, actions), key=lambda x: x[0])
 
-    controls = max(product(actions, repeat=steps), key=lambda seq: fixed(initial, seq))
-    value, plan = adaptive(initial, steps)
-    multiplier = min(len(actions), len(reports)) ** max(0, steps - 1)
-    return Design(fixed(initial, controls), controls, value, plan, multiplier)
+    try:
+        best, controls = fixed(frozenset({(initial, 1)}), steps)
+        value, plan = adaptive(initial, steps)
+        multiplier = min(len(actions), len(reports)) ** max(0, steps - 1)
+        return Design(best, controls, value, plan, multiplier)
+    finally:
+        # Recursive functions can survive until cyclic garbage collection.
+        fixed.cache_clear()
+        adaptive.cache_clear()
+        successors.cache_clear()
 
 
 def cue_models(size: int, steps: int) -> tuple[Model, Model]:

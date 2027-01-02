@@ -72,7 +72,14 @@ class Proof:
 
 
 def _advance(row: Row, matrix: Matrix) -> Row:
-    return tuple(sum(x * y for x, y in zip(row, col)) for col in zip(*matrix))
+    """Apply a joint kernel, skipping exact zeros even on signed basis rows."""
+    result = [Q()] * len(row)
+    for mass, transitions in zip(row, matrix, strict=True):
+        if mass:
+            for j, weight in enumerate(transitions):
+                if weight:
+                    result[j] += mass * weight
+    return tuple(result)
 
 
 def _step(left: Model, right: Model, row: Row, symbol: Event) -> Row:
