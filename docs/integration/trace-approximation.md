@@ -80,6 +80,21 @@ reflection controls. Use the smaller bound. The curvature expression can exceed
 one for long horizons. For two readings the exact TV is $1/(6n^2)$, so 4 cells
 give $1/96$ and 16 cells give $1/1536$.
 
+For an exact comparison at longer horizons, group records by their count
+$k$ of successes. The continuous model assigns each count probability
+$1/(h+1)$. All grid count probabilities have common denominator
+$S=n(2n)^h$. The numerator of count $k$ is
+
+$$
+N_k=\binom{h}{k}\sum_{i=0}^{n-1}(2i+1)^k(2n-2i-1)^{h-k}.
+$$
+
+Reflecting the grid permutes its points and gives $N_k=N_{h-k}$. The
+implementation computes only $k\leq\lfloor h/2\rfloor$, doubles paired
+contributions and counts the middle class once for even $h$. It sums
+$|S-(h+1)N_k|$ with those multiplicities and divides by $2(h+1)S$ once.
+This avoids reducing intermediate fractions and preserves exact TV.
+
 The [mathematical supplement](../manuscript/representation-resolution.md)
 proves the bounds and specifies when to use them. The
 [functional projection](functional-projection.md) explains why a small

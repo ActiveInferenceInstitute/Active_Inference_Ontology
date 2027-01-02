@@ -31,20 +31,48 @@ class ExperimentTests(unittest.TestCase):
     def test_exhaustive_binary_feedback(self):
         coin, fresh, memory = examples()
         sticky = Model((Q(1, 3), Q(2, 3)), memory.kernels)
+        biased = Model((1,), {
+            ("reset", "0"): ((Q(2, 3),),), ("reset", "1"): ((Q(1, 3),),),
+            ("hold", "0"): ((Q(1, 4),),), ("hold", "1"): ((Q(3, 4),),),
+        })
         for a, b in (
             cue_models(2, 3),
             (coin, fresh),
             (coin, memory),
             (fresh, sticky),
             (memory, sticky),
+            (biased, sticky),
         ):
             results = list(enumerate_trees(a, b, 3))
             self.assertEqual(len(results), 128)
             out = design(a, b, 3)
             self.assertEqual(out.feedback, max(v for v, _ in results))
-            self.assertEqual(out.fixed, max(v for v, constant in results if constant))
+            # Level-constant trees occur in lexicographic control-word order.
+            values = [v for v, constant in results if constant]
+            words = list(itertools.product(sorted({action for action, _ in a.kernels}), repeat=3))
+            self.assertEqual(out.fixed, max(values))
+            self.assertEqual(out.controls, words[values.index(max(values))])
             self.assertEqual(out.feedback, replay(a, b, out.plan, 3))
             self.assertEqual(out.feedback, design(b, a, 3).feedback)
+
+    def test_equal_histories_contribute_with_multiplicity(self):
+        # Both actions tie. A and B give identical paired rows, C is possible
+        # under both models and D is impossible under both.
+        def sensor(law):
+            return Model((1,), {
+                (action, report): ((weight,),)
+                for action in ("z", "a") for report, weight in zip("ABCD", law)
+            })
+
+        left = sensor((Q(1, 4), Q(1, 4), Q(1, 2), 0))
+        right = sensor((0, 0, 1, 0))
+        out = design(left, right, 4)
+        # Only CCCC has mass under both laws, with overlap 1/16.
+        self.assertEqual((out.fixed, out.feedback), (Q(15, 16), Q(15, 16)))
+        self.assertEqual(out.controls, ("a",) * 4)
+        self.assertEqual(out.plan.action, "a")
+        self.assertEqual(tuple(y for y, _ in out.plan.children), tuple("ABCD"))
+        self.assertEqual(replay(left, right, out.plan, 4), out.feedback)
 
     def test_feedback_bound_is_attainable(self):
         for size, depth in ((2, 1), (2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (4, 2)):

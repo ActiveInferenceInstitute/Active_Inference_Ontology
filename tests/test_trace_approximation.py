@@ -3,7 +3,7 @@
 import unittest
 from fractions import Fraction as Q
 from itertools import product
-from math import factorial
+from math import comb, factorial
 
 from scripts.experiment_design import design, replay
 from scripts.trace_approximation import bound, grid, midpoint
@@ -96,6 +96,17 @@ class ApproximationTests(unittest.TestCase):
             if h == 2:
                 self.assertEqual(m.exact, Q(1, 6 * n * n))
                 self.assertEqual(m.curvature, m.exact)
+
+    def test_all_count_classes_at_longer_horizons(self):
+        # Independent rational sum over every class, including the unpaired
+        # middle count when the horizon is even.
+        for n, h in product((1, 4, 7), (16, 17, 35)):
+            centres = [Q(2 * i + 1, 2 * n) for i in range(n)]
+            gap = Q()
+            for k in range(h + 1):
+                mass = sum(p**k * (1 - p) ** (h - k) for p in centres) / n
+                gap += abs(Q(1, h + 1) - comb(h, k) * mass)
+            self.assertEqual(midpoint(n, h).exact, gap / 2)
 
     def test_invalid_contracts(self):
         for invalid in (False, -1, 1.5, Q(3, 2)):
