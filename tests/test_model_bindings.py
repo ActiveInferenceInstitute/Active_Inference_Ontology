@@ -48,6 +48,13 @@ class ModelBindingsTests(unittest.TestCase):
             bind([known], require_declared=True)
         bind([known.replace(b"## Footer", b"")], require_declared=True)
 
+    def test_annotations_cannot_cross_model_boundaries(self):
+        for separator in (b"---", b"  ----  "):
+            data = b"## StateSpaceBlock\nA[2]\n## Footer\n" + separator
+            data += b"\n## GNNSection\nActInfPOMDP\n## ActInfOntologyAnnotation\nA=Action"
+            with self.assertRaisesRegex(ValueError, "one model"):
+                bind([data], require_declared=True)
+
     def test_shape_errors(self):
         for extra in [b"A=Observation", b"X=Observation", b"## StateSpaceBlock",
                       b"## ActInfOntologyAnnotation", b"unreadable", b"~~~"]:

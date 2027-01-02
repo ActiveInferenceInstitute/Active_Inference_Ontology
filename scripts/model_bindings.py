@@ -20,6 +20,8 @@ def _blocks(document):
     section = None
     for line, raw in enumerate(document.decode("utf-8-sig").splitlines(), 1):
         stripped = raw.strip()
+        if re.fullmatch(r"-{3,}", stripped):
+            raise ValueError(f"expected one model without front matter on line {line}")
         if stripped.startswith(("```", "~~~")):
             raise ValueError(f"fenced blocks outside the flat profile on line {line}")
         if stripped.startswith("## "):

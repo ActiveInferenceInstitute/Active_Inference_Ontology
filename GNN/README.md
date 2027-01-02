@@ -113,7 +113,8 @@ The [reader](../scripts/model_bindings.py) accepts flat UTF-8 documents with
 one `## StateSpaceBlock` and one `## ActInfOntologyAnnotation`. Put one
 `symbol[specification]` or `symbol=Label` per line in the corresponding
 section. Use ASCII identifiers, optional trailing hash comments and unfenced
-blocks. The reader rejects duplicate symbols, stray bindings and duplicate
+blocks. Use one model per file without front matter or model separators.
+The reader rejects duplicate symbols, stray bindings and duplicate
 target sections. Each input retains its SHA-256 and declaration order, even
 when several variables use the same label.
 
