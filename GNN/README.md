@@ -102,3 +102,26 @@ An unreviewed collision stays ambiguous. Changing a reviewed group stops
 the comparison. Check source references and translations separately.
 The tool only writes to standard output. Keep snapshots local and submit
 accepted changes through normal source review and regeneration.
+
+## Bind declarations in a model
+
+```bash
+python3 -m scripts.model_bindings --require-declared GNN/reflect-2.gnn.md GNN/reflect-4.gnn.md
+```
+
+The [reader](../scripts/model_bindings.py) accepts flat UTF-8 documents with
+one `## StateSpaceBlock` and one `## ActInfOntologyAnnotation`. Put one
+`symbol[specification]` or `symbol=Label` per line in the corresponding
+section. Use ASCII identifiers, optional trailing hash comments and unfenced
+blocks. The reader rejects duplicate symbols, stray bindings and duplicate
+target sections. Each input retains its SHA-256 and declaration order, even
+when several variables use the same label.
+
+Each row carries the complete direct or qualified resolution. Omit
+`--require-declared` to also report variables with missing annotations
+and labels absent from the reviewed vocabulary. To check the vocabulary
+used by a local parser, supply its file with
+`--vocabulary path/to/act_inf_ontology_terms.json`. This checks the
+vocabulary digest independently of the parser version. The reader records
+the text inside the brackets. Use the GNN parser and model-specific checks
+to verify dimensions, axis order and numerical meaning.
