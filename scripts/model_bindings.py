@@ -8,9 +8,11 @@ from pathlib import Path
 
 from scripts import qualified_gnn
 
-_SYMBOL = r"[a-zA-Z_][a-zA-Z_0-9]*"
-_DECLARATION = re.compile(rf"({_SYMBOL})\s*\[([^\[\]]+)\]")
-_BINDING = re.compile(rf"({_SYMBOL})\s*=\s*({_SYMBOL})")
+# Model symbols may be Greek. Keep vocabulary keys on the ASCII label grammar.
+_VARIABLE = r"\w+"
+_LABEL = r"[a-zA-Z_][a-zA-Z_0-9]*"
+_DECLARATION = re.compile(rf"({_VARIABLE})\s*\[([^\[\]]+)\]")
+_BINDING = re.compile(rf"({_VARIABLE})\s*=\s*({_LABEL})")
 _SECTIONS = {"StateSpaceBlock": _DECLARATION, "ActInfOntologyAnnotation": _BINDING}
 
 
@@ -35,7 +37,7 @@ def _blocks(document):
         if section not in _SECTIONS or not content:
             continue
         match = _SECTIONS[section].fullmatch(content)
-        if not match or not match[2].strip():
+        if not match or not match[1].isidentifier() or not match[2].strip():
             raise ValueError(f"invalid {section} on line {line}")
         symbol = match[1]
         if symbol in result[section]:

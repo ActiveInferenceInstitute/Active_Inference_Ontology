@@ -55,6 +55,34 @@ class ModelBindingsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "one model"):
                 bind([data], require_declared=True)
 
+    def test_policy_symbols_keep_exact_names_and_model_roles(self):
+        finite = """## StateSpaceBlock
+π[2,type=float] # policy weights
+pi[2]
+F[π,type=float]
+## ActInfOntologyAnnotation
+F=VariationalFreeEnergy
+π=PolicyVector
+pi=Action
+""".encode()
+        continuous = b"## StateSpaceBlock\nF[1,1]\n## ActInfOntologyAnnotation\nF=StateTransitionMatrix"
+        first, second = bind([finite, continuous], require_declared=True)["models"]
+        self.assertEqual(first["sha256"], hashlib.sha256(finite).hexdigest())
+        policy, action, energy = first["variables"]
+        self.assertEqual((policy["variable"], action["variable"]), ("π", "pi"))
+        self.assertEqual((policy["kind"], policy["resolution"]["base"]), ("qualified", "term-policy"))
+        self.assertIsNone(policy["resolution"]["releaseId"])
+        self.assertEqual(action["label"], "Action")
+        self.assertEqual(energy["spec"], "π,type=float")
+        self.assertEqual(energy["resolution"]["releaseId"], "term-variational-free-energy")
+        self.assertEqual(second["variables"][0]["resolution"]["base"], "term-transition")
+
+        for bad in (finite + "π=PolicyVector".encode(), finite + "Π=Action".encode(),
+                    finite.replace(b"PolicyVector", "π".encode()),
+                    finite.replace("π".encode(), "1π".encode())):
+            with self.subTest(document=bad), self.assertRaises(ValueError):
+                bind([bad])
+
     def test_shape_errors(self):
         for extra in [b"A=Observation", b"X=Observation", b"## StateSpaceBlock",
                       b"## ActInfOntologyAnnotation", b"unreadable", b"~~~"]:

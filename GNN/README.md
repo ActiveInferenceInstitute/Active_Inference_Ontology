@@ -112,8 +112,15 @@ python3 -m scripts.model_bindings --require-declared GNN/reflect-2.gnn.md GNN/re
 The [reader](../scripts/model_bindings.py) accepts flat UTF-8 documents with
 one `## StateSpaceBlock` and one `## ActInfOntologyAnnotation`. Put one
 `symbol[specification]` or `symbol=Label` per line in the corresponding
-section. Use ASCII identifiers, optional trailing hash comments and unfenced
-blocks. Use one model per file without front matter or model separators.
+section. A variable may use Unicode word characters if it is a valid
+Python identifier. The reader matches exact spellings within each model,
+so `π` and `pi` can name distinct variables. Labels remain ASCII identifiers.
+For example, `π[2,type=float]` and `π=PolicyVector` preserve the qualified
+policy role without assigning a direct release ID. The same symbol `F` can
+denote free energy in one model and a transition matrix in another.
+
+Use optional trailing hash comments and unfenced blocks. Use one model
+per file without front matter or model separators.
 The reader rejects duplicate symbols, stray bindings and duplicate
 target sections. Each input retains its SHA-256 and declaration order, even
 when several variables use the same label.
